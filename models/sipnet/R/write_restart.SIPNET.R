@@ -60,6 +60,11 @@ write_restart.SIPNET <- function(outdir, runid, start.time, stop.time, settings,
     names(analysis.save[[length(analysis.save)]]) <- c("NEE")
   }
   
+  if ("Qle" %in% variables) {
+    analysis.save[[length(analysis.save) + 1]] <- new.state$Qle
+    names(analysis.save[[length(analysis.save)]]) <- c("Qle")
+  }
+  
   if ("AbvGrndWood" %in% variables) {
     AbvGrndWood <- PEcAn.utils::ud_convert(new.state$AbvGrndWood,  "Mg/ha", "g/m^2")
     analysis.save[[length(analysis.save) + 1]] <- AbvGrndWood
@@ -79,9 +84,34 @@ write_restart.SIPNET <- function(outdir, runid, start.time, stop.time, settings,
   }
   
   if ("TotSoilCarb" %in% variables) {
-    analysis.save[[length(analysis.save) + 1]] <- PEcAn.utils::ud_convert(new.state$TotSoilCarb, 'kg m-2', 'g m-2') # kgC/m2 -> gC/m2
-    if (new.state$TotSoilCarb < 0) analysis.save[[length(analysis.save)]] <- 0
-    names(analysis.save[[length(analysis.save)]]) <- c("soil")
+    # Analyzed total soil + litter carbon: kg C/m2 -> g C/m2
+    total_g <- as.numeric(PEcAn.utils::ud_convert(
+      new.state$TotSoilCarb, "kg m-2", "g m-2"
+    ))
+    
+    # Litter retained by read_restart; already in g C/m2
+    litter_g <- as.numeric(
+      new.params$restart["litter_carbon_content"]
+    )
+    
+    if (length(total_g) != 1L ||
+        length(litter_g) != 1L ||
+        any(!is.finite(c(total_g, litter_g))) ||
+        any(c(total_g, litter_g) < 0)) {
+      stop("Invalid total or litter carbon at restart.")
+    }
+    
+    if (total_g < litter_g) {
+      stop(
+        "Analyzed TotSoilCarb is smaller than retained litter; ",
+        "a consistent soil/litter partition is required."
+      )
+    }
+    
+    soil_g <- total_g - litter_g
+    
+    analysis.save[[length(analysis.save) + 1]] <-
+      stats::setNames(soil_g, "soil")
   }
   
   if("litter_mass_content_of_water" %in% variables){
