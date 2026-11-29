@@ -321,7 +321,7 @@ enforce.runmask.cmt.vegmap.harmony <- function(siteDataPath, rundir, cmtnum){
   print("========================================================================")
   print(c("length(enabled_px):", length(enabled_px), " enabled_px:", unlist(enabled_px)))
   print("========================================================================")
-  if (length(enabled_px != 2)) {
+  if (length(enabled_px) != 2) {
     PEcAn.logger::logger.error("THERE MUST BE A SINGLE PIXEL ENABLED IN THE RUN MASK FILE!")
     PEcAn.logger::logger.error(c("Instead found ", length(enabled_px), " pixels in file: ", file.path(rundir, "run-mask.nc") ) )
     stop()
