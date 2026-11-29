@@ -102,7 +102,7 @@ debias.met.regression <- function(train.data, source.data, n.ens, vars.debias=NU
   }
 
   # Setting up cases for dealing with an ensemble of source data to be biased
-  if(pair.ens==T & ncol(train.data[[2]]!=ncol(source.data[[2]]))){
+  if(pair.ens==T & ncol(train.data[[2]])!=ncol(source.data[[2]])){
     stop("Cannot pair ensembles of different size")
   } else if(pair.ens==T) {
     ens.src <- ens.train
