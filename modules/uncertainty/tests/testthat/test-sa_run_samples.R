@@ -99,6 +99,15 @@ test_that("the median run is named for what it is", {
   expect_match(ids$paramlist[1], "quantile=MEDIAN,trait=all")
 })
 
+test_that("the median run preserves all PFT names in paramlist", {
+  ids <- sa_run_descriptions(
+    sa_design_fixture(),
+    site_id = "772",
+    pft_names = c("pft1", "pft2")
+  )
+
+  expect_equal(ids$paramlist[1], "quantile=MEDIAN,trait=all,pft=pft1,pft2")
+})
 
 test_that("a moved run is named for the trait and quantile it moves", {
   ids <- sa_run_descriptions(sa_design_fixture(), site_id = "772", pft_names = "pft1")
