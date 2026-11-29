@@ -99,8 +99,8 @@ test_that("write.config.SIPNET plantStorageNInit precedence in v2", {
     settings = s_v2,
     run.id = "run_v2_default"
   )
-  param_default <- readLines(file.path(pth, "run", "run_v2_default", "sipnet.param"))
-  expect_match(param_default, "plantStorageNInit 5", fixed = TRUE, all = FALSE)
+  p <- utils::read.table(file.path(pth, "run", "run_v2_default", "sipnet.param"))
+  expect_equal(p[p[[1]] == "plantStorageNInit", 2], 5)
 
   # 2. Overriding via IC (including an intentional zero) is respected
   dir.create(file.path(pth, "run", "run_v2_ic_zero"), recursive = TRUE)
