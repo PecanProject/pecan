@@ -2,6 +2,7 @@
 
 ## Fixed
 
+* `met2CF.csv()` converts precipitation rates using the time unit in the CSV metadata. Hourly and half-hourly records now yield the same flux for the same rain rate (#4298).
 * `align.met()` now correctly calculates output timesteps in cases where the source data is at a coarser time step than the training data and `align == "repeat"` (#4012, @anshul23102).
 
 # PEcAn.data.atmosphere 1.9.1
