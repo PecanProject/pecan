@@ -163,6 +163,15 @@ test_that("get.ensemble.samples", {
   expect_named(get.ensemble.samples(1, pft_samp), c("a", "b"))
 })
 
+test_that("get.ensemble.samples accepts torus and rejects unknown methods", {
+  pft_samples <- list(a = data.frame(x = c(1, 5, 2, 8, 2)))
+
+  samples <- get.ensemble.samples(3, pft_samples, method = "torus")
+  expect_equal(nrow(samples$a), 3L)
+  expect_equal(samples$a$x, quantile(pft_samples$a$x, randtoolbox::torus(3), names = FALSE))
+  expect_error(get.ensemble.samples(3, pft_samples, method = "unknown"), "Invalid sampling method")
+})
+
 
 test_that("write.ensemble.configs accepts samples with no PFTs", {
   # With no sampled traits, ensemble.samples is an empty list. It used to always
