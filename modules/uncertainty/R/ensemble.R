@@ -82,11 +82,41 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #' given the number of model runs and a list of sample distributions for parameters
 #' The model run is indexed first by model run, then by parameter.
 #'
+#" @section Joint vs Independent Sampling:
+#' By default, all parameters are sampled jointly by taking uniform random draws
+#' from the row indices of the parameter matrix and using all the parameter
+#' values from each selected row. This is probably what you want: It preserves
+#' any existing correlations between parameters (e.g. in matrices built by MCMC
+#' sampling), and still produces correctly uniform samples when the parameters
+#' are uncorrelated.
+#' Two arguments can change this behavior:
+#' * To sample _some_ parameters of each PFT jointly but others independently,
+#'   list the parameters to be sampled jointly in `param.names`.
+#' * To completely ignore existing correlations and sample _every_ parameter
+#'   independently in each PFT, set `independent = TRUE`. Only recommended if you
+#'   need a non-uniform sample and are confident the columns of the parameter
+#'   matrix were generated independently too (e.g. halton design when all params
+#'   were drawn from marginal distributions).
+#'
+#' @section Sampling Methods: 
+#' The `method` argument is used only for parameters sampled independently.
+#' Joint sampling always uses "uniform".
+#' Accepted fully random methods are "uniform" (or identically "random") and
+#' "lhc" (latin hypercube permutation). Accepted quasi-random methods are
+#' "halton" and  "sobol"; both give deviates that are deterministic but well
+#' equidistributed.
+#' For small ensemble size with relatively large parameter number (e.g ensemble
+#' size < 5 and # of parameters > 5) use methods other than halton.
+#'
 #' @param ensemble.size number of runs in model ensemble
 #' @param pft.samples list named by PFT of random samples from parameter distribution, e.g. from a MCMC chain
-#' @param method the method used to generate the ensemble samples for parameters sampled independently. Random generators: random and uniform (the same uniform random draw), lhc (latin hypercube permutation). Quasi-random generators: halton, sobol. Random generation draws random variates whereas quasi-random generation is deterministic but well equidistributed. Default is random. For small ensemble size with relatively large parameter number (e.g ensemble size < 5 and # of parameters > 5) use methods other than halton.
-#' @param param.names list named by PFT of the parameters that have joint samples, e.g. MCMC draws. If NULL (default), every parameter of each PFT. Used only when \code{independent = FALSE}, where these are drawn by row together and any others with \code{method}.
-#' @param independent logical. If FALSE (default), parameters are sampled jointly within each PFT, preserving their correlations: each ensemble member takes all of them (or only those in \code{param.names}) from one row, drawn at random with replacement. If TRUE, every parameter is sampled independently using \code{method}, ignoring any joint structure.
+#' @param method the method used to generate the ensemble samples for any
+#'  parameters that are sampled independently. See details.
+#' @param param.names list named by PFT of the parameters to sample jointly.
+#'  If NULL (default), treated as listing every parameter of each PFT.
+#'  Ignored when \code{independent} is TRUE.
+#' @param independent logical: Ignore correlations between parameters and sample
+#'  independently from each parameter in each PFT? See details.
 #' @param ... Other arguments passed on to the sampling method
 #'
 #' @return named list of data.frames with sampled indices as an attribute
