@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- `PEcAnRTM::summary_simple()` and `summary_mvnorm()` now use `!is.null(colnames(samples))` instead of `colnames(samples) != NULL` so matrices without column names fail at entry instead of bypassing the guard (#4303).
 - `PEcAn.utils::robustly()` now waits `timeout` seconds between attempts as documented; it previously retried immediately (#4280).
 - `PEcAn.SIPNET::write_segmented_configs.SIPNET()` now uses the soil PFT named in `site.pft$soil` for every segment instead of always the one named `soil`.
 - `PEcAn.uncertainty::read.ensemble.output()` uses `NA` for missing variables, so each member’s result uses only its own output (#4204).
