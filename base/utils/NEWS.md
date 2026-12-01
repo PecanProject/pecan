@@ -2,15 +2,26 @@
 
 ## Fixed
 
+* `robustly()` no longer ignores its `timeout` argument (#4280).
+
+* `nc_merge_all_sites_by_year()` now preserves ensemble member and timestep assignments when merging multiple members (#4251). Previously merged annual files must be regenerated from the original model outputs.
+
 * `match_file()` now matches prefixes only at the beginning of filenames (#496, @Shubham-Padkonde).
 
 ## Changed
 
+* Breaking: `get.sa.sample.list()` no longer has argument `env`, and its result no longer has an empty `env` entry (#4225, @aarmens702-hub).
 * `standard_vars`: `time_bnds` (the CF convention) is now the preferred name for time bounds, and `time_bounds` is marked deprecated (#3303).
 
 ## Added
 
 * New function `netcdf2df()` reads a netCDF as a dataframe, with units attached as an attribute. It is intended so far for files that are already "basically a rectangle" (dense grids where all variables have the same dimensions and all dimensions are scalars or fully-crossed vectors), but if you try it on files with more complex dimensions please report how it goes.
+
+## Removed
+
+* `get.ensemble.inputs` is deprecated and will be deleted in a future release.
+  It has not been used internally for
+  many years, and is not compatible with current workflows.
 
 # PEcAn.utils 1.8.2
 

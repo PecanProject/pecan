@@ -17,8 +17,7 @@ fake_parameter_samples <- function() {
     trait.samples    = list(pft1 = list(trait1 = 1:5)),
     sa.samples       = list(),
     ensemble.samples = list(pft1 = data.frame(trait1 = 1:5)),
-    runs.samples     = list(),
-    env.samples      = list()
+    runs.samples     = list()
   )
 }
 
@@ -195,6 +194,22 @@ test_that("attaching samples leaves the sobol object usable by tell()", {
   expect_false(is.null(told$S))
   expect_false(is.null(told$T))
   expect_identical(told$samples, fake_parameter_samples())
+})
+
+test_that("sobol designs reject looped inputs and quasi-random parameters", {
+  settings <- make_test_settings()
+  settings$ensemble$samplingspace$met$method <- "looping"
+  expect_error(
+    generate_joint_ensemble_design(settings, ensemble_size = 5, sobol = TRUE),
+    "met: looping"
+  )
+
+  settings <- make_test_settings()
+  settings$ensemble$samplingspace$parameters$method <- "halton"
+  expect_error(
+    generate_joint_ensemble_design(settings, ensemble_size = 5, sobol = TRUE),
+    "halton"
+  )
 })
 
 test_that("the design comes back as design_matrix, with X kept as its older name", {
