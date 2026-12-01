@@ -2,6 +2,7 @@
 
 ## Fixed
 
+* `debias.met.regression()` now compares `ncol(train.data[[2]]) != ncol(source.data[[2]])` properly when `pair.ens = TRUE` instead of calling `ncol()` on a logical comparison matrix (#4291).
 * `align.met()` now correctly calculates output timesteps in cases where the source data is at a coarser time step than the training data and `align == "repeat"` (#4012, @anshul23102).
 
 # PEcAn.data.atmosphere 1.9.1
