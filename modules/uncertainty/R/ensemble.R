@@ -82,7 +82,7 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #' given the number of model runs and a list of sample distributions for parameters
 #' The model run is indexed first by model run, then by parameter.
 #'
-#" @section Joint vs Independent Sampling:
+#' @section Joint vs Independent Sampling:
 #' By default, all parameters are sampled jointly by taking uniform random draws
 #' from the row indices of the parameter matrix and using all the parameter
 #' values from each selected row. This is probably what you want: It preserves
@@ -120,6 +120,7 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #' @param ... Other arguments passed on to the sampling method
 #'
 #' @return named list of data.frames with sampled indices as an attribute
+#' @md
 #' @export
 #' @author David LeBauer, Istem Fer
 get.ensemble.samples <- function( ensemble.size, pft.samples,
