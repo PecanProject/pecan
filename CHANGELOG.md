@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- `PEcAn.PEPRMT::write.config.PEPRMT()` failed with a date conversion error when the event file had no supported events for the site (an empty `events` list, or only unsupported event types); such events are now simply skipped (#4255).
 - `PEcAn.SIPNET::write_segmented_configs.SIPNET()` now uses the soil PFT named in `site.pft$soil` for every segment instead of always the one named `soil`.
 - `PEcAn.uncertainty::read.ensemble.output()` uses `NA` for missing variables, so each member’s result uses only its own output (#4204).
 - Fixed broken meteorological data, flux network, and API documentation links in the PEcAn book and data.atmosphere package (#4071).
