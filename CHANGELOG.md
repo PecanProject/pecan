@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- `PEcAn.data.land::soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions instead of returning `NA` for texture and the Cosby hydraulic parameters.
 - `PEcAn.utils::robustly()` now waits `timeout` seconds between attempts as documented; it previously retried immediately (#4280).
 - `PEcAn.SIPNET::write_segmented_configs.SIPNET()` now uses the soil PFT named in `site.pft$soil` for every segment instead of always the one named `soil`.
 - `PEcAn.uncertainty::read.ensemble.output()` uses `NA` for missing variables, so each member’s result uses only its own output (#4204).
