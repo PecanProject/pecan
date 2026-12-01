@@ -59,6 +59,8 @@ confirm_deps <- function(pkg,
   colnames(pkgs) <- c("package", "installed_version")
   colnames(deps)[colnames(deps) == "version"] <- "needed_version"
   deps <- merge(deps, pkgs, all.x = TRUE)
+  # installed.packages() lists packages, while Depends can also name R itself.
+  deps$installed_version[deps$package == "R"] <- as.character(getRversion())
 
   # Check for incompatible versions
   # Surprised I can't find a base function that does this in one shot...
