@@ -94,8 +94,8 @@ sa_run_descriptions <- function(design_matrix, site_id, pft_names) {
       ids[row] <- PEcAn.utils::get.run.id("SA", "median", site.id = site_id)
       paramlists[row] <- paste0(
         "quantile=MEDIAN,trait=all,pft=",
-        paste(pft_names, sep = ",")
-      )[1]
+        paste(pft_names, collapse = ",")
+      )
     } else {
       quantile <- as.numeric(design_matrix$sa_quantile[row]) / 100
       ids[row] <- PEcAn.utils::get.run.id(
