@@ -7,7 +7,6 @@
 get.ensemble.samples(
   ensemble.size,
   pft.samples,
-  env.samples,
   method = "random",
   param.names = NULL,
   independent = FALSE,
@@ -18,8 +17,6 @@ get.ensemble.samples(
 \item{ensemble.size}{number of runs in model ensemble}
 
 \item{pft.samples}{list named by PFT of random samples from parameter distribution, e.g. from a MCMC chain}
-
-\item{env.samples}{env samples}
 
 \item{method}{the method used to generate the ensemble samples for parameters sampled independently. Random generators: random and uniform (the same uniform random draw), lhc (latin hypercube permutation). Quasi-random generators: halton, sobol. Random generation draws random variates whereas quasi-random generation is deterministic but well equidistributed. Default is random. For small ensemble size with relatively large parameter number (e.g ensemble size < 5 and # of parameters > 5) use methods other than halton.}
 

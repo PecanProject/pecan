@@ -42,7 +42,7 @@ parameter is sampled independently using \code{ens.sample.method},
 ignoring any joint structure.}
 }
 \value{
-named list with five elements:
+named list with four elements:
 \describe{
   \item{trait.samples}{Named list by PFT, then by parameter. Each leaf is a
     numeric vector of parameter samples.}
@@ -51,8 +51,6 @@ named list with five elements:
   \item{ensemble.samples}{Ensemble samples (list), or empty list if
     \code{do_ensemble} is FALSE.}
   \item{runs.samples}{Reserved for future use (empty list).}
-  \item{env.samples}{Environmental samples (empty list, populated by
-    downstream code if needed).}
 }
 }
 \description{

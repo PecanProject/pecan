@@ -84,7 +84,6 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #'
 #' @param ensemble.size number of runs in model ensemble
 #' @param pft.samples list named by PFT of random samples from parameter distribution, e.g. from a MCMC chain
-#' @param env.samples env samples
 #' @param method the method used to generate the ensemble samples for parameters sampled independently. Random generators: random and uniform (the same uniform random draw), lhc (latin hypercube permutation). Quasi-random generators: halton, sobol. Random generation draws random variates whereas quasi-random generation is deterministic but well equidistributed. Default is random. For small ensemble size with relatively large parameter number (e.g ensemble size < 5 and # of parameters > 5) use methods other than halton.
 #' @param param.names list named by PFT of the parameters that have joint samples, e.g. MCMC draws. If NULL (default), every parameter of each PFT. Used only when \code{independent = FALSE}, where these are drawn by row together and any others with \code{method}.
 #' @param independent logical. If FALSE (default), parameters are sampled jointly within each PFT, preserving their correlations: each ensemble member takes all of them (or only those in \code{param.names}) from one row, drawn at random with replacement. If TRUE, every parameter is sampled independently using \code{method}, ignoring any joint structure.
@@ -93,7 +92,7 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #' @return named list of data.frames with sampled indices as an attribute
 #' @export
 #' @author David LeBauer, Istem Fer
-get.ensemble.samples <- function( ensemble.size, pft.samples, env.samples,
+get.ensemble.samples <- function( ensemble.size, pft.samples,
                                  method = "random", param.names = NULL, independent = FALSE, ...) {
 
   # Define supported methods
@@ -107,18 +106,15 @@ get.ensemble.samples <- function( ensemble.size, pft.samples, env.samples,
   if (ensemble.size <= 0) {
     ans <- NULL
   } else if (ensemble.size == 1) {
-    ans <- PEcAn.utils::get.sa.sample.list(pft.samples, env.samples, 0.5)
+    ans <- PEcAn.utils::get.sa.sample.list(pft.samples, 0.5)
   } else {
-    # resolved before `env` joins pft.samples, so env.samples are never drawn by row
     if (is.null(param.names)) param.names <- lapply(pft.samples, names)
-    pft.samples[[length(pft.samples) + 1]] <- env.samples
-    names(pft.samples)[length(pft.samples)] <- "env"
     pft2col <- NULL
     for (i in seq_along(pft.samples)) {
       pft2col <- c(pft2col, rep(i, length(pft.samples[[i]])))
     }
 
-    total.sample.num <- sum(sapply(pft.samples, length))
+    total.sample.num <- sum(lengths(pft.samples))
     random.samples <- NULL
 
 
@@ -418,7 +414,7 @@ write.ensemble.configs <- function(input_design , ensemble.size, defaults, ensem
     }
 
     # if no ensemble piece was in the xml I replicate n times the first element in params
-    if ( is.null(samp$parameters) && nrow(ensemble.samples[[1]]) != ensemble.size ) {
+    if ( is.null(samp$parameters) && length(ensemble.samples) > 0 && nrow(ensemble.samples[[1]]) != ensemble.size ) {
       samples$parameters$samples <- ensemble.samples %>% purrr::map(~.x[rep(1, ensemble.size) , ])
     }
     # This where we handle the parameters - ensemble.samples is already generated in run.write.config and it's sent to this function as arg -
