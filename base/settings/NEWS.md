@@ -1,5 +1,6 @@
 # PEcAn.settings 1.9.1.9000
 
+* `check.bety.version()` now emits its intended warning when the database has migrations unknown to this release. Previously it called `any()` on a character vector, which produced a coercion warning and then an error.
 * New function `future_papply()` is an experimental rewrite of `papply()` that runs in parallel when your session configures it
   (by setting `future::plan()`. If testing goes well, `papply()` may adopt this behavior by default in a future release.
 * `setEnsemblePaths()` now looks up variables in settings$run$site when interpolating path templates (#4100). This allows site-specific path components via e.g.
