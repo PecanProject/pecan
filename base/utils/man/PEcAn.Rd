@@ -63,6 +63,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Rob Kooper \email{kooper@illinois.edu}
   \item Mike Dietze \email{dietze@bu.edu}
   \item David LeBauer \email{dlebauer@email.arizona.edu}
   \item Xiaohui Feng \email{feng22@illinois.edu}

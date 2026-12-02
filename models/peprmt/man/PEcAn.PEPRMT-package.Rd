@@ -21,6 +21,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Abigail Lewis \email{lewisa4@si.edu}
   \item Patty Oikawa
   \item James Holmquist
 }

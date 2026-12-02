@@ -34,7 +34,9 @@ export(make_transitions)
 export(merge_image_tiles)
 export(remote_process)
 export(try_trait_mapping)
-importFrom(foreach,"%do%")
-importFrom(foreach,"%dopar%")
+importFrom(foreach,
+  "%do%",
+  "%dopar%"
+)
 importFrom(magrittr,"%>%")
 importFrom(purrr,"%>%")
