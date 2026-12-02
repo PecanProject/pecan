@@ -45,11 +45,26 @@ test_that("write.config.SIPNET", {
   )
 
   # (at least some) parameters updated
-  p <- utils::read.table(file.path(pth, "run", "run1", "sipnet.param"))
-  expect_equal(p[p[[1]] == "aMax", 2], 10) # this is Amax * SLA
-  expect_equal(p[p[[1]] == "aMaxFrac", 2], 0.99) # raw template had 0.76
+  param_result <- readLines(file.path(pth, "run", "run1", "sipnet.param"))
+  expect_match(
+    param_result,
+    "aMax 10", # this is Amax * SLA,
+    fixed = TRUE,
+    all = FALSE
+  )
+  expect_match(
+    param_result,
+    "aMaxFrac 0.99", # raw template had 0.76
+    fixed = TRUE,
+    all = FALSE
+  )
   # leaf C specific weight is leafC / SLA, with units converted to g C/m2 leaf
-  expect_equal(p[p[[1]] == "leafCSpWt", 2], 235)
+  expect_match(
+    param_result,
+    "leafCSpWt 235 ", # space at end to catch unit errors (eg fail on 23500)
+    fixed = TRUE,
+    all = FALSE
+  )
 
   # constants still apply if no traits were sampled, as for older sets with env
   dir.create(file.path(pth, "run", "run2"))
@@ -130,8 +145,8 @@ test_that("leafNResorptionFrac trait reaches the v2 param file", {
     run.id = "run1"
   )
 
-  p <- utils::read.table(file.path(pth, "run", "run1", "sipnet.param"))
-  expect_equal(p[p[[1]] == "leafNResorptionFrac", 2], 0.6)
+  param_result <- readLines(file.path(pth, "run", "run1", "sipnet.param"))
+  expect_match(param_result, "leafNResorptionFrac 0.6", fixed = TRUE, all = FALSE)
 })
 
 test_that("stem and root respiration are written as per year rates", {
