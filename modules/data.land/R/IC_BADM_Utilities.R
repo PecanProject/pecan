@@ -253,6 +253,7 @@ BADM_IC_process <- function(settings, dir, overwrite = TRUE){
     if (is.na(site.info$lat) || is.na(site.info$lon)) {
       PEcAn.logger::logger.error("Invalid coordinates for site ", site.info$id,
            ": lat=", site$lat, ", lon=", site$lon)
+    return(NULL)
     }
     
     ens.size <- max(1, site.settings$ensemble$size %||% 1)
