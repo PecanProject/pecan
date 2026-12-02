@@ -77,7 +77,6 @@ Suggests:
 License: BSD_3_clause + file LICENSE
 VignetteBuilder: knitr, rmarkdown
 Copyright: Authors
-LazyLoad: yes
 LazyData: FALSE
 Encoding: UTF-8
 X-schema.org-keywords: PEcAn, database
