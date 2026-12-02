@@ -9,17 +9,24 @@ get.ensemble.samples(
   pft.samples,
   method = "random",
   param.names = NULL,
+  independent = FALSE,
   ...
 )
 }
 \arguments{
 \item{ensemble.size}{number of runs in model ensemble}
 
-\item{pft.samples}{random samples from parameter distribution, e.g. from a MCMC chain}
+\item{pft.samples}{list named by PFT of random samples from parameter distribution, e.g. from a MCMC chain}
 
-\item{method}{the method used to generate the ensemble samples. Random generators: uniform, uniform with latin hypercube permutation. Quasi-random generators: halton, sobol, torus. Random generation draws random variates whereas quasi-random generation is deterministic but well equidistributed. Default is uniform. For small ensemble size with relatively large parameter number (e.g ensemble size < 5 and # of traits > 5) use methods other than halton.}
+\item{method}{the method used to generate the ensemble samples for any
+parameters that are sampled independently. See details.}
 
-\item{param.names}{a list of parameter names that were fitted either by MA or PDA, important argument, if NULL parameters will be resampled independently}
+\item{param.names}{list named by PFT of the parameters to sample jointly.
+If NULL (default), treated as listing every parameter of each PFT.
+Ignored when \code{independent} is TRUE.}
+
+\item{independent}{logical: Ignore correlations between parameters and sample
+independently from each parameter in each PFT? See details.}
 
 \item{...}{Other arguments passed on to the sampling method}
 }
@@ -27,11 +34,43 @@ get.ensemble.samples(
 named list of data.frames with sampled indices as an attribute
 }
 \description{
-Returns a matrix of randomly or quasi-randomly sampled trait values
-to be assigned to traits over several model runs.
-given the number of model runs and a list of sample distributions for traits
-The model run is indexed first by model run, then by trait
+Returns a matrix of randomly or quasi-randomly sampled parameter values
+to be assigned to parameters over several model runs.
+given the number of model runs and a list of sample distributions for parameters
+The model run is indexed first by model run, then by parameter.
 }
+\section{Joint vs Independent Sampling}{
+
+By default, all parameters are sampled jointly by taking uniform random draws
+from the row indices of the parameter matrix and using all the parameter
+values from each selected row. This is probably what you want: It preserves
+any existing correlations between parameters (e.g. in matrices built by MCMC
+sampling), and still produces correctly uniform samples when the parameters
+are uncorrelated.
+Two arguments can change this behavior:
+\itemize{
+\item To sample \emph{some} parameters of each PFT jointly but others independently,
+list the parameters to be sampled jointly in \code{param.names}.
+\item To completely ignore existing correlations and sample \emph{every} parameter
+independently in each PFT, set \code{independent = TRUE}. Only recommended if you
+need a non-uniform sample and are confident the columns of the parameter
+matrix were generated independently too (e.g. halton design when all params
+were drawn from marginal distributions).
+}
+}
+
+\section{Sampling Methods}{
+
+The \code{method} argument is used only for parameters sampled independently.
+Joint sampling always uses "uniform".
+Accepted fully random methods are "uniform" (or identically "random") and
+"lhc" (latin hypercube permutation). Accepted quasi-random methods are
+"halton" and  "sobol"; both give deviates that are deterministic but well
+equidistributed.
+For small ensemble size with relatively large parameter number (e.g ensemble
+size < 5 and # of parameters > 5) use methods other than halton.
+}
+
 \author{
 David LeBauer, Istem Fer
 }
