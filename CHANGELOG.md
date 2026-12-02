@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- Fixed a failure in `PEcAn.data.atmosphere::split_wind()` when a NetCDF file includes measured wind direction (#4265).
 - `PEcAn.uncertainty::get.ensemble.samples()` matches `param.names` to PFTs by name, not position, and errors when parameters sampled jointly differ in length instead of returning truncated or `NA` draws (#4238).
 - `PEcAn.qaqc::cull_database_entries()` with `machine_id` now deletes only that machine's rows; a missing comma in the row subset made the filter a no-op (#4281).
 - `PEcAn.SIPNET::write.config.SIPNET()` writes the three allocation values in `sipnet.param` at 17 significant digits instead of 15, so allocations that sum to 1 no longer make SIPNET exit (#4285).
