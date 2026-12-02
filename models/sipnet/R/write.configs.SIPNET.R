@@ -304,7 +304,12 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     )
   }
   ## Params specified as constants, appended to or replacing each PFT's traits below
-  constant.traits <- unlist(defaults[[1]]$constants)
+  # xml constants are strings, and joining one to the traits below turns them
+  # all into 15 digit text. convert strings only: unlist() and type.convert()
+  # both round a number set from R
+  constant.traits <- unlist(lapply(defaults[[1]]$constants, function(x) {
+    if (is.character(x)) utils::type.convert(x, as.is = TRUE) else x
+  }))
   constant.names <- names(constant.traits)
 
   # Constants and derived parameters are set inside this loop, so it needs to run
@@ -1096,6 +1101,10 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     )
   }
 
+  # write.table keeps 15 significant digits, which can push allocations that
+  # sum to exactly 1 past sipnet's check. 17 digits read back exactly
+  alloc <- param[[1]] %in% c("leafAllocation", "woodAllocation", "fineRootAllocation")
+  param[[2]][alloc] <- sprintf("%.17g", param[[2]][alloc])
 
   utils::write.table(
     param,
