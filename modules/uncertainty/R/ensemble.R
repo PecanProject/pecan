@@ -9,12 +9,16 @@
 #' @param start.year first year to include in ensemble analysis
 #' @param end.year last year to include in ensemble analysis
 #' @param variable target variables for ensemble analysis
-#' @param ens.run.ids dataframe. Must contain a column named "id" giving the run IDs to be read.
-#'   If NULL, will attempt to read IDs from a file named "samples.Rdata" in \code{pecandir}
+#' @param ens.run.ids Data frame with a \code{run_id} or legacy \code{id}
+#'   column. If NULL, read IDs from \code{runs_manifest.csv} in
+#'   \code{pecandir}.
 #'
-#' @return a list of ensemble model output
+#' @return a list of ensemble model output, one value per member.
+#'   A member with no requested output returns \code{NA_real_}. If some
+#'   variables are available, the expression uses \code{NA_real_} for each
+#'   missing variable.
 #' @export
-#' @author Ryan Kelly, David LeBauer, Rob Kooper
+#' @author Ryan Kelly, David LeBauer, Rob Kooper, Gaurav Chaudhary
 #--------------------------------------------------------------------------------------------------#
 read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, end.year,
                                  variable, ens.run.ids = NULL) {
@@ -25,36 +29,49 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
     ens.run.ids <- manifest[manifest$type == "Ensemble", ]
   }
 
-  expr <- variable$expression
-  variables <- variable$variables
-
-  ensemble.output <- list()
-
-  # handles both (manifest has 'run_id', legacy 'ens.run.ids' might have 'id')
   run_ids <- ens.run.ids$run_id %||% ens.run.ids$id
-  for (i in seq_along(run_ids)) {
-    run.id <- run_ids[i]
+  if (!length(run_ids)) {
+    return(list())
+  }
 
-    # We pass the whole 'variables' vector once, avoiding repeated file open/close.
-    out.tmp <- PEcAn.utils::read.output(
-      runid = run.id,
-      outdir = file.path(outdir, run.id),
+  expr <- parse(text = variable$expression)
+  variables <- unname(variable$variables)
+  inputs <- variables %||% all.vars(expr)
+  member <- new.env(parent = environment(read.ensemble.output))
+  results <- rep(list(NA_real_), length(run_ids))
+
+  for (i in seq_along(run_ids)) {
+    run_id <- run_ids[i]
+
+    output <- PEcAn.utils::read.output(
+      runid = run_id,
+      outdir = file.path(outdir, run_id),
       start.year = start.year,
       end.year = end.year,
       variables = variables
     )
 
-    # Assign loaded variables to local environment for evaluation
-    for (var in names(out.tmp)) {
-      assign(var, out.tmp[[var]])
+    # read.output returns unnamed NAs when the run has no output files.
+    if (is.null(names(output))) {
+      next
     }
-
-    # derivation & aggregation
-    out <- eval(parse(text = expr))
-    ensemble.output[[as.character(i)]] <- mean(out, na.rm = TRUE)
+    # With no variable list, expose only the names discovered in this file.
+    if (is.null(variables)) {
+      rm(list = names(member), envir = member)
+      list2env(output, envir = member)
+    }
+    for (var in inputs) {
+      member[[var]] <- output[[var]] %||% NA_real_
+    }
+    value <- mean(eval(expr, envir = member), na.rm = TRUE)
+    if (is.nan(value) && !all(inputs %in% names(output))) {
+      value <- NA_real_
+    }
+    results[[i]] <- value
   }
 
-  return(ensemble.output)
+  names(results) <- seq_along(run_ids)
+  results
 } # read.ensemble.output
 
 
@@ -67,7 +84,6 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #'
 #' @param ensemble.size number of runs in model ensemble
 #' @param pft.samples random samples from parameter distribution, e.g. from a MCMC chain
-#' @param env.samples env samples
 #' @param method the method used to generate the ensemble samples. Random generators: uniform, uniform with latin hypercube permutation. Quasi-random generators: halton, sobol, torus. Random generation draws random variates whereas quasi-random generation is deterministic but well equidistributed. Default is uniform. For small ensemble size with relatively large parameter number (e.g ensemble size < 5 and # of traits > 5) use methods other than halton.
 #' @param param.names a list of parameter names that were fitted either by MA or PDA, important argument, if NULL parameters will be resampled independently
 #' @param ... Other arguments passed on to the sampling method
@@ -75,7 +91,7 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #' @return named list of data.frames with sampled indices as an attribute
 #' @export
 #' @author David LeBauer, Istem Fer
-get.ensemble.samples <- function( ensemble.size, pft.samples, env.samples,
+get.ensemble.samples <- function( ensemble.size, pft.samples,
                                  method = "random", param.names = NULL, ...) {
 
   # Define supported methods
@@ -89,16 +105,14 @@ get.ensemble.samples <- function( ensemble.size, pft.samples, env.samples,
   if (ensemble.size <= 0) {
     ans <- NULL
   } else if (ensemble.size == 1) {
-    ans <- PEcAn.utils::get.sa.sample.list(pft.samples, env.samples, 0.5)
+    ans <- PEcAn.utils::get.sa.sample.list(pft.samples, 0.5)
   } else {
-    pft.samples[[length(pft.samples) + 1]] <- env.samples
-    names(pft.samples)[length(pft.samples)] <- "env"
     pft2col <- NULL
     for (i in seq_along(pft.samples)) {
       pft2col <- c(pft2col, rep(i, length(pft.samples[[i]])))
     }
 
-    total.sample.num <- sum(sapply(pft.samples, length))
+    total.sample.num <- sum(lengths(pft.samples))
     random.samples <- NULL
 
 
@@ -404,7 +418,7 @@ write.ensemble.configs <- function(input_design , ensemble.size, defaults, ensem
     }
 
     # if no ensemble piece was in the xml I replicate n times the first element in params
-    if ( is.null(samp$parameters) && nrow(ensemble.samples[[1]]) != ensemble.size ) {
+    if ( is.null(samp$parameters) && length(ensemble.samples) > 0 && nrow(ensemble.samples[[1]]) != ensemble.size ) {
       samples$parameters$samples <- ensemble.samples %>% purrr::map(~.x[rep(1, ensemble.size) , ])
     }
     # This where we handle the parameters - ensemble.samples is already generated in run.write.config and it's sent to this function as arg -
