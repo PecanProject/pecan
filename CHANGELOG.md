@@ -89,6 +89,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Changed
 
+- Relocated the standard PEcAn workflow from `web/` to `scripts/workflow.R`, updating Docker, integration scripts, and documentation to use its new location (#4202).
 - `PEcAn.uncertainty::get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).
 - Breaking: Removed argument `env.samples` from `PEcAn.uncertainty::get.ensemble.samples()` and `env` from `PEcAn.utils::get.sa.sample.list()`. Ensemble and sensitivity analysis samples no longer contain an empty `env` pseudo-PFT, which also stops it triggering a false multiple-PFT warning from `write.config.SIPNET()`, and new `samples.Rdata` files no longer contain `env.samples`. Existing sample sets and `samples.Rdata` files that contain them keep working, and still trigger the warning. (#4225, @aarmens702-hub)
 - `PEcAn.SIPNET::write.config.SIPNET()` results change for new sample sets when `leafC` is sampled and no soil PFT comes after the vegetation PFT: values that the extra pass for `env` recalculated with `leafC` fixed at 0.48 now use the sampled `leafC`. This affects `leafCSpWt`, `aMax` and `baseFolRespFrac` when `SLA`, `Amax` or `leaf_respiration_rate_m2` are constants, and `laiInit` and `plantWoodInit` calculated from a `poolinitcond` file. (#4225, @aarmens702-hub)
