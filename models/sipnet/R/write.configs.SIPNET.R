@@ -303,17 +303,33 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       "write.config.SIPNET will use the value it sees last."
     )
   }
+  ## Params specified as constants, appended to or replacing each PFT's traits below
+  # xml constants are strings, and c() below would make every value 15 digit
+  # text. convert one at a time, since type.convert() rounds numbers too
+  constant.traits <- unlist(lapply(defaults[[1]]$constants, function(x) {
+    if (is.character(x)) utils::type.convert(x, as.is = TRUE) else x
+  }))
+  constant.names <- names(constant.traits)
+
+  # Constants and derived parameters are set inside this loop, so it needs to run
+  # once even if no traits were sampled for any PFT.
+  if (length(trait.values) == 0) {
+    trait.values <- list(list())
+    if (length(constant.names) > 0) {
+      PEcAn.logger::logger.warn(
+        "No trait values provided. Setting parameters",
+        toString(dQuote(constant.names)),
+        "from defaults[[1]]$constants; all others will be taken from the template file"
+      )
+    } else {
+      PEcAn.logger::logger.warn(
+        "No trait values provided. All parameters will be taken from the template file"
+      )
+    }
+  }
   for (pft in seq_along(trait.values)) {
     pft.traits <- unlist(trait.values[[pft]])
     pft.trait.names <- names(pft.traits)
-    
-    ## Append/replace params specified as constants
-    # xml constants are strings, and c() below would make every value 15 digit
-    # text. convert one at a time, since type.convert() rounds numbers too
-    constant.traits <- unlist(lapply(defaults[[1]]$constants, function(x) {
-      if (is.character(x)) utils::type.convert(x, as.is = TRUE) else x
-    }))
-    constant.names <- names(constant.traits)
     
     # Replace matches
     for (i in seq_along(constant.traits)) {
