@@ -58,7 +58,6 @@ Additional_repositories:
     https://florianhartig.r-universe.dev/
 License: BSD_3_clause + file LICENSE
 Copyright: Authors
-LazyLoad: yes
 LazyData: FALSE
 Encoding: UTF-8
 RoxygenNote: 7.3.3
