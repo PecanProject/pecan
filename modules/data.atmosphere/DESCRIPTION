@@ -92,7 +92,6 @@ Additional_repositories:
     https://adokter.r-universe.dev
 License: BSD_3_clause + file LICENSE
 Copyright: Authors
-LazyLoad: yes
 LazyData: FALSE
 VignetteBuilder: knitr, rmarkdown
 Encoding: UTF-8
