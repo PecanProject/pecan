@@ -246,12 +246,12 @@ BADM_IC_process <- function(settings, dir, overwrite = TRUE){
     site      <- site.settings$run$site
     site.info <- list(
       id  = site$id,
-      lat = as.numeric(site$lat),
-      lon = as.numeric(site$lon)
+      lat = as.numeric(site$lat %||% NA_real_),
+      lon = as.numeric(site$lon %||% NA_real_)
     )
     
     if (is.na(site.info$lat) || is.na(site.info$lon)) {
-      stop("Invalid coordinates for site ", site.info$id,
+      PEcAn.logger::logger.error("Invalid coordinates for site ", site.info$id,
            ": lat=", site$lat, ", lon=", site$lon)
     }
     
