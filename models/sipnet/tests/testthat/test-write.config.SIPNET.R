@@ -235,15 +235,17 @@ test_that("stem and root respiration are written as per year rates", {
   expect_equal(param_value("baseVegResp"), 1 * g_per_year * 2.0^(-2.5))
   expect_equal(param_value("baseFineRootResp"), 10 * g_per_year * 2.6^(-2.5))
 })
-test_that("leaf carbon from a poolinitcond file sets the initial leaf pool", {
+test_that("leaf carbon and soil N from a poolinitcond file set the initial pools", {
   pth <- withr::local_tempdir()
   dir.create(file.path(pth, "run", "run1"), recursive = TRUE)
 
   ic_path <- file.path(pth, "ic.nc")
   time_dim <- ncdf4::ncdim_def("time", "days since 2025-01-01", 0)
   leaf_var <- ncdf4::ncvar_def("leaf_carbon_content", "kg C m-2", time_dim)
-  nc <- ncdf4::nc_create(ic_path, leaf_var)
+  soil_n_var <- ncdf4::ncvar_def("soil_organic_nitrogen_content", "kg N m-2", time_dim)
+  nc <- ncdf4::nc_create(ic_path, list(leaf_var, soil_n_var))
   ncdf4::ncvar_put(nc, leaf_var, 0.1)
+  ncdf4::ncvar_put(nc, soil_n_var, 0.5)
   ncdf4::nc_close(nc)
 
   s <- PEcAn.settings::as.Settings(
@@ -278,6 +280,7 @@ test_that("leaf carbon from a poolinitcond file sets the initial leaf pool", {
   # sipnet initializes leaf C as laiInit * leafCSpWt (g C m-2);
   # tolerance covers the rounding when sipnet.param is written
   expect_equal(pval("laiInit") * pval("leafCSpWt"), 100, tolerance = 1e-6)
+  expect_equal(pval("soilOrgNInit"), 500)
 })
 
 test_that("allocations that sum to 1 reach sipnet.param exactly", {
