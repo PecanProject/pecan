@@ -1,5 +1,6 @@
 # PEcAn.SIPNET 1.10.0.9000
 
+* `write.config.SIPNET` writes the leaf, wood and fine root allocations at 17 significant digits instead of 15, so allocations that sum to 1 no longer make Sipnet exit. Setting a string `<constants>` value no longer rounds every trait to 15 digits first, which made derived parameters like `aMax` depend in the last digit on whether any constant was set (#4285).
 * `write_segmented_configs.SIPNET` now uses the soil PFT named in `site.pft$soil` for every segment, instead of always using the one named `soil`.
 * `write.config.SIPNET` output changes for new sample sets when `leafC` is sampled. The code here is unchanged: sample sets no longer contain an empty `env` entry (see PEcAn.uncertainty), which used to recalculate some leaf parameters with `leafC` fixed at 0.48 (#4225, @aarmens702-hub).
 * `write_segmented_configs.SIPNET` now merges consecutive segments with the same PFT to avoid unnecessary SIPNET restarts (#4129).
@@ -23,15 +24,8 @@
     trait mappings alongside the existing `leafOnReallocFrac`.
     `plantStorageNInit` is deliberately not trait mapped; it is an initial
     condition, set from the IC layer like the other Init parameters.
-* For SIPNET v2, `write.config.SIPNET` now sets `plantStorageNInit` to the N
-    needed for one carbon-limited leaf flush, computed from the initialized
-    wood pool, instead of leaving the template value. With the nitrogen cycle
-    on, a zero initial storage N suppressed the first leaf-on event entirely
-    for vegetation initialized with standing wood (e.g. established orchards).
-    Sipnet takes the smaller of its carbon and nitrogen limiters, so sizing N
-    to the carbon-capped transfer removes the suppression without adding
-    surplus N. A `plantStorageNInit` supplied through the `IC` argument still
-    takes precedence, and zero-wood (annual) initializations still get 0.
+* For SIPNET v2, `write.config.SIPNET` now sets `plantStorageNInit` from initial conditions
+    (`IC` argument or poolinitcond file) if provided (#4114, @coder-Yash886).
 * More flexible handling of Sipnet "restart" files (checkpoints containing full
   model state at the end of the run):
     - New setting `settings$model$copy.restart` is a logical runtime flag
