@@ -37,7 +37,8 @@ if (!runtests) {
 # devtools 2.4.0 changed values accepted by document argument:
 # < 2.4.0: TRUE = yes, FALSE = no, NA = yes if a Roxygen package
 # >= 2.4.0: TRUE = yes, FALSE = no,
-#   NULL = if installed Roxygen is same version as package's RoxygenNote
+#   NULL = if installed Roxygen is same version as the package's
+#     Config/roxygen2/version
 if ((packageVersion("devtools") >= "2.4.0") && is.na(redocument)) {
     redocument <- NULL
 }
