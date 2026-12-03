@@ -122,7 +122,7 @@ sample_ic <- function(in.path, in.name, start_date, end_date, outfolder,
         }
         
         sub.list <- list()
-        sample_plots <- sample(plot.n, plot_bin_size)
+        sample_plots <- plot.n[sample.int(length(plot.n), plot_bin_size)]
         for(np in 1:length(sample_plots)){
           samples_sub <- samples[samples$plot == sample_plots[np],] 
           sub.list[[np]]  <- samples_sub
@@ -167,7 +167,7 @@ sample_ic <- function(in.path, in.name, start_date, end_date, outfolder,
         }
         
         sub.list <- list()
-        sample_plots <- sample(plot.n, plot_bin_size)
+        sample_plots <- plot.n[sample.int(length(plot.n), plot_bin_size)]
         for(np in 1:length(sample_plots)){
           samples_sub <- samples[samples$plot == sample_plots[np],] 
           sub.list[[np]]  <- samples_sub
