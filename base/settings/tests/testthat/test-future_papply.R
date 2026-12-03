@@ -89,3 +89,29 @@ test_that("stop.on.error works as expected when returning new MultiSettings", {
   expect_error(actual <- future_papply(multiSettings, fun2, stop.on.error = TRUE))
   expect_null(actual)
 })
+
+
+test_that("logs every warning and message emitted for an element", {
+  # Send logger output to stdout so expect_output() can see it
+  old <- PEcAn.logger::logger.setUseConsole(TRUE, FALSE)
+  on.exit(PEcAn.logger::logger.setUseConsole(old$console, old$stderr), add = TRUE)
+
+  fun_noisy <- function(settings) {
+    warning("first warning")
+    warning("second warning")
+    message("first message")
+    message("second message")
+    settings$aa
+  }
+
+  out <- capture.output(
+    res <- future_papply(multiSettingsTemplate, fun_noisy)
+  )
+  out <- paste(out, collapse = "\n")
+
+  expect_equal(unname(unlist(res)), c(settings$aa, settings2$aa))
+  expect_match(out, "first warning")
+  expect_match(out, "second warning")
+  expect_match(out, "first message")
+  expect_match(out, "second message")
+})
