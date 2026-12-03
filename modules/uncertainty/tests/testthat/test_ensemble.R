@@ -201,6 +201,18 @@ test_that("write.ensemble.configs accepts samples with no PFTs", {
   expect_equal(passed, list(list(), list()))
 })
 
+test_that("get.ensemble.samples accepts every documented sampling method", {
+  pft_samp <- list(p = data.frame(a = c(1, 5, 2, 8, 2), b = c(20, 44, 53, 70, 65)))
+  for (method in c("random", "uniform", "halton", "sobol", "torus", "lhc")) {
+    res <- get.ensemble.samples(4, pft_samp, method = method, independent = TRUE)
+    expect_equal(dim(res$p), c(4, 2), info = method)
+  }
+  expect_error(
+    get.ensemble.samples(4, pft_samp, method = "nonsense", independent = TRUE),
+    "Invalid sampling method"
+  )
+})
+
 test_that("get.ensemble.samples by default draws every parameter of a PFT from one row", {
   # 20 members from 10 rows, so rows are drawn with replacement
   a <- stats::rnorm(10)

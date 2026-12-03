@@ -65,7 +65,7 @@ The \code{method} argument is used only for parameters sampled independently.
 Joint sampling always uses "uniform".
 Accepted fully random methods are "uniform" (or identically "random") and
 "lhc" (latin hypercube permutation). Accepted quasi-random methods are
-"halton" and  "sobol"; both give deviates that are deterministic but well
+"halton", "sobol" and "torus"; all give deviates that are deterministic but well
 equidistributed.
 For small ensemble size with relatively large parameter number (e.g ensemble
 size < 5 and # of parameters > 5) use methods other than halton.
