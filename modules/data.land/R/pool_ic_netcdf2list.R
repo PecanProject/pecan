@@ -4,7 +4,7 @@
 ##' @export
 ##'
 ##' @param nc.path path to netcdf file containing standard dimensions and variables
-##' @return list with two elements: list of netcdf dimensions (dims, with named values) and list of variables (vals, with named values)
+##' @return list with three elements: list of netcdf dimensions (dims, with named values), list of variables (vals, with named values), and their units as stored in the file (units, with named values)
 ##' @author Anne Thomas
 pool_ic_netcdf2list <- function(nc.path){
   IC.nc <- try(ncdf4::nc_open(nc.path))
@@ -20,7 +20,8 @@ pool_ic_netcdf2list <- function(nc.path){
     for(varname in names(vals)){
       vals[[varname]] <- ncdf4::ncvar_get(IC.nc,varname)
     }
-    return(list(dims = dims, vals = vals))
+    units <- lapply(IC.nc$var, function(v) v$units)
+    return(list(dims = dims, vals = vals, units = units))
   }
   else{
     PEcAn.logger::logger.severe("Could not read IC file.")
