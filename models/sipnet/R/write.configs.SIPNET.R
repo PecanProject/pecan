@@ -1058,8 +1058,15 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       if (caps$has_n_cycle && ic_has_ncvars[["soil_organic_nitrogen_content"]]) {
         soilN <- ncdf4::ncvar_get(IC.nc, "soil_organic_nitrogen_content")
         # sipnet reads an NA param as 0, so a fill value would start the run with no soil N
-        if (anyNA(soilN)) PEcAn.logger::logger.severe("missing soil_organic_nitrogen_content in", IC.path)
-        param[param[, 1] == "soilOrgNInit", 2] <- PEcAn.utils::ud_convert(sum(soilN), "kg m-2", "g m-2")
+        if (anyNA(soilN)) {
+          PEcAn.logger::logger.error("missing soil_organic_nitrogen_content in", IC.path, "-- keeping default soilOrgNInit")
+        } else {
+          param[param[, 1] == "soilOrgNInit", 2] <- PEcAn.utils::ud_convert(
+            sum(soilN),
+            IC.nc$var$soil_organic_nitrogen_content$units,
+            "g N m-2"
+          )
+        }
       }
 
       ncdf4::nc_close(IC.nc)
