@@ -40,7 +40,7 @@ createSitegroupMultiSettings <- function(
   if (missing(nSite)) {
     siteIds <- allSites$site_id
   } else {
-    siteIds <- sample(allSites$site_id, nSite, replace = FALSE)
+    siteIds <- allSites$site_id[sample.int(length(allSites$site_id), nSite, replace = FALSE)]
   }
 
   createMultiSiteSettings(templateSettings, siteIds)
