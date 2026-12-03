@@ -1,5 +1,6 @@
 # PEcAn.settings 1.9.1.9000
 
+* `createSitegroupMultiSettings()` now samples by index with `sample.int()` so a single numeric `site_id` is preserved when `nSite = 1` (#4318).
 * New function `future_papply()` is an experimental rewrite of `papply()` that runs in parallel when your session configures it
   (by setting `future::plan()`. If testing goes well, `papply()` may adopt this behavior by default in a future release.
 * `setEnsemblePaths()` now looks up variables in settings$run$site when interpolating path templates (#4100). This allows site-specific path components via e.g.
