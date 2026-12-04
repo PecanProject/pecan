@@ -68,6 +68,8 @@
 #' @param trait.values named list of trait values for each PFT. SIPNET can
 #'  handle only one vegetation PFT, and an optional "soil" PFT for soil constants.
 #'  `trait.values` that do not fit this format will throw a warning.
+#'  The traits of all PFTs are merged into one parameter set, so a trait given
+#'  for more than one PFT is an error.
 #' @param settings PEcAn settings object
 #' @param run.id run ID
 #' @param inputs list of model inputs
@@ -284,19 +286,19 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
   #
   # A: Sipnet only uses one *vegetation* PFT at a time, but this hack lets us
   #    also pass a "soil PFT" of values for a suite of biogeochemical traits.
-  #   We do check that each trait appears in only one PFT (so that the loop
-  #    sets each parameter no more than one time), but it is up to the user to
-  #    confirm whether the resulting joint parameter set makes any sense.
-  # TODO: consider flattening trait.values to eliminate the loop entirely?
-  #   Might be as simple as (untested!)
-  #   trait.values <- Reduce(trait.values, f=append)
-  trait_names_all_pfts <- as.vector(sapply(trait.values, names))
-  dup_traitnames <- trait_names_all_pfts[duplicated(trait_names_all_pfts)]
+  #   The traits of all PFTs are merged into one set and each parameter is
+  #    set once. Each trait may appear in only one PFT, but it is up to the
+  #    user to confirm whether the resulting joint parameter set makes any sense.
+  trait_names_all_pfts <- unlist(lapply(trait.values, names))
+  dup_traitnames <- unique(trait_names_all_pfts[duplicated(trait_names_all_pfts)])
   if (length(dup_traitnames) > 0) {
-    PEcAn.logger::logger.warn(
-      "Multiple trait values given for parameters",
-      paste(dQuote(dup_traitnames), collapse = ", "),
-      "write.config.SIPNET will use the value it sees last."
+    dup_pfts <- vapply(dup_traitnames, function(trait) {
+      in_pft <- vapply(trait.values, function(x) trait %in% names(x), logical(1))
+      toString(dQuote(names(trait.values)[in_pft], FALSE))
+    }, character(1))
+    PEcAn.logger::logger.severe(
+      "Each trait can be given for only one PFT, but found",
+      paste0(dQuote(dup_traitnames, FALSE), " in PFTs ", dup_pfts, collapse = "; ")
     )
   }
   ## Params specified as constants, appended to or replacing each PFT's traits below
@@ -308,10 +310,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
   }))
   constant.names <- names(constant.traits)
 
-  # Constants and derived parameters are set inside this loop, so it needs to run
-  # once even if no traits were sampled for any PFT.
   if (length(trait.values) == 0) {
-    trait.values <- list(list())
     if (length(constant.names) > 0) {
       PEcAn.logger::logger.warn(
         "No trait values provided. Setting parameters",
@@ -324,469 +323,467 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       )
     }
   }
-  for (pft in seq_along(trait.values)) {
-    pft.traits <- unlist(trait.values[[pft]])
-    pft.trait.names <- names(pft.traits)
-    
-    # Replace matches
-    for (i in seq_along(constant.traits)) {
-      ind <- match(constant.names[i], pft.trait.names)
-      if (is.na(ind)) {
-        # Add to list
-        pft.trait.names <- c(pft.trait.names, constant.names[i])
-        pft.traits <- c(pft.traits, constant.traits[i])
-      } else {
-        # Replace existing value
-        pft.traits[ind] <- constant.traits[i]
-      }
-    }
-    
-    # Remove NAs. Constants may be specified as NA to request template defaults. Note that it is 'NA'
-    # (character) not actual NA due to being read in as XML
-    pft.trait.names <- pft.trait.names[pft.traits != "NA" & !is.na(pft.traits)]
-    pft.traits <- pft.traits[pft.traits != "NA" & !is.na(pft.traits)]
-    pft.traits <- as.numeric(pft.traits)
-
-    # Leaf carbon concentration
-    if ("leafC" %in% pft.trait.names) {
-      leafC <- pft.traits[pft.trait.names == "leafC"] |>
-        PEcAn.utils::ud_convert("percent", "1") # percentage to fraction
-      id <- which(param[, 1] == "cFracLeaf")
-      param[id, 2] <- leafC
+  pft.traits <- unlist(lapply(unname(trait.values), unlist))
+  pft.trait.names <- names(pft.traits)
+  
+  # Replace matches
+  for (i in seq_along(constant.traits)) {
+    ind <- match(constant.names[i], pft.trait.names)
+    if (is.na(ind)) {
+      # Add to list
+      pft.trait.names <- c(pft.trait.names, constant.names[i])
+      pft.traits <- c(pft.traits, constant.traits[i])
     } else {
-      leafC <- 0.48 # Fixed value if not available, because it is used in downstream calculations
+      # Replace existing value
+      pft.traits[ind] <- constant.traits[i]
     }
+  }
+  
+  # Remove NAs. Constants may be specified as NA to request template defaults. Note that it is 'NA'
+  # (character) not actual NA due to being read in as XML
+  pft.trait.names <- pft.trait.names[pft.traits != "NA" & !is.na(pft.traits)]
+  pft.traits <- pft.traits[pft.traits != "NA" & !is.na(pft.traits)]
+  pft.traits <- as.numeric(pft.traits)
 
-    # Specific leaf area converted to SLW
-    # leafCSpWt [gC/m2 leaf], SLA [m2 leaf/kg leaf], leafC [g C / g leaf]
-    id <- which(param[, 1] == "leafCSpWt")
-    if ("SLA" %in% pft.trait.names) {
-      SLA <- pft.traits[which(pft.trait.names == "SLA")]
-      param[id, 2] <- PEcAn.utils::ud_convert(leafC / SLA, "kg/m2", "g/m2")
-    } else {
-      SLA <- PEcAn.utils::ud_convert(leafC / param[id, 2], "m2/g", "m2/kg")
-    }
+  # Leaf carbon concentration
+  if ("leafC" %in% pft.trait.names) {
+    leafC <- pft.traits[pft.trait.names == "leafC"] |>
+      PEcAn.utils::ud_convert("percent", "1") # percentage to fraction
+    id <- which(param[, 1] == "cFracLeaf")
+    param[id, 2] <- leafC
+  } else {
+    leafC <- 0.48 # Fixed value if not available, because it is used in downstream calculations
+  }
 
-    # Maximum photosynthesis
-    # SIPNET: aMax [nmol CO2 / g   leaf / sec]
-    # PEcAn:  Amax [umol CO2 / m^2 leaf / sec]
-    id <- which(param[, 1] == "aMax")
-    SLA_g <- PEcAn.utils::ud_convert(SLA, "1/kg", "1/g") 
-    if ("Amax" %in% pft.trait.names) {
-      Amax_area <- pft.traits[which(pft.trait.names == "Amax")] # [µmol/m2/s]
-      param[id, 2] <- PEcAn.utils::ud_convert(Amax_area * SLA_g, "umol", "nmol") # [nmol/g/s]
-    } else {
-      amax_mass <- param[id, 2] # [nmol/g/s]
-      Amax_area <- PEcAn.utils::ud_convert(amax_mass / SLA_g, "nmol", "umol") # [umol/m2/s]
-    }
-    
-    # Daily fraction of maximum photosynthesis
-    if ("AmaxFrac" %in% pft.trait.names) {
-      param[which(param[, 1] == "aMaxFrac"), 2] <- pft.traits[which(pft.trait.names == "AmaxFrac")]
-    }
-    
-    ### Canopy extinction coefficiet (k)
-    if ("extinction_coefficient" %in% pft.trait.names) {
-      param[which(param[, 1] == "attenuation"), 2] <- pft.traits[which(pft.trait.names == "extinction_coefficient")]
-    }
-    
-    # Leaf respiration rate converted to baseFolRespFrac
-    if ("leaf_respiration_rate_m2" %in% pft.trait.names) {
-      Rd <- pft.traits[which(pft.trait.names == "leaf_respiration_rate_m2")]
-      id <- which(param[, 1] == "baseFolRespFrac")
-      param[id, 2] <- max(min(Rd / Amax_area, 1), 0)
-    }
-    
-    # Low temp threshold for photosynethsis
-    if ("Vm_low_temp" %in% pft.trait.names) {
-      param[which(param[, 1] == "psnTMin"), 2] <- pft.traits[which(pft.trait.names == "Vm_low_temp")]
-    }
-    
-    # Opt. temp for photosynthesis
-    if ("psnTOpt" %in% pft.trait.names) {
-      param[which(param[, 1] == "psnTOpt"), 2] <- pft.traits[which(pft.trait.names == "psnTOpt")]
-    }
-    
-    # Growth respiration factor (fraction of GPP)
-    if ("growth_resp_factor" %in% pft.trait.names) {
-      param[which(param[, 1] == "growthRespFrac"), 2] <- pft.traits[which(pft.trait.names == "growth_resp_factor")]
-    }
-    ### !!! NOT YET USED
-    #Jmax = NA
-    #if("Jmax" %in% pft.trait.names){
-    #  Jmax = pft.traits[which(pft.trait.names == 'Jmax')]
-    ### Using Jmax scaled to 25 degC. Maybe not be the best approach
-    #}
-    
-    #alpha = NA
-    #if("quantum_efficiency" %in% pft.trait.names){
-    #  alpha = pft.traits[which(pft.trait.names == 'quantum_efficiency')]
-    #}
-    
-    # Half saturation of PAR.  PAR at which photosynthesis occurs at 1/2 theoretical maximum (Einsteins * m^-2 ground area * day^-1).
-    #if(!is.na(Jmax) & !is.na(alpha)){
-    # param[which(param[,1] == "halfSatPar"),2] = Jmax/(2*alpha)
-    ### WARNING: this is a very coarse linear approximation and needs improvement *****
-    ### Yes, we also need to work on doing a paired query where we have both data together.
-    ### Once halfSatPar is calculated, need to remove Jmax and quantum_efficiency from param list so they are not included in SA
-    #}
-    ### !!!
-    
-    # Half saturation of PAR.  PAR at which photosynthesis occurs at 1/2 theoretical maximum (Einsteins * m^-2 ground area * day^-1).
-    # Temporary implementation until above is working.
-    if ("half_saturation_PAR" %in% pft.trait.names) {
-      param[which(param[, 1] == "halfSatPar"), 2] <- pft.traits[which(pft.trait.names == "half_saturation_PAR")]
-    }
-    
-    # Ball-berry stomatal slope parameter m (v1 only; m_ballBerry removed in v2)
-    if (caps$has_m_ballBerry &&
-        "stomatal_slope.BB" %in% pft.trait.names &&
-        "m_ballBerry" %in% param[, 1]) {
-      id <- which(param[, 1] == "m_ballBerry")
-      param[id, 2] <- pft.traits[which(pft.trait.names == "stomatal_slope.BB")]
-    }
-    
-    # Slope of VPD–photosynthesis relationship. dVpd = 1 - dVpdSlope * vpd^dVpdExp
-    if ("dVPDSlope" %in% pft.trait.names) {
-      param[which(param[, 1] == "dVpdSlope"), 2] <- pft.traits[which(pft.trait.names == "dVPDSlope")]
-    }
-    
-    # VPD–water use efficiency relationship.  dVpd = 1 - dVpdSlope * vpd^dVpdExp
-    if ("dVpdExp" %in% pft.trait.names) {
-      param[which(param[, 1] == "dVpdExp"), 2] <- pft.traits[which(pft.trait.names == "dVpdExp")]
-    }
-    
-    # Leaf turnover rate average turnover rate of leaves, in fraction per day NOTE: read in as
-    # per-year rate!
-    if ("leaf_turnover_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafTurnoverRate"), 2] <- pft.traits[which(pft.trait.names == "leaf_turnover_rate")]
-    }
-    
-    if ("wueConst" %in% pft.trait.names) {
-      param[which(param[, 1] == "wueConst"), 2] <- pft.traits[which(pft.trait.names == "wueConst")]
-    }
-    # vegetation respiration Q10.
-    if ("veg_respiration_Q10" %in% pft.trait.names) {
-      param[which(param[, 1] == "vegRespQ10"), 2] <- pft.traits[which(pft.trait.names == "veg_respiration_Q10")]
-    }
-    
-    # Base vegetation respiration. vegetation maintenance respiration at 0 degrees C (g C respired * g^-1 plant C * day^-1)
-    # NOTE: only counts plant wood C - leaves handled elsewhere (both above and below-ground: assumed for now to have same resp. rate)
-    # NOTE: read in as per-year rate!
-    if ("stem_respiration_rate" %in% pft.trait.names) {
-      vegRespQ10 <- param[which(param[, 1] == "vegRespQ10"), 2]
-      id <- which(param[, 1] == "baseVegResp")
-      # sipnet reads a per year rate and divides by 365 itself
-      stem_resp_g <- PEcAn.utils::ud_convert(
-        pft.traits[which(pft.trait.names == "stem_respiration_rate")],
-        "umol kg-1 s-1", "mol g-1 common_year-1"
-      ) * 12.01 # g C per mol CO2
-      ## use Q10 to convert stem resp from reference of 25C to 0C param[id,2] =
-      ## pft.traits[which(pft.trait.names=='stem_respiration_rate')]*vegRespQ10^(-25/10)
-      param[id, 2] <- stem_resp_g * vegRespQ10^(-25/10)
-    }
-    
-    # turnover of fine roots (per year rate)
-    if ("root_turnover_rate" %in% pft.trait.names) {
-      id <- which(param[, 1] == "fineRootTurnoverRate")
-      param[id, 2] <- pft.traits[which(pft.trait.names == "root_turnover_rate")]
-    }
-    
-    # fine root respiration Q10
-    if ("fine_root_respiration_Q10" %in% pft.trait.names) {
-      param[which(param[, 1] == "fineRootQ10"), 2] <- pft.traits[which(pft.trait.names == "fine_root_respiration_Q10")]
-    }
-    
-    # base respiration rate of fine roots (per year rate)
-    if ("root_respiration_rate" %in% pft.trait.names) {
-      fineRootQ10 <- param[which(param[, 1] == "fineRootQ10"), 2]
-      id <- which(param[, 1] == "baseFineRootResp")
-      # sipnet reads a per year rate and divides by 365 itself
-      root_resp_rate_g <- PEcAn.utils::ud_convert(
-        pft.traits[which(pft.trait.names == "root_respiration_rate")],
-        "umol kg-1 s-1", "mol g-1 common_year-1"
-      ) * 12.01 # g C per mol CO2
-      ## use Q10 to convert stem resp from reference of 25C to 0C param[id,2] =
-      ## pft.traits[which(pft.trait.names=='root_respiration_rate')]*fineRootQ10^(-25/10)
-      param[id, 2] <- root_resp_rate_g * fineRootQ10 ^ (-25 / 10)
-    }
-    
-    # coarse root respiration Q10
-    if ("coarse_root_respiration_Q10" %in% pft.trait.names) {
-      param[which(param[, 1] == "coarseRootQ10"), 2] <- pft.traits[which(pft.trait.names == "coarse_root_respiration_Q10")]
-    }
-    # SIPNET sets coarse root allocation to 1 - leaf - wood - fine root
-    # (ensureAllocation in sipnet.c), so the three must not sum past 1.
-    # On a sum > 1, SIPNET v1 zeroes wood allocation (then fine root, then
-    # leaf) until it fits; v2 exits.
-    alloc_params <- c("root_allocation_fraction", "wood_allocation_fraction", "leaf_allocation_fraction")
-    if (all(alloc_params %in% pft.trait.names)) {
-      sum_alloc <- pft.traits[which(pft.trait.names == "root_allocation_fraction")] +
-        pft.traits[which(pft.trait.names == "wood_allocation_fraction")] +
-        pft.traits[which(pft.trait.names == "leaf_allocation_fraction")]
-      if (sum_alloc > 1) {
-        PEcAn.logger::logger.warn(
-          "Sum of allocation parameters exceeds 1 for runid =", run.id, "-",
-          if (rev_str == "v2") {
-            "SIPNET v2 will exit with an error for this run."
-          } else {
-            "SIPNET v1 will set wood allocation (and, if needed, fine root allocation) to 0."
-          }
-        )
-      }
-    }
-    
-    
-    # fineRootAllocation
-    if ("root_allocation_fraction" %in% pft.trait.names) {
-      param[which(param[, 1] == "fineRootAllocation"), 2] <- pft.traits[which(pft.trait.names == "root_allocation_fraction")]
-    }
-    
-    # woodAllocation
-    if ("wood_allocation_fraction" %in% pft.trait.names) {
-      param[which(param[, 1] == "woodAllocation"), 2] <- pft.traits[which(pft.trait.names == "wood_allocation_fraction")]
-    }
-    
-    # leafAllocation
-    if ("leaf_allocation_fraction" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafAllocation"), 2] <- pft.traits[which(pft.trait.names == "leaf_allocation_fraction")]
-    }
-    
-    # wood_turnover_rate
-    if ("wood_turnover_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "woodTurnoverRate"), 2] <- pft.traits[which(pft.trait.names == "wood_turnover_rate")]
-    }
-    
-    ### ----- Soil parameters soil respiration Q10.
-    if ("soil_respiration_Q10" %in% pft.trait.names) {
-      param[which(param[, 1] == "soilRespQ10"), 2] <- pft.traits[which(pft.trait.names == "soil_respiration_Q10")]
-    }
-    # soil respiration rate -- units = 1/year, reference = 0C
-    if ("som_respiration_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "baseSoilResp"), 2] <- pft.traits[which(pft.trait.names == "som_respiration_rate")]
-    }
-    
-    # litterBreakdownRate
-    if ("turn_over_time" %in% pft.trait.names) {
-      id <- which(param[, 1] == "litterBreakdownRate")
-      param[id, 2] <- pft.traits[which(pft.trait.names == "turn_over_time")]
-    }
+  # Specific leaf area converted to SLW
+  # leafCSpWt [gC/m2 leaf], SLA [m2 leaf/kg leaf], leafC [g C / g leaf]
+  id <- which(param[, 1] == "leafCSpWt")
+  if ("SLA" %in% pft.trait.names) {
+    SLA <- pft.traits[which(pft.trait.names == "SLA")]
+    param[id, 2] <- PEcAn.utils::ud_convert(leafC / SLA, "kg/m2", "g/m2")
+  } else {
+    SLA <- PEcAn.utils::ud_convert(leafC / param[id, 2], "m2/g", "m2/kg")
+  }
 
-    # fracLitterRespired, fraction of litter breakdown respired vs moved to soil
-    if ("fracLitterRespired" %in% pft.trait.names) {
-      param[which(param[, 1] == "fracLitterRespired"), 2] <- pft.traits[which(pft.trait.names == "fracLitterRespired")]
-    }
-    # frozenSoilEff
-    if ("frozenSoilEff" %in% pft.trait.names) {
-      param[which(param[, 1] == "frozenSoilEff"), 2] <- pft.traits[which(pft.trait.names == "frozenSoilEff")]
-    }
-    
-    # frozenSoilFolREff
-    if ("frozenSoilFolREff" %in% pft.trait.names) {
-      param[which(param[, 1] == "frozenSoilFolREff"), 2] <- pft.traits[which(pft.trait.names == "frozenSoilFolREff")]
-    }
-    
-    # soilWHC
-    if ("soilWHC" %in% pft.trait.names) {
-      param[which(param[, 1] == "soilWHC"), 2] <- pft.traits[which(pft.trait.names == "soilWHC")]
-    }
-    # 10/31/2017 IF: these were the two assumptions used in the emulator paper in order to reduce dimensionality
-    # These results in improved winter soil respiration values
-    # they don't affect anything when the seasonal soil respiration functionality in SIPNET is turned-off
-    # 2025-07-22 CKB: soilRespQ10Cold and baseSoilRespCold were removed from Sipnet V2.0
-    if (caps$has_cold_soil_resp) {
-      # assume soil resp Q10 cold == soil resp Q10
-      param[which(param[, 1] == "soilRespQ10Cold"), 2] <- param[which(param[, 1] == "soilRespQ10"), 2]
-      # default SIPNET prior of baseSoilRespCold was 1/4th of baseSoilResp
-      # assuming they will scale accordingly
-      param[which(param[, 1] == "baseSoilRespCold"), 2] <- param[which(param[, 1] == "baseSoilResp"), 2] * 0.25
-    }
-    
-    if ("immedEvapFrac" %in% pft.trait.names) {
-      param[which(param[, 1] == "immedEvapFrac"), 2] <- pft.traits[which(pft.trait.names == "immedEvapFrac")]
-    }
-    
-    if ("leafWHC" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafPoolDepth"), 2] <- pft.traits[which(pft.trait.names == "leafWHC")]
-    }
-    
-    if ("waterRemoveFrac" %in% pft.trait.names) {
-      param[which(param[, 1] == "waterRemoveFrac"), 2] <- pft.traits[which(pft.trait.names == "waterRemoveFrac")]
-    }
-    
-    if ("fastFlowFrac" %in% pft.trait.names) {
-      param[which(param[, 1] == "fastFlowFrac"), 2] <- pft.traits[which(pft.trait.names == "fastFlowFrac")]
-    }
-    
-    if ("rdConst" %in% pft.trait.names) {
-      param[which(param[, 1] == "rdConst"), 2] <- pft.traits[which(pft.trait.names == "rdConst")]
-    }
-    ### ----- Phenology parameters GDD leaf on
-    if ("GDD" %in% pft.trait.names) {
-      param[which(param[, 1] == "gddLeafOn"), 2] <- pft.traits[which(pft.trait.names == "GDD")]
-    }
-    if ("leafOnReallocFrac" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafOnReallocFrac"), 2] <- pft.traits[which(pft.trait.names == "leafOnReallocFrac")]
-    }
-    if ("leafNResorptionFrac" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafNResorptionFrac"), 2] <- pft.traits[which(pft.trait.names == "leafNResorptionFrac")]
-    }
-
-    # Fraction of leaf fall per year (should be 1 for decid)
-    if ("fracLeafFall" %in% pft.trait.names) {
-      param[which(param[, 1] == "fracLeafFall"), 2] <- pft.traits[which(pft.trait.names == "fracLeafFall")]
-    }
-    
-    # Leaf growth.  Amount of C added to the leaf during the greenup period
-    if ("leafGrowth" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafGrowth"), 2] <- pft.traits[which(pft.trait.names == "leafGrowth")]
-    }
-
-    ### ----- Nitrogen cycle parameters (SIPNET v2)
-    # C:N ratios
-    if ("c2n_leaf" %in% pft.trait.names) {
-      param[which(param[, 1] == "leafCN"), 2] <- pft.traits[which(pft.trait.names == "c2n_leaf")]
-    }
-    if ("c2n_wood" %in% pft.trait.names) {
-      param[which(param[, 1] == "woodCN"), 2] <- pft.traits[which(pft.trait.names == "c2n_wood")]
-    }
-    if ("c2n_fineroot" %in% pft.trait.names) {
-      param[which(param[, 1] == "fineRootCN"), 2] <- pft.traits[which(pft.trait.names == "c2n_fineroot")]
-    }
-    # Decomposition C:N half-saturation parameter
-    if ("kCN" %in% pft.trait.names) {
-      param[which(param[, 1] == "kCN"), 2] <- pft.traits[which(pft.trait.names == "kCN")]
-    }
-    # N loss parameters
-    if ("n_volatilization_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "nVolatilizationFrac"), 2] <- pft.traits[which(pft.trait.names == "n_volatilization_rate")]
-    }
-    if ("n_leaching_frac" %in% pft.trait.names) {
-      param[which(param[, 1] == "nLeachingFrac"), 2] <- pft.traits[which(pft.trait.names == "n_leaching_frac")]
-    }
-    # N fixation parameters
-    if ("n_fixation_frac_max" %in% pft.trait.names) {
-      param[which(param[, 1] == "nFixationFracMax"), 2] <- pft.traits[which(pft.trait.names == "n_fixation_frac_max")]
-    }
-    if ("n_fix_half_sat" %in% pft.trait.names) {
-      param[which(param[, 1] == "halfNFixationMax"), 2] <- pft.traits[which(pft.trait.names == "n_fix_half_sat")]
-    }
-    # Anaerobic moisture parameters
-    if ("f_anoxia" %in% pft.trait.names) {
-      param[which(param[, 1] == "fAnoxia"), 2] <- pft.traits[which(pft.trait.names == "f_anoxia")]
-    }
-    if ("anaerobic_decomp_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "anaerobicDecompRate"), 2] <- pft.traits[which(pft.trait.names == "anaerobic_decomp_rate")]
-    }
-    if ("anaerobic_trans_exp" %in% pft.trait.names) {
-      param[which(param[, 1] == "anaerobicTransExp"), 2] <- pft.traits[which(pft.trait.names == "anaerobic_trans_exp")]
-    }
-    # Methane production parameters
-    if ("soil_methane_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "soilMethaneRate"), 2] <- pft.traits[which(pft.trait.names == "soil_methane_rate")]
-    }
-    if ("litter_methane_rate" %in% pft.trait.names) {
-      param[which(param[, 1] == "litterMethaneRate"), 2] <- pft.traits[which(pft.trait.names == "litter_methane_rate")]
-    }
-    # water drainage fraction (requires FLOODING = 1 in sipnet.in)
-    if ("water_drain_frac" %in% pft.trait.names) {
-      param[which(param[, 1] == "waterDrainFrac"), 2] <- pft.traits[which(pft.trait.names == "water_drain_frac")]
-    }
-
-    #update LeafOnday and LeafOffDay
-    has_event_pheno <- FALSE
-    event_leafoff_before_leafon <- FALSE
-    if (sipnet_version >= "2.0" && !is.null(event_file)) {
-      event_lines <- readLines(event_file)
-      # If leafon / leafoff events are passed in the event file,
-      # skip any leaf_phenology input + turn off internal phenology scheduling
-      # (Sipnet only allows one method to be active at a time)
-      leafon_lines <- grep("leafon", event_lines, fixed = TRUE)
-      leafoff_lines <- grep("leafoff", event_lines, fixed = TRUE)
-      if (length(leafon_lines) > 0 || length(leafoff_lines) > 0) {
-        has_event_pheno <- TRUE
-        if (isTRUE(leafon_lines[1] >= leafoff_lines[1] ||
-                   length(leafon_lines[1]) == 0)) {
-          # leafoff occurs before leafon => simulation starts with leaves.
-          # Used when handling initial LAI below
-          event_leafoff_before_leafon <- TRUE
+  # Maximum photosynthesis
+  # SIPNET: aMax [nmol CO2 / g   leaf / sec]
+  # PEcAn:  Amax [umol CO2 / m^2 leaf / sec]
+  id <- which(param[, 1] == "aMax")
+  SLA_g <- PEcAn.utils::ud_convert(SLA, "1/kg", "1/g") 
+  if ("Amax" %in% pft.trait.names) {
+    Amax_area <- pft.traits[which(pft.trait.names == "Amax")] # [µmol/m2/s]
+    param[id, 2] <- PEcAn.utils::ud_convert(Amax_area * SLA_g, "umol", "nmol") # [nmol/g/s]
+  } else {
+    amax_mass <- param[id, 2] # [nmol/g/s]
+    Amax_area <- PEcAn.utils::ud_convert(amax_mass / SLA_g, "nmol", "umol") # [umol/m2/s]
+  }
+  
+  # Daily fraction of maximum photosynthesis
+  if ("AmaxFrac" %in% pft.trait.names) {
+    param[which(param[, 1] == "aMaxFrac"), 2] <- pft.traits[which(pft.trait.names == "AmaxFrac")]
+  }
+  
+  ### Canopy extinction coefficiet (k)
+  if ("extinction_coefficient" %in% pft.trait.names) {
+    param[which(param[, 1] == "attenuation"), 2] <- pft.traits[which(pft.trait.names == "extinction_coefficient")]
+  }
+  
+  # Leaf respiration rate converted to baseFolRespFrac
+  if ("leaf_respiration_rate_m2" %in% pft.trait.names) {
+    Rd <- pft.traits[which(pft.trait.names == "leaf_respiration_rate_m2")]
+    id <- which(param[, 1] == "baseFolRespFrac")
+    param[id, 2] <- max(min(Rd / Amax_area, 1), 0)
+  }
+  
+  # Low temp threshold for photosynethsis
+  if ("Vm_low_temp" %in% pft.trait.names) {
+    param[which(param[, 1] == "psnTMin"), 2] <- pft.traits[which(pft.trait.names == "Vm_low_temp")]
+  }
+  
+  # Opt. temp for photosynthesis
+  if ("psnTOpt" %in% pft.trait.names) {
+    param[which(param[, 1] == "psnTOpt"), 2] <- pft.traits[which(pft.trait.names == "psnTOpt")]
+  }
+  
+  # Growth respiration factor (fraction of GPP)
+  if ("growth_resp_factor" %in% pft.trait.names) {
+    param[which(param[, 1] == "growthRespFrac"), 2] <- pft.traits[which(pft.trait.names == "growth_resp_factor")]
+  }
+  ### !!! NOT YET USED
+  #Jmax = NA
+  #if("Jmax" %in% pft.trait.names){
+  #  Jmax = pft.traits[which(pft.trait.names == 'Jmax')]
+  ### Using Jmax scaled to 25 degC. Maybe not be the best approach
+  #}
+  
+  #alpha = NA
+  #if("quantum_efficiency" %in% pft.trait.names){
+  #  alpha = pft.traits[which(pft.trait.names == 'quantum_efficiency')]
+  #}
+  
+  # Half saturation of PAR.  PAR at which photosynthesis occurs at 1/2 theoretical maximum (Einsteins * m^-2 ground area * day^-1).
+  #if(!is.na(Jmax) & !is.na(alpha)){
+  # param[which(param[,1] == "halfSatPar"),2] = Jmax/(2*alpha)
+  ### WARNING: this is a very coarse linear approximation and needs improvement *****
+  ### Yes, we also need to work on doing a paired query where we have both data together.
+  ### Once halfSatPar is calculated, need to remove Jmax and quantum_efficiency from param list so they are not included in SA
+  #}
+  ### !!!
+  
+  # Half saturation of PAR.  PAR at which photosynthesis occurs at 1/2 theoretical maximum (Einsteins * m^-2 ground area * day^-1).
+  # Temporary implementation until above is working.
+  if ("half_saturation_PAR" %in% pft.trait.names) {
+    param[which(param[, 1] == "halfSatPar"), 2] <- pft.traits[which(pft.trait.names == "half_saturation_PAR")]
+  }
+  
+  # Ball-berry stomatal slope parameter m (v1 only; m_ballBerry removed in v2)
+  if (caps$has_m_ballBerry &&
+      "stomatal_slope.BB" %in% pft.trait.names &&
+      "m_ballBerry" %in% param[, 1]) {
+    id <- which(param[, 1] == "m_ballBerry")
+    param[id, 2] <- pft.traits[which(pft.trait.names == "stomatal_slope.BB")]
+  }
+  
+  # Slope of VPD–photosynthesis relationship. dVpd = 1 - dVpdSlope * vpd^dVpdExp
+  if ("dVPDSlope" %in% pft.trait.names) {
+    param[which(param[, 1] == "dVpdSlope"), 2] <- pft.traits[which(pft.trait.names == "dVPDSlope")]
+  }
+  
+  # VPD–water use efficiency relationship.  dVpd = 1 - dVpdSlope * vpd^dVpdExp
+  if ("dVpdExp" %in% pft.trait.names) {
+    param[which(param[, 1] == "dVpdExp"), 2] <- pft.traits[which(pft.trait.names == "dVpdExp")]
+  }
+  
+  # Leaf turnover rate average turnover rate of leaves, in fraction per day NOTE: read in as
+  # per-year rate!
+  if ("leaf_turnover_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafTurnoverRate"), 2] <- pft.traits[which(pft.trait.names == "leaf_turnover_rate")]
+  }
+  
+  if ("wueConst" %in% pft.trait.names) {
+    param[which(param[, 1] == "wueConst"), 2] <- pft.traits[which(pft.trait.names == "wueConst")]
+  }
+  # vegetation respiration Q10.
+  if ("veg_respiration_Q10" %in% pft.trait.names) {
+    param[which(param[, 1] == "vegRespQ10"), 2] <- pft.traits[which(pft.trait.names == "veg_respiration_Q10")]
+  }
+  
+  # Base vegetation respiration. vegetation maintenance respiration at 0 degrees C (g C respired * g^-1 plant C * day^-1)
+  # NOTE: only counts plant wood C - leaves handled elsewhere (both above and below-ground: assumed for now to have same resp. rate)
+  # NOTE: read in as per-year rate!
+  if ("stem_respiration_rate" %in% pft.trait.names) {
+    vegRespQ10 <- param[which(param[, 1] == "vegRespQ10"), 2]
+    id <- which(param[, 1] == "baseVegResp")
+    # sipnet reads a per year rate and divides by 365 itself
+    stem_resp_g <- PEcAn.utils::ud_convert(
+      pft.traits[which(pft.trait.names == "stem_respiration_rate")],
+      "umol kg-1 s-1", "mol g-1 common_year-1"
+    ) * 12.01 # g C per mol CO2
+    ## use Q10 to convert stem resp from reference of 25C to 0C param[id,2] =
+    ## pft.traits[which(pft.trait.names=='stem_respiration_rate')]*vegRespQ10^(-25/10)
+    param[id, 2] <- stem_resp_g * vegRespQ10^(-25/10)
+  }
+  
+  # turnover of fine roots (per year rate)
+  if ("root_turnover_rate" %in% pft.trait.names) {
+    id <- which(param[, 1] == "fineRootTurnoverRate")
+    param[id, 2] <- pft.traits[which(pft.trait.names == "root_turnover_rate")]
+  }
+  
+  # fine root respiration Q10
+  if ("fine_root_respiration_Q10" %in% pft.trait.names) {
+    param[which(param[, 1] == "fineRootQ10"), 2] <- pft.traits[which(pft.trait.names == "fine_root_respiration_Q10")]
+  }
+  
+  # base respiration rate of fine roots (per year rate)
+  if ("root_respiration_rate" %in% pft.trait.names) {
+    fineRootQ10 <- param[which(param[, 1] == "fineRootQ10"), 2]
+    id <- which(param[, 1] == "baseFineRootResp")
+    # sipnet reads a per year rate and divides by 365 itself
+    root_resp_rate_g <- PEcAn.utils::ud_convert(
+      pft.traits[which(pft.trait.names == "root_respiration_rate")],
+      "umol kg-1 s-1", "mol g-1 common_year-1"
+    ) * 12.01 # g C per mol CO2
+    ## use Q10 to convert stem resp from reference of 25C to 0C param[id,2] =
+    ## pft.traits[which(pft.trait.names=='root_respiration_rate')]*fineRootQ10^(-25/10)
+    param[id, 2] <- root_resp_rate_g * fineRootQ10 ^ (-25 / 10)
+  }
+  
+  # coarse root respiration Q10
+  if ("coarse_root_respiration_Q10" %in% pft.trait.names) {
+    param[which(param[, 1] == "coarseRootQ10"), 2] <- pft.traits[which(pft.trait.names == "coarse_root_respiration_Q10")]
+  }
+  # SIPNET sets coarse root allocation to 1 - leaf - wood - fine root
+  # (ensureAllocation in sipnet.c), so the three must not sum past 1.
+  # On a sum > 1, SIPNET v1 zeroes wood allocation (then fine root, then
+  # leaf) until it fits; v2 exits.
+  alloc_params <- c("root_allocation_fraction", "wood_allocation_fraction", "leaf_allocation_fraction")
+  if (all(alloc_params %in% pft.trait.names)) {
+    sum_alloc <- pft.traits[which(pft.trait.names == "root_allocation_fraction")] +
+      pft.traits[which(pft.trait.names == "wood_allocation_fraction")] +
+      pft.traits[which(pft.trait.names == "leaf_allocation_fraction")]
+    if (sum_alloc > 1) {
+      PEcAn.logger::logger.warn(
+        "Sum of allocation parameters exceeds 1 for runid =", run.id, "-",
+        if (rev_str == "v2") {
+          "SIPNET v2 will exit with an error for this run."
+        } else {
+          "SIPNET v1 will set wood allocation (and, if needed, fine root allocation) to 0."
         }
+      )
+    }
+  }
+  
+  
+  # fineRootAllocation
+  if ("root_allocation_fraction" %in% pft.trait.names) {
+    param[which(param[, 1] == "fineRootAllocation"), 2] <- pft.traits[which(pft.trait.names == "root_allocation_fraction")]
+  }
+  
+  # woodAllocation
+  if ("wood_allocation_fraction" %in% pft.trait.names) {
+    param[which(param[, 1] == "woodAllocation"), 2] <- pft.traits[which(pft.trait.names == "wood_allocation_fraction")]
+  }
+  
+  # leafAllocation
+  if ("leaf_allocation_fraction" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafAllocation"), 2] <- pft.traits[which(pft.trait.names == "leaf_allocation_fraction")]
+  }
+  
+  # wood_turnover_rate
+  if ("wood_turnover_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "woodTurnoverRate"), 2] <- pft.traits[which(pft.trait.names == "wood_turnover_rate")]
+  }
+  
+  ### ----- Soil parameters soil respiration Q10.
+  if ("soil_respiration_Q10" %in% pft.trait.names) {
+    param[which(param[, 1] == "soilRespQ10"), 2] <- pft.traits[which(pft.trait.names == "soil_respiration_Q10")]
+  }
+  # soil respiration rate -- units = 1/year, reference = 0C
+  if ("som_respiration_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "baseSoilResp"), 2] <- pft.traits[which(pft.trait.names == "som_respiration_rate")]
+  }
+  
+  # litterBreakdownRate
+  if ("turn_over_time" %in% pft.trait.names) {
+    id <- which(param[, 1] == "litterBreakdownRate")
+    param[id, 2] <- pft.traits[which(pft.trait.names == "turn_over_time")]
+  }
+
+  # fracLitterRespired, fraction of litter breakdown respired vs moved to soil
+  if ("fracLitterRespired" %in% pft.trait.names) {
+    param[which(param[, 1] == "fracLitterRespired"), 2] <- pft.traits[which(pft.trait.names == "fracLitterRespired")]
+  }
+  # frozenSoilEff
+  if ("frozenSoilEff" %in% pft.trait.names) {
+    param[which(param[, 1] == "frozenSoilEff"), 2] <- pft.traits[which(pft.trait.names == "frozenSoilEff")]
+  }
+  
+  # frozenSoilFolREff
+  if ("frozenSoilFolREff" %in% pft.trait.names) {
+    param[which(param[, 1] == "frozenSoilFolREff"), 2] <- pft.traits[which(pft.trait.names == "frozenSoilFolREff")]
+  }
+  
+  # soilWHC
+  if ("soilWHC" %in% pft.trait.names) {
+    param[which(param[, 1] == "soilWHC"), 2] <- pft.traits[which(pft.trait.names == "soilWHC")]
+  }
+  # 10/31/2017 IF: these were the two assumptions used in the emulator paper in order to reduce dimensionality
+  # These results in improved winter soil respiration values
+  # they don't affect anything when the seasonal soil respiration functionality in SIPNET is turned-off
+  # 2025-07-22 CKB: soilRespQ10Cold and baseSoilRespCold were removed from Sipnet V2.0
+  if (caps$has_cold_soil_resp) {
+    # assume soil resp Q10 cold == soil resp Q10
+    param[which(param[, 1] == "soilRespQ10Cold"), 2] <- param[which(param[, 1] == "soilRespQ10"), 2]
+    # default SIPNET prior of baseSoilRespCold was 1/4th of baseSoilResp
+    # assuming they will scale accordingly
+    param[which(param[, 1] == "baseSoilRespCold"), 2] <- param[which(param[, 1] == "baseSoilResp"), 2] * 0.25
+  }
+  
+  if ("immedEvapFrac" %in% pft.trait.names) {
+    param[which(param[, 1] == "immedEvapFrac"), 2] <- pft.traits[which(pft.trait.names == "immedEvapFrac")]
+  }
+  
+  if ("leafWHC" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafPoolDepth"), 2] <- pft.traits[which(pft.trait.names == "leafWHC")]
+  }
+  
+  if ("waterRemoveFrac" %in% pft.trait.names) {
+    param[which(param[, 1] == "waterRemoveFrac"), 2] <- pft.traits[which(pft.trait.names == "waterRemoveFrac")]
+  }
+  
+  if ("fastFlowFrac" %in% pft.trait.names) {
+    param[which(param[, 1] == "fastFlowFrac"), 2] <- pft.traits[which(pft.trait.names == "fastFlowFrac")]
+  }
+  
+  if ("rdConst" %in% pft.trait.names) {
+    param[which(param[, 1] == "rdConst"), 2] <- pft.traits[which(pft.trait.names == "rdConst")]
+  }
+  ### ----- Phenology parameters GDD leaf on
+  if ("GDD" %in% pft.trait.names) {
+    param[which(param[, 1] == "gddLeafOn"), 2] <- pft.traits[which(pft.trait.names == "GDD")]
+  }
+  if ("leafOnReallocFrac" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafOnReallocFrac"), 2] <- pft.traits[which(pft.trait.names == "leafOnReallocFrac")]
+  }
+  if ("leafNResorptionFrac" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafNResorptionFrac"), 2] <- pft.traits[which(pft.trait.names == "leafNResorptionFrac")]
+  }
+
+  # Fraction of leaf fall per year (should be 1 for decid)
+  if ("fracLeafFall" %in% pft.trait.names) {
+    param[which(param[, 1] == "fracLeafFall"), 2] <- pft.traits[which(pft.trait.names == "fracLeafFall")]
+  }
+  
+  # Leaf growth.  Amount of C added to the leaf during the greenup period
+  if ("leafGrowth" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafGrowth"), 2] <- pft.traits[which(pft.trait.names == "leafGrowth")]
+  }
+
+  ### ----- Nitrogen cycle parameters (SIPNET v2)
+  # C:N ratios
+  if ("c2n_leaf" %in% pft.trait.names) {
+    param[which(param[, 1] == "leafCN"), 2] <- pft.traits[which(pft.trait.names == "c2n_leaf")]
+  }
+  if ("c2n_wood" %in% pft.trait.names) {
+    param[which(param[, 1] == "woodCN"), 2] <- pft.traits[which(pft.trait.names == "c2n_wood")]
+  }
+  if ("c2n_fineroot" %in% pft.trait.names) {
+    param[which(param[, 1] == "fineRootCN"), 2] <- pft.traits[which(pft.trait.names == "c2n_fineroot")]
+  }
+  # Decomposition C:N half-saturation parameter
+  if ("kCN" %in% pft.trait.names) {
+    param[which(param[, 1] == "kCN"), 2] <- pft.traits[which(pft.trait.names == "kCN")]
+  }
+  # N loss parameters
+  if ("n_volatilization_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "nVolatilizationFrac"), 2] <- pft.traits[which(pft.trait.names == "n_volatilization_rate")]
+  }
+  if ("n_leaching_frac" %in% pft.trait.names) {
+    param[which(param[, 1] == "nLeachingFrac"), 2] <- pft.traits[which(pft.trait.names == "n_leaching_frac")]
+  }
+  # N fixation parameters
+  if ("n_fixation_frac_max" %in% pft.trait.names) {
+    param[which(param[, 1] == "nFixationFracMax"), 2] <- pft.traits[which(pft.trait.names == "n_fixation_frac_max")]
+  }
+  if ("n_fix_half_sat" %in% pft.trait.names) {
+    param[which(param[, 1] == "halfNFixationMax"), 2] <- pft.traits[which(pft.trait.names == "n_fix_half_sat")]
+  }
+  # Anaerobic moisture parameters
+  if ("f_anoxia" %in% pft.trait.names) {
+    param[which(param[, 1] == "fAnoxia"), 2] <- pft.traits[which(pft.trait.names == "f_anoxia")]
+  }
+  if ("anaerobic_decomp_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "anaerobicDecompRate"), 2] <- pft.traits[which(pft.trait.names == "anaerobic_decomp_rate")]
+  }
+  if ("anaerobic_trans_exp" %in% pft.trait.names) {
+    param[which(param[, 1] == "anaerobicTransExp"), 2] <- pft.traits[which(pft.trait.names == "anaerobic_trans_exp")]
+  }
+  # Methane production parameters
+  if ("soil_methane_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "soilMethaneRate"), 2] <- pft.traits[which(pft.trait.names == "soil_methane_rate")]
+  }
+  if ("litter_methane_rate" %in% pft.trait.names) {
+    param[which(param[, 1] == "litterMethaneRate"), 2] <- pft.traits[which(pft.trait.names == "litter_methane_rate")]
+  }
+  # water drainage fraction (requires FLOODING = 1 in sipnet.in)
+  if ("water_drain_frac" %in% pft.trait.names) {
+    param[which(param[, 1] == "waterDrainFrac"), 2] <- pft.traits[which(pft.trait.names == "water_drain_frac")]
+  }
+
+  #update LeafOnday and LeafOffDay
+  has_event_pheno <- FALSE
+  event_leafoff_before_leafon <- FALSE
+  if (sipnet_version >= "2.0" && !is.null(event_file)) {
+    event_lines <- readLines(event_file)
+    # If leafon / leafoff events are passed in the event file,
+    # skip any leaf_phenology input + turn off internal phenology scheduling
+    # (Sipnet only allows one method to be active at a time)
+    leafon_lines <- grep("leafon", event_lines, fixed = TRUE)
+    leafoff_lines <- grep("leafoff", event_lines, fixed = TRUE)
+    if (length(leafon_lines) > 0 || length(leafoff_lines) > 0) {
+      has_event_pheno <- TRUE
+      if (isTRUE(leafon_lines[1] >= leafoff_lines[1] ||
+                 length(leafon_lines[1]) == 0)) {
+        # leafoff occurs before leafon => simulation starts with leaves.
+        # Used when handling initial LAI below
+        event_leafoff_before_leafon <- TRUE
       }
     }
-    if (has_event_pheno) {
-      param[param[, 1] == "leafOnDay", 2] <- 0
-      param[param[, 1] == "leafOffDay", 2] <- 0
-      param[param[, 1] == "gddLeafOn", 2] <- 0
+  }
+  if (has_event_pheno) {
+    param[param[, 1] == "leafOnDay", 2] <- 0
+    param[param[, 1] == "leafOffDay", 2] <- 0
+    param[param[, 1] == "gddLeafOn", 2] <- 0
 
-      if (!is.null(settings$run$inputs$leaf_phenology)) {
-        PEcAn.logger::logger.warn(
-          "Ignoring leaf_phenology input for site",
-          settings$run$site$id,
-          "because event file already contains leafon/leafoff events."
-        )
-      }
-    } else if (!is.null(settings$run$inputs$leaf_phenology)) {
-      obs_year_start <- lubridate::year(settings$run$start.date)
-      obs_year_end <- lubridate::year(settings$run$end.date)
-      if (obs_year_start != obs_year_end) {
-        PEcAn.logger::logger.info(
-          "Start.date and end.date are not in the same year.",
-          "Using phenological data from start year only."
-        )
-      }
-      leaf_pheno_path <- settings$run$inputs$leaf_phenology$path
-      if (!is.null(leaf_pheno_path)) {
-        ##read data
-        leafphdata <- utils::read.csv(leaf_pheno_path) #leaf phenology data starting from 2001-01-01 to current
-        leafOnDay <- leafphdata$leafonday[leafphdata$year == obs_year_start
+    if (!is.null(settings$run$inputs$leaf_phenology)) {
+      PEcAn.logger::logger.warn(
+        "Ignoring leaf_phenology input for site",
+        settings$run$site$id,
+        "because event file already contains leafon/leafoff events."
+      )
+    }
+  } else if (!is.null(settings$run$inputs$leaf_phenology)) {
+    obs_year_start <- lubridate::year(settings$run$start.date)
+    obs_year_end <- lubridate::year(settings$run$end.date)
+    if (obs_year_start != obs_year_end) {
+      PEcAn.logger::logger.info(
+        "Start.date and end.date are not in the same year.",
+        "Using phenological data from start year only."
+      )
+    }
+    leaf_pheno_path <- settings$run$inputs$leaf_phenology$path
+    if (!is.null(leaf_pheno_path)) {
+      ##read data
+      leafphdata <- utils::read.csv(leaf_pheno_path) #leaf phenology data starting from 2001-01-01 to current
+      leafOnDay <- leafphdata$leafonday[leafphdata$year == obs_year_start
+                                        & leafphdata$site_id == settings$run$site$id]
+      leafOffDay <- leafphdata$leafoffday[leafphdata$year == obs_year_start
                                           & leafphdata$site_id == settings$run$site$id]
-        leafOffDay <- leafphdata$leafoffday[leafphdata$year == obs_year_start
-                                            & leafphdata$site_id == settings$run$site$id]
-        # when we have NAs for phenology (or missing years)
-        if (length(leafOnDay) == 0 || is.na(leafOnDay)) {
-          # 1. Try to calculate the mean across all available years for this site
-          site_phenology_on <- leafphdata$leafonday[leafphdata$site_id == settings$run$site$id]
-          mean_on <- mean(site_phenology_on, na.rm = TRUE)
-          
-          if (!is.nan(mean_on) && !is.na(mean_on)) {
-            leafOnDay <- round(mean_on)
-            PEcAn.logger::logger.info(paste("Missing leafOnDay for current year. Using site mean:", leafOnDay))
-          } else {
-            # 2. If no site history exists, fall back to parameter file
-            leafOnDay <- param[which(param[, 1] == "leafOnDay"), 2]
-            PEcAn.logger::logger.warn("Missing leafOnDay and no site history. Using parameter file default.")
-          }
-        }
+      # when we have NAs for phenology (or missing years)
+      if (length(leafOnDay) == 0 || is.na(leafOnDay)) {
+        # 1. Try to calculate the mean across all available years for this site
+        site_phenology_on <- leafphdata$leafonday[leafphdata$site_id == settings$run$site$id]
+        mean_on <- mean(site_phenology_on, na.rm = TRUE)
         
-        if (length(leafOffDay) == 0 || is.na(leafOffDay)) {
-          # 1. Try to calculate the mean across all available years for this site
-          site_phenology_off <- leafphdata$leafoffday[leafphdata$site_id == settings$run$site$id]
-          mean_off <- mean(site_phenology_off, na.rm = TRUE)
-          
-          if (!is.nan(mean_off) && !is.na(mean_off)) {
-            leafOffDay <- round(mean_off)
-            PEcAn.logger::logger.info(paste("Missing leafOffDay for current year. Using site mean:", leafOffDay))
-          } else {
-            # 2. If no site history exists, fall back to parameter file
-            leafOffDay <- param[which(param[, 1] == "leafOffDay"), 2]
-            PEcAn.logger::logger.warn("Missing leafOffDay and no site history. Using parameter file default.")
-          }
+        if (!is.nan(mean_on) && !is.na(mean_on)) {
+          leafOnDay <- round(mean_on)
+          PEcAn.logger::logger.info(paste("Missing leafOnDay for current year. Using site mean:", leafOnDay))
+        } else {
+          # 2. If no site history exists, fall back to parameter file
+          leafOnDay <- param[which(param[, 1] == "leafOnDay"), 2]
+          PEcAn.logger::logger.warn("Missing leafOnDay and no site history. Using parameter file default.")
         }
-        
-        # when we have Leaf off date larger than leaf on date.
-        # Otherwise the phenology will not be used.
-        if (leafOffDay > leafOnDay) {
-          param[which(param[, 1] == "leafOnDay"), 2] <- leafOnDay
-          param[which(param[, 1] == "leafOffDay"), 2] <- leafOffDay
-        }
-      } else {
-        PEcAn.logger::logger.info("No phenology data were found.",
-          "Please consider running `PEcAn.data.remote::extract_phenology_MODIS`",
-          "to get the parameter file."
-        )
       }
+      
+      if (length(leafOffDay) == 0 || is.na(leafOffDay)) {
+        # 1. Try to calculate the mean across all available years for this site
+        site_phenology_off <- leafphdata$leafoffday[leafphdata$site_id == settings$run$site$id]
+        mean_off <- mean(site_phenology_off, na.rm = TRUE)
+        
+        if (!is.nan(mean_off) && !is.na(mean_off)) {
+          leafOffDay <- round(mean_off)
+          PEcAn.logger::logger.info(paste("Missing leafOffDay for current year. Using site mean:", leafOffDay))
+        } else {
+          # 2. If no site history exists, fall back to parameter file
+          leafOffDay <- param[which(param[, 1] == "leafOffDay"), 2]
+          PEcAn.logger::logger.warn("Missing leafOffDay and no site history. Using parameter file default.")
+        }
+      }
+      
+      # when we have Leaf off date larger than leaf on date.
+      # Otherwise the phenology will not be used.
+      if (leafOffDay > leafOnDay) {
+        param[which(param[, 1] == "leafOnDay"), 2] <- leafOnDay
+        param[which(param[, 1] == "leafOffDay"), 2] <- leafOffDay
+      }
+    } else {
+      PEcAn.logger::logger.info("No phenology data were found.",
+        "Please consider running `PEcAn.data.remote::extract_phenology_MODIS`",
+        "to get the parameter file."
+      )
     }
-  } ## end loop over PFTS
+  }
   ####### end parameter update
   #working on reading soil file
   if (length(settings$run$inputs$soil_physics$path) > 0) {

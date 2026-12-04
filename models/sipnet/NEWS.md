@@ -1,5 +1,6 @@
 # PEcAn.SIPNET 1.10.0.9000
 
+* `write.config.SIPNET` now merges the traits of all PFTs and sets each parameter once, instead of looping over PFTs. A soil PFT no longer resets leaf parameters derived from the vegetation PFT's `leafC` (it recalculated them with `leafC` fixed at 0.48 when it came after the vegetation PFT), and the result no longer depends on PFT order. A trait given for more than one PFT is now an error instead of a warning that the last value is used (#4232, @aarmens702-hub).
 * `write.config.SIPNET` writes the leaf, wood and fine root allocations at 17 significant digits instead of 15, so allocations that sum to 1 no longer make Sipnet exit. Setting a string `<constants>` value no longer rounds every trait to 15 digits first, which made derived parameters like `aMax` depend in the last digit on whether any constant was set (#4285).
 * `write_segmented_configs.SIPNET` now uses the soil PFT named in `site.pft$soil` for every segment, instead of always using the one named `soil`.
 * `write.config.SIPNET` output changes for new sample sets when `leafC` is sampled. The code here is unchanged: sample sets no longer contain an empty `env` entry (see PEcAn.uncertainty), which used to recalculate some leaf parameters with `leafC` fixed at 0.48 (#4225, @aarmens702-hub).

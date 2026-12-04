@@ -312,3 +312,50 @@ test_that("allocations that sum to 1 reach sipnet.param exactly", {
   # not expect_equal, whose tolerance would pass the 15 digit values
   expect_identical(alloc, c(leaf, wood, root))
 })
+
+minimal_v2_settings <- function(pth) {
+  dir.create(file.path(pth, "run", "run1"), recursive = TRUE)
+  PEcAn.settings::as.Settings(list(
+    outdir = file.path(pth, "out"), rundir = file.path(pth, "run"),
+    pfts = list(veg = list(), soil = list()),
+    model = list(binary = "", revision = "v2.2.0"),
+    run = list(site = list(name = "site1", lat = 40, lon = -88),
+               inputs = list(met = list(path = "")),
+               start.date = "2025-01-01", end.date = "2025-01-02"),
+    host = list(name = "", outdir = file.path(pth, "out"), rundir = file.path(pth, "run"))
+  ))
+}
+
+test_that("a soil PFT does not reset leaf parameters set from the vegetation PFT", {
+  veg <- list(leafC = 47)
+  soil <- list(som_respiration_rate = 1)
+  leafCSpWt <- function(trait.values) {
+    pth <- withr::local_tempdir()
+    write.config.SIPNET(
+      # SLA as a constant is applied with every PFT's traits
+      defaults = list(veg = list(constants = list(SLA = 20))),
+      trait.values = trait.values,
+      settings = minimal_v2_settings(pth), run.id = "run1"
+    )
+    p <- utils::read.table(file.path(pth, "run", "run1", "sipnet.param"))
+    p[p[[1]] == "leafCSpWt", 2]
+  }
+
+  # 0.47 g C / g leaf / 20 m2 / kg leaf = 23.5 g C / m2 leaf. With the soil PFT
+  # last it used to be recalculated from the fallback leafC of 0.48, giving 24
+  expect_equal(leafCSpWt(list(veg = veg, soil = soil)), 23.5)
+  expect_equal(leafCSpWt(list(soil = soil, veg = veg)), 23.5)
+})
+
+test_that("a trait given for more than one PFT is an error", {
+  pth <- withr::local_tempdir()
+  expect_error(
+    write.config.SIPNET(
+      defaults = list(veg = list(constants = list())),
+      trait.values = list(veg = list(SLA = 20, leafC = 47), soil = list(SLA = 15)),
+      settings = minimal_v2_settings(pth), run.id = "run1"
+    ),
+    '"SLA" in PFTs "veg", "soil"',
+    fixed = TRUE
+  )
+})
