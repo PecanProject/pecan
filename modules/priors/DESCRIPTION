@@ -26,5 +26,5 @@ Suggests:
     testthat
 Encoding: UTF-8
 VignetteBuilder: knitr, rmarkdown
-RoxygenNote: 7.3.3
 X-schema.org-keywords: Bayesian-inference, statistical-validation
+Config/roxygen2/version: 8.1.1

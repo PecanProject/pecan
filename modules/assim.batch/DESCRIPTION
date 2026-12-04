@@ -60,6 +60,6 @@ License: BSD_3_clause + file LICENSE
 Copyright: Authors
 LazyData: FALSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
 X-schema.org-keywords: data-assimilation, parameter-estimation, Bayesian-inference, ecological-modeling, model-calibration
+Config/roxygen2/version: 8.1.1

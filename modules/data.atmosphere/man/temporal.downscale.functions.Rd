@@ -54,15 +54,15 @@ predict.subdaily.workflow() and references the linear regression model output to
 predict the ensemble data.
 }
 \seealso{
-Other tdm - Temporally Downscale Meteorology: 
-\code{\link{gen.subdaily.models}()},
-\code{\link{lm_ensemble_sims}()},
-\code{\link{model.train}()},
-\code{\link{nc.merge}()},
-\code{\link{predict_subdaily_met}()},
-\code{\link{save.betas}()},
-\code{\link{save.model}()},
-\code{\link{subdaily_pred}()}
+Other tdm - Temporally Downscale Meteorology:
+\code{\link[=gen.subdaily.models]{gen.subdaily.models()}},
+\code{\link[=lm_ensemble_sims]{lm_ensemble_sims()}},
+\code{\link[=model.train]{model.train()}},
+\code{\link[=nc.merge]{nc.merge()}},
+\code{\link[=predict_subdaily_met]{predict_subdaily_met()}},
+\code{\link[=save.betas]{save.betas()}},
+\code{\link[=save.model]{save.model()}},
+\code{\link[=subdaily_pred]{subdaily_pred()}}
 }
 \author{
 Christy Rollinson, James Simkins

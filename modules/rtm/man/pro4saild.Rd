@@ -8,22 +8,24 @@ pro4saild(param)
 }
 \arguments{
 \item{param}{Vector of PRO4SAIL parameter values:
-* N: Effective number of leaf layers (>1)
-* Cab: Leaf chlorophyll content (ug/cm2) (>0)
-* Car: Leaf carotenoid content (ug/cm2) (>0)
-* Canth: Leaf anthocyanin content (ug/cm2) (>0)
-* Cbrown: Leaf brown matter content (ug/cm2) (>0)
-* Cw: Leaf water content (cm) (>0)
-* Cm: Leaf dry matter content (ug/cm2) (>0)
-* LIDFa: Leaf angle distribution function - parameter a
-* LIDFb: Leaf angle distribution function - parameter b
-* TypeLIDF: Leaf angle distribution function type (1 or 2)
-* LAI: Leaf area index
-* q: Hot spot effect parameter
-* tts: Solar zenith angle
-* tto: Observer zenith angle
-* psi: Sun-sensor azimuth angle
-* psoil: Fraction of soil moisture}
+\itemize{
+\item N: Effective number of leaf layers (>1)
+\item Cab: Leaf chlorophyll content (ug/cm2) (>0)
+\item Car: Leaf carotenoid content (ug/cm2) (>0)
+\item Canth: Leaf anthocyanin content (ug/cm2) (>0)
+\item Cbrown: Leaf brown matter content (ug/cm2) (>0)
+\item Cw: Leaf water content (cm) (>0)
+\item Cm: Leaf dry matter content (ug/cm2) (>0)
+\item LIDFa: Leaf angle distribution function - parameter a
+\item LIDFb: Leaf angle distribution function - parameter b
+\item TypeLIDF: Leaf angle distribution function type (1 or 2)
+\item LAI: Leaf area index
+\item q: Hot spot effect parameter
+\item tts: Solar zenith angle
+\item tto: Observer zenith angle
+\item psi: Sun-sensor azimuth angle
+\item psoil: Fraction of soil moisture
+}}
 }
 \value{
 Spectra matrix (see \code{\link[=spectra]{spectra()}}) (2101 x 4) of reflectance factors
