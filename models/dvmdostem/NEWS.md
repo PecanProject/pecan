@@ -1,5 +1,6 @@
 # PEcAn.dvmdostem 1.7.5.9000
 
+* `enforce.runmask.cmt.vegmap.harmony()` checks `length(enabled_px) != 2` properly so single-pixel run masks are accepted (#4294).
 * Removed `tests/Rcheck_reference.log`, which was used to ignore historic check messages that have now been fixed.
 
 
