@@ -13,7 +13,11 @@ on:
 
 jobs:
   pkgdown:
-    runs-on: ubuntu-latest  
+    # Every pushed ref updates the same package-documentation branch.
+    concurrency:
+      group: pkgdown-${{ github.event_name == 'push' && 'publish' || github.run_id }}
+      queue: max
+    runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       PECAN_GIT_BRANCH: ${{ github.event_name == 'pull_request' && github.base_ref || github.ref_name }}
@@ -35,6 +39,7 @@ jobs:
 
     # Check if package documentation repo exists
     - name: Check if package documentation repo exists
+      if: github.event_name == 'push'
       id: pkgdoc_exists
       run: |
         if git ls-remote https://github.com/${{ github.repository_owner }}/package-documentation.git > /dev/null 2>&1; then
@@ -43,28 +48,42 @@ jobs:
           echo "exists=false" >> $GITHUB_OUTPUT
         fi
 
-    # Checkout package documentation repo
+    - name: Checkout the website theme and landing page
+      if: steps.pkgdoc_exists.outputs.exists == 'true'
+      uses: actions/checkout@v6
+      with:
+        repository: PecanProject/PecanProject.github.io
+        path: website
+        persist-credentials: false
+
+    - uses: actions/setup-node@v4
+      if: steps.pkgdoc_exists.outputs.exists == 'true'
+      with:
+        node-version: 22
+
+    - name: Install website dependencies
+      if: steps.pkgdoc_exists.outputs.exists == 'true'
+      working-directory: website
+      run: npm ci
+
     - name: Checkout package documentation repo
-      if: ${{ github.event_name == 'push' && steps.pkgdoc_exists.outputs.exists == 'true' }}
+      if: steps.pkgdoc_exists.outputs.exists == 'true'
       uses: actions/checkout@v6
       with:
         repository: ${{ github.repository_owner }}/package-documentation
+        ref: main
         path: package-documentation
         token: ${{ secrets.GH_PAT }}
 
-    # Deploy Pkgdown documentation
-    - name: Publish to github
-      if: github.event_name == 'push'
+    - name: Build and publish the package documentation
+      if: steps.pkgdoc_exists.outputs.exists == 'true'
       run: |
-        git config --global user.email "pecanproj@gmail.com"
-        git config --global user.name "GitHub Documentation Robot"
-        export VERSION=$(echo $GITHUB_REF | sed 's,.*/,,' )
-        if [ "$VERSION" = "main" ]; then
-          export VERSION=latest
-        fi
+        bash scripts/stage_pkgdown.sh
         cd package-documentation
-        mkdir -p $VERSION
-        rsync -a --delete ../_pkgdown_docs/ ${VERSION}/
-        git add --all *
-        git commit -m "Build pkgdown docs from pecan revision ${GITHUB_SHA}" || true
-        git push -q origin main
+        git config user.email "pecanproj@gmail.com"
+        git config user.name "GitHub Documentation Robot"
+        git add --all
+        if ! git diff --cached --quiet; then
+          git commit -m "Build pkgdown docs from pecan revision ${GITHUB_SHA}"
+          git push origin HEAD:main
+        fi
