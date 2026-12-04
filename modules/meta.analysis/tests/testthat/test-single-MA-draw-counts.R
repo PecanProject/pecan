@@ -1,5 +1,4 @@
-
-test_that("single.MA returns consistent draw counts after retry", {
+test_that("single.MA returns consistent draw counts with and without retry", {
   skip_if_not_installed("rjags")
   skip_if_not_installed("mockery")
   skip_on_cran()
@@ -32,43 +31,69 @@ test_that("single.MA returns consistent draw counts after retry", {
   )]
 
   prior <- create_test_priors("SLA")
-  model_file <- tempfile(fileext = ".bug")
 
-  on.exit(unlink(model_file), add = TRUE)
+  retry_model_file <- tempfile(fileext = ".bug")
+  normal_model_file <- tempfile(fileext = ".bug")
 
-  # Force the convergence check to trigger the retry branch
+  on.exit(unlink(c(retry_model_file, normal_model_file)), add = TRUE)
+
+  # Control the convergence check to test both execution paths
   gelman_diag_called <- 0
+  mock_mpsrf <- 1.3
 
   mockery::stub(
     PEcAn.MA::single.MA,
     "coda::gelman.diag",
     function(...) {
       gelman_diag_called <<- gelman_diag_called + 1
-      list(mpsrf = 1.3)
+      list(mpsrf = mock_mpsrf)
     }
   )
 
-  result <- PEcAn.MA::single.MA(
+  # Test the retry path (mpsrf > 1.2)
+  retry_result <- PEcAn.MA::single.MA(
     data = jagged_data,
     j.chains = 4,
     j.iter = 3000,
     tauA = 1,
     tauB = 1,
     prior = prior,
-    jag.model.file = model_file,
+    jag.model.file = retry_model_file,
     overdispersed = FALSE
   )
 
-  # Verify the result contains four chains
-  expect_equal(gelman_diag_called, 1)
-  expect_s3_class(result, "mcmc.list")
-  expect_length(result, 4)
+  expect_s3_class(retry_result, "mcmc.list")
+  expect_length(retry_result, 4)
 
-  # Each chain should contain exactly 1,500 posterior draws
-  draws_per_chain <- vapply(result, nrow, integer(1))
+  retry_draws <- vapply(retry_result, nrow, integer(1))
 
   expect_equal(
-    unname(draws_per_chain),
+    unname(retry_draws),
+    rep(1500L, 4)
+  )
+
+  # Test the normal path (mpsrf <= 1.2)
+  mock_mpsrf <- 1.1
+
+  normal_result <- PEcAn.MA::single.MA(
+    data = jagged_data,
+    j.chains = 4,
+    j.iter = 3000,
+    tauA = 1,
+    tauB = 1,
+    prior = prior,
+    jag.model.file = normal_model_file,
+    overdispersed = FALSE
+  )
+
+  expect_equal(gelman_diag_called, 2)
+  expect_s3_class(normal_result, "mcmc.list")
+  expect_length(normal_result, 4)
+
+  normal_draws <- vapply(normal_result, nrow, integer(1))
+
+  expect_equal(
+    unname(normal_draws),
     rep(1500L, 4)
   )
 })

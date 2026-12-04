@@ -8,6 +8,10 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ## Unreleased
 
+### Fixed
+
+- `PEcAn.MA::single.MA()` now returns consistent posterior draw counts across traits, including when convergence requires a retry (#4276).
+
 ### Added
 
 - `PEcAn.settings::setEnsemblePaths()` can now include site-specific components in the paths it generates (#4100).
