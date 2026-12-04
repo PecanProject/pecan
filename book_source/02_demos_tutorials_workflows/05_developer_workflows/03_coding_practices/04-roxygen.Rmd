@@ -77,7 +77,7 @@ These files were changed by the build process:
 
 For consistency across packages and machines, all PEcAn developers need to compile documentation with the same version of Roxygen. Roxygen itself will check for this and refuse to rebuild a package that was last touched by a newer version of Roxygen, but the warning it gives is very quiet and easy to miss. We take a louder approach by hardcoding the expected Roxygen version into PEcAn's Makefile and throwing a build failure if the installed Roxygen is not an exact match.
 
-When it is time for everyone to update to a newer Roxygen, follow the same procedure used for the upgrade from 7.3.3 to 8.1.1, replacing version strings as appropriate. Roxygen2 8 stores the documented version in `Config/roxygen2/version` rather than `RoxygenNote`.
+When it is time for everyone to update to a newer Roxygen, follow the same procedure used for the upgrade from 7.3.3 to 8.1.1, replacing version strings as appropriate.
 
 * Before starting, work with the team to merge/close as many existing PRs as feasible -- this process touches a lot of files and is likely to create merge conflicts in other PRs.
 * Edit the Makefile to change `EXPECTED_ROXYGEN_VERSION := 7.3.3` to `EXPECTED_ROXYGEN_VERSION := 8.1.1`.
