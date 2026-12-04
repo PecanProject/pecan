@@ -2,6 +2,7 @@
 
 ## Added
 
+- `pool_ic_netcdf2list()` now also returns the units of each variable.
 - Added `PEcAn.data.land::event_parquet_to_json` for generating PEcAn `event.json` files from well-formatted event parquet files, with support for ensembles of events.
 
 ## Fixed
@@ -24,6 +25,7 @@
 
 ## Changed
 
+* `prepare_pools()` now converts pools from the units in the IC file, and errors if a pool's units are missing or not convertible to PEcAn standard units, e.g. `kg m-2` instead of `kg C m-2`.
 * Package `traits`, used by `match_pft()` and `match_species_id()` only when no database connection is provided, is now suggested rather than required.
 * Updated `validate_events_json()` to use events schema v0.1.2 by default. Older versions are still accessible by setting, e.g., `schema_version="0.1.1"`.
 * Packages `doSNOW`, `dplR`, `httr`, `MCMCpack`, `mvtnorm`, `neonUtilities`,

@@ -18,6 +18,17 @@ prepare_pools <- function(nc.path, constants = NULL){
   if (!is.null(nc.path)) {
     IC.list <- PEcAn.data.land::pool_ic_netcdf2list(nc.path)
     if(!is.null(IC.list)){
+      # pools are returned in standard units, so convert from the units stored in the file
+      pool_vars <- PEcAn.utils::standard_vars[PEcAn.utils::standard_vars$Category == "Carbon Pools", ]
+      for (v in intersect(names(IC.list$vals), pool_vars$Variable.Name)) {
+        to <- pool_vars$Units[pool_vars$Variable.Name == v]
+        IC.list$vals[[v]] <- tryCatch(
+          PEcAn.utils::ud_convert(IC.list$vals[[v]], IC.list$units[[v]], to),
+          error = function(e) PEcAn.logger::logger.severe(
+            v, "in", nc.path, "has units", sQuote(IC.list$units[[v]], FALSE), "not convertible to", to
+          )
+        )
+      }
       ### load biomass variables from IC list; will be NULL if not present (checked for later)
       TotLivBiom <- IC.list$vals$TotLivBiom
       leaf <- IC.list$vals$leaf_carbon_content

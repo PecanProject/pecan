@@ -10,7 +10,7 @@ pool_ic_netcdf2list(nc.path)
 \item{nc.path}{path to netcdf file containing standard dimensions and variables}
 }
 \value{
-list with two elements: list of netcdf dimensions (dims, with named values) and list of variables (vals, with named values)
+list with three elements: list of netcdf dimensions (dims, with named values), list of variables (vals, with named values), and their units as stored in the file (units, with named values)
 }
 \description{
 Converts netcdf containing standard dimensions and variables for pool-based initial conditions, created by pool_ic_list2netcdf, back into list format

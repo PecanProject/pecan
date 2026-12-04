@@ -1001,7 +1001,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       }
       ## litterInit gC/m2
       if ("litter" %in% names(IC.pools)) {
-        param[param[, 1] == "litterInit", 2] <- PEcAn.utils::ud_convert(IC.pools$litter, "g m-2", "g m-2") # BETY: kgC m-2
+        param[param[, 1] == "litterInit", 2] <- PEcAn.utils::ud_convert(IC.pools$litter, "kg m-2", "g m-2") # BETY: kgC m-2
       }
       ## soilInit gC/m2
       if ("soil" %in% names(IC.pools)) {
@@ -1022,7 +1022,11 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       if (ic_has_ncvars[["SWE"]]) {
         snow <- ncdf4::ncvar_get(IC.nc, "SWE")
         if (!is.na(snow) && is.numeric(snow)) {
-          param[param[, 1] == "snowInit", 2] <- PEcAn.utils::ud_convert(snow, "kg m-2", "g cm-2")  # BETY: kg m-2
+          param[param[, 1] == "snowInit", 2] <- PEcAn.utils::ud_convert(
+            snow,
+            IC.nc$var$SWE$units,
+            "g cm-2"
+          )
         }
       }
       ## leafOnDay
