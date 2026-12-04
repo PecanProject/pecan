@@ -31,7 +31,7 @@ test_that("load from single distns file works", {
     posterior.file = file.path(tmpdir, "my_posteriors.Rdata")
   )
 
-  expect_null(result$trait.mcmc)
+  expect_null(result$posterior.samples)
   expect_false(result$is.joint)
   expect_is(result$prior.distns, "data.frame")
   expect_equal(rownames(result$prior.distns), c("trait_a", "trait_b"))
@@ -49,8 +49,8 @@ test_that("load from single mcmc file works", {
     posterior.file = file.path(tmpdir, "samples.Rdata")
   )
 
-  expect_is(result$trait.mcmc, "list")
-  expect_equal(names(result$trait.mcmc), c("trait_a", "trait_b"))
+  expect_is(result$posterior.samples, "list")
+  expect_equal(names(result$posterior.samples), c("trait_a", "trait_b"))
   expect_null(result$prior.distns)
   expect_false(result$is.joint)
 })
@@ -76,8 +76,8 @@ test_that("load from directory with both mcmc and distns prefers mcmc", {
   result <- load.posteriors(posterior.file = tmpdir)
 
   # Both should be loaded
-  expect_is(result$trait.mcmc, "list")
-  expect_equal(names(result$trait.mcmc), c("trait_a"))
+  expect_is(result$posterior.samples, "list")
+  expect_equal(names(result$posterior.samples), c("trait_a"))
   expect_is(result$prior.distns, "data.frame")
   expect_false(result$is.joint)
 })
@@ -97,7 +97,7 @@ test_that("load from directory with only distns works", {
 
   result <- load.posteriors(posterior.file = tmpdir)
 
-  expect_null(result$trait.mcmc)
+  expect_null(result$posterior.samples)
   expect_is(result$prior.distns, "data.frame")
   expect_equal(rownames(result$prior.distns), "trait_a")
 })
@@ -111,7 +111,7 @@ test_that("load from directory with only mcmc works", {
 
   result <- load.posteriors(posterior.file = tmpdir)
 
-  expect_is(result$trait.mcmc, "list")
+  expect_is(result$posterior.samples, "list")
   expect_null(result$prior.distns)
 })
 
@@ -181,9 +181,9 @@ test_that("fallback to outdir loads post.distns over prior.distns", {
 test_that("fallback outdir finds mcmc in directory scan", {
   tmpdir <- withr::local_tempdir()
 
-  # Create MCMC file with non-standard name (coda objects)
-  trait.mcmc <- make_trait_mcmc(trait_a = rnorm(100))
-  save(trait.mcmc, file = file.path(tmpdir, "my_custom_mcmc.Rdata"))
+  # Create MCMC file with non-standard variable name (coda objects)
+  my_custom_mcmc <- make_trait_mcmc(trait_a = rnorm(100))
+  save(my_custom_mcmc, file = file.path(tmpdir, "my_custom_mcmc.Rdata"))
 
   invisible(capture.output(
     result <- load.posteriors(
@@ -192,8 +192,8 @@ test_that("fallback outdir finds mcmc in directory scan", {
     )
   ))
 
-  expect_is(result$trait.mcmc, "list")
-  expect_equal(names(result$trait.mcmc), "trait_a")
+  expect_is(result$posterior.samples, "list")
+  expect_equal(names(result$posterior.samples), "trait_a")
 })
 
 
@@ -213,7 +213,7 @@ test_that("prior.distns file accepted when post.distns absent", {
 
   expect_is(result$prior.distns, "data.frame")
   expect_equal(rownames(result$prior.distns), "my_trait")
-  expect_null(result$trait.mcmc)
+  expect_null(result$posterior.samples)
 })
 
 
@@ -231,7 +231,7 @@ test_that("nonexistent path returns empty result with error", {
   )
 
   expect_null(result$prior.distns)
-  expect_null(result$trait.mcmc)
+  expect_null(result$posterior.samples)
   expect_false(result$is.joint)
 })
 
@@ -247,7 +247,7 @@ test_that("empty directory returns empty result", {
   )
 
   expect_null(result$prior.distns)
-  expect_null(result$trait.mcmc)
+  expect_null(result$posterior.samples)
 })
 
 
@@ -265,7 +265,7 @@ test_that("joint detection works via companion file in from.path", {
   result <- load.posteriors(posterior.file = tmpdir)
 
   expect_true(result$is.joint)
-  expect_is(result$trait.mcmc, "list")
+  expect_is(result$posterior.samples, "list")
 })
 
 
@@ -279,7 +279,7 @@ test_that("non-PDA mcmc is not detected as joint", {
   result <- load.posteriors(posterior.file = tmpdir)
 
   expect_false(result$is.joint)
-  expect_is(result$trait.mcmc, "list")
+  expect_is(result$posterior.samples, "list")
 })
 
 
@@ -298,7 +298,7 @@ test_that("joint detection works via filename heuristic in legacy path", {
   ))
 
   expect_true(result$is.joint)
-  expect_is(result$trait.mcmc, "list")
+  expect_is(result$posterior.samples, "list")
 })
 
 
@@ -312,6 +312,6 @@ test_that("MCMC detected by coda class, not variable name", {
   result <- load.posteriors(posterior.file = file.path(tmpdir, "output.Rdata"))
 
   # Should be detected by coda class, not by variable name
-  expect_is(result$trait.mcmc, "list")
-  expect_equal(names(result$trait.mcmc), "SLA")
+  expect_is(result$posterior.samples, "list")
+  expect_equal(names(result$posterior.samples), "SLA")
 })

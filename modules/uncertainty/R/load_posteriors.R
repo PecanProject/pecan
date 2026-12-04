@@ -1,7 +1,7 @@
 #' Load posterior distributions and/or Monte Carlo samples for a PFT
 #'
 #' Detects posterior type by file contents, not filenames.
-#' Monte Carlo samples (\code{trait.mcmc}) take precedence over
+#' Monte Carlo samples (\code{posterior.samples}) take precedence over
 #' distribution summaries (\code{post.distns} / \code{prior.distns}).
 #' Falls back to legacy \code{outdir} + DB lookup when
 #' \code{posterior.file} is \code{NA}, with a deprecation warning.
@@ -16,9 +16,10 @@
 #'   legacy fallback path.
 #' @param hostname \strong{Deprecated.} Hostname for DB file lookup, used
 #'   only in the legacy fallback path.
-#' @return list with \code{prior.distns}, \code{trait.mcmc}, \code{is.joint}.
-#'   \code{is.joint} is \code{TRUE} when MCMC samples represent a joint
-#'   posterior (e.g. from PDA) and parameter correlations should be preserved.
+#' @return list with \code{prior.distns}, \code{posterior.samples},
+#'   \code{is.joint}. \code{is.joint} is \code{TRUE} when MCMC samples
+#'   represent a joint posterior (e.g. from PDA) and parameter correlations
+#'   should be preserved.
 #' @keywords internal
 #' @author Siddhey Patil
 load.posteriors <- function(posterior.file,
@@ -45,20 +46,43 @@ load.posteriors <- function(posterior.file,
 }
 
 
+# Find posterior samples by coda class, independent of the saved R object name.
+find.posterior.samples <- function(env) {
+  for (obj_name in ls(env, all.names = TRUE)) {
+    obj <- get(obj_name, envir = env)
+
+    # Named list of mcmc.list objects (one per parameter/trait).
+    if (is.list(obj) && !is.data.frame(obj) &&
+        length(obj) > 0 &&
+        all(vapply(obj, coda::is.mcmc.list, logical(1)))) {
+      return(obj)
+    }
+
+    # A single mcmc.list object.
+    if (coda::is.mcmc.list(obj)) {
+      return(stats::setNames(list(obj), obj_name))
+    }
+  }
+
+  NULL
+}
+
+
 #' Load posteriors from an explicit path (file or directory)
 #'
 #' Scans \code{.Rdata} files at \code{path} and detects MCMC samples
 #' by object class (\code{coda::is.mcmc.list}) rather than by variable
-#' name.  Distribution summaries are detected by the names
+#' name. Distribution summaries are detected by the names
 #' \code{post.distns} and \code{prior.distns}.
 #'
 #' @param path file path or directory path
-#' @return List with \code{prior.distns}, \code{trait.mcmc}, \code{is.joint}
+#' @return List with \code{prior.distns}, \code{posterior.samples},
+#'   \code{is.joint}
 #' @keywords internal
 load.posteriors.from.path <- function(path) {
   result <- list(
     prior.distns = NULL,
-    trait.mcmc = NULL,
+    posterior.samples = NULL,
     is.joint = FALSE
   )
 
@@ -98,28 +122,14 @@ load.posteriors.from.path <- function(path) {
       }
     )
 
-    # Detect Monte Carlo samples by object class (coda::is.mcmc.list)
-    # rather than assuming the variable is named "trait.mcmc"
-    for (obj_name in ls(env)) {
-      obj <- get(obj_name, envir = env)
-      # trait.mcmc is a named list of mcmc.list objects (one per trait)
-      if (is.list(obj) && !is.data.frame(obj) &&
-          length(obj) > 0 &&
-          all(vapply(obj, coda::is.mcmc.list, logical(1)))) {
-        PEcAn.logger::logger.info(
-          "Found Monte Carlo samples (", obj_name, ") in: ", f
-        )
-        result$trait.mcmc <- obj
-        break
-      }
-      # Single mcmc.list (not wrapped in a named list)
-      if (coda::is.mcmc.list(obj)) {
-        PEcAn.logger::logger.info(
-          "Found mcmc.list object (", obj_name, ") in: ", f
-        )
-        result$trait.mcmc <- stats::setNames(list(obj), obj_name)
-        break
-      }
+    # Detect posterior samples by coda class, not by saved variable name.
+    posterior.samples <- find.posterior.samples(env)
+
+    if (!is.null(posterior.samples)) {
+      PEcAn.logger::logger.info(
+        "Found Monte Carlo samples in: ", f
+      )
+      result$posterior.samples <- posterior.samples
     }
 
     # Detect distribution summaries (post.distns takes priority, prior.distns also accepted)
@@ -127,7 +137,6 @@ load.posteriors.from.path <- function(path) {
       PEcAn.logger::logger.info(
         "Found distribution summaries (post.distns) in: ", f
       )
-      # Only set if not already populated by an earlier file
       if (is.null(result$prior.distns)) {
         result$prior.distns <- env$post.distns
       }
@@ -143,7 +152,7 @@ load.posteriors.from.path <- function(path) {
   }
 
   # Log precedence outcome
-  if (!is.null(result$trait.mcmc) && !is.null(result$prior.distns)) {
+  if (!is.null(result$posterior.samples) && !is.null(result$prior.distns)) {
     PEcAn.logger::logger.info(
       "Both Monte Carlo samples and distribution summaries found. ",
       "Monte Carlo samples will take precedence."
@@ -152,7 +161,7 @@ load.posteriors.from.path <- function(path) {
 
   # Detect joint posterior: check for a companion mcmc.pda.* file in the
   # same directory, which PDA always creates alongside trait.mcmc.pda.*
-  if (!is.null(result$trait.mcmc)) {
+  if (!is.null(result$posterior.samples)) {
     scan_dir <- if (dir.exists(path)) path else dirname(path)
     pda_companions <- list.files(
       scan_dir, pattern = "^mcmc\\.pda\\.", ignore.case = TRUE
@@ -180,7 +189,8 @@ load.posteriors.from.path <- function(path) {
 #' @param posteriorid Posterior ID for database lookup
 #' @param con db connection
 #' @param hostname host name for dbfile lookup
-#' @return List with \code{prior.distns}, \code{trait.mcmc}, \code{is.joint}
+#' @return List with \code{prior.distns}, \code{posterior.samples},
+#'   \code{is.joint}
 #' @keywords internal
 load.posteriors.legacy <- function(outdir = NULL,
                                    posteriorid = NULL,
@@ -188,7 +198,7 @@ load.posteriors.legacy <- function(outdir = NULL,
                                    hostname = NULL) {
   result <- list(
     prior.distns = NULL,
-    trait.mcmc = NULL,
+    posterior.samples = NULL,
     is.joint = FALSE
   )
 
@@ -225,7 +235,7 @@ load.posteriors.legacy <- function(outdir = NULL,
     )
 
     if (!is.null(files) && nrow(files) > 0) {
-      # Scan all associated .Rdata files for trait.mcmc by content
+      # Scan all associated .Rdata files for posterior samples by content.
       rdata_idx <- grep("\\.[Rr][Dd]ata$", files$file_name)
       for (idx in rdata_idx) {
         fpath <- file.path(files$file_path[idx], files$file_name[idx])
@@ -240,30 +250,37 @@ load.posteriors.legacy <- function(outdir = NULL,
               )
             }
           )
-          if (exists("trait.mcmc", envir = env, inherits = FALSE)) {
+
+          posterior.samples <- find.posterior.samples(env)
+
+          if (!is.null(posterior.samples)) {
             PEcAn.logger::logger.info(
               "Found Monte Carlo samples in DB-referenced file: ", fpath
             )
-            result$trait.mcmc <- env$trait.mcmc
-            # Detect PDA samples to preserve correlations
+            result$posterior.samples <- posterior.samples
+
+            # Detect PDA samples to preserve correlations.
             if (exists("post.distns", envir = env, inherits = FALSE)) {
               result$prior.distns <- result$prior.distns %||% env$post.distns
             }
+
             # In the legacy DB path, detect joint posterior via filename
             # heuristic (PDA convention: trait.mcmc.pda.*)
             fname_lower <- tolower(files$file_name[idx])
             if (grepl("pda", fname_lower)) {
               result$is.joint <- TRUE
             }
-            break # Use first MCMC found
+
+            break
           }
         }
       }
     }
   }
 
-  ## Step 3: If no MCMC from DB, scan outdir for .Rdata files with trait.mcmc
-  if (is.null(result$trait.mcmc) && !is.null(outdir) && dir.exists(outdir)) {
+  ## Step 3: If no MCMC from DB, scan outdir for .Rdata files.
+  if (is.null(result$posterior.samples) &&
+      !is.null(outdir) && dir.exists(outdir)) {
     rdata_files <- list.files(
       outdir,
       pattern = "\\.[Rr][Dd]ata$",
@@ -275,23 +292,27 @@ load.posteriors.legacy <- function(outdir = NULL,
         load(f, envir = env),
         error = function(e) NULL
       )
-      if (exists("trait.mcmc", envir = env, inherits = FALSE)) {
+
+      posterior.samples <- find.posterior.samples(env)
+
+      if (!is.null(posterior.samples)) {
         PEcAn.logger::logger.info(
           "Found Monte Carlo samples in outdir file: ", f
         )
-        result$trait.mcmc <- env$trait.mcmc
+        result$posterior.samples <- posterior.samples
         # In the legacy outdir-scan path, detect joint posterior via
         # filename heuristic (PDA convention: trait.mcmc.pda.*)
         fname_lower <- tolower(basename(f))
         if (grepl("pda", fname_lower)) {
           result$is.joint <- TRUE
         }
+
         break
       }
     }
   }
 
-  if (is.null(result$prior.distns) && is.null(result$trait.mcmc)) {
+  if (is.null(result$prior.distns) && is.null(result$posterior.samples)) {
     PEcAn.logger::logger.warn(
       "No posteriors found: outdir =", shQuote(outdir),
       "posteriorid =", shQuote(posteriorid)
