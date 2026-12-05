@@ -103,7 +103,7 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 #' Joint sampling always uses "uniform".
 #' Accepted fully random methods are "uniform" (or identically "random") and
 #' "lhc" (latin hypercube permutation). Accepted quasi-random methods are
-#' "halton" and  "sobol"; both give deviates that are deterministic but well
+#' "halton", "sobol" and "torus"; all give deviates that are deterministic but well
 #' equidistributed.
 #' For small ensemble size with relatively large parameter number (e.g ensemble
 #' size < 5 and # of parameters > 5) use methods other than halton.
@@ -127,7 +127,7 @@ get.ensemble.samples <- function( ensemble.size, pft.samples,
                                  method = "random", param.names = NULL, independent = FALSE, ...) {
 
   # Define supported methods
-  supported_methods <- c("random", "uniform", "halton", "sobol", "lhc")
+  supported_methods <- c("random", "uniform", "halton", "sobol", "torus", "lhc")
   if (!method %in% supported_methods) {
     stop("Invalid sampling method")
   }

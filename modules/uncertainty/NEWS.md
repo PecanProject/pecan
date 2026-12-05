@@ -1,5 +1,6 @@
 # PEcAn.uncertainty 1.9.0.9000
 
+* `get.ensemble.samples()` now accepts `method = "torus"`. The method was implemented but rejected as invalid, although `get.parameter.samples()` documents it and the web interface offers it (#4236, @aarmens702-hub).
 * `get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).
 * `get.ensemble.samples()` matches `param.names` to PFTs by name, not position, and errors when parameters sampled jointly differ in length instead of returning truncated or `NA` draws (#4238).
 * `read.ensemble.output()` uses `NA` for missing variables, so each member’s result uses only its own output (#4204).
