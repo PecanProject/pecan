@@ -87,11 +87,11 @@ future_papply <- function(settings, fn, ..., stop.on.error = FALSE) {
         withCallingHandlers(
           fun(settings_i, ...),
           message = function(m) {
-            msg <<- c(msg, list(m))
+            msg <<- c(msg, conditionMessage(m))
             tryInvokeRestart("muffleMessage")
           },
           warning = function(w) {
-            wrn <<- c(wrn, list(w))
+            wrn <<- c(wrn, conditionMessage(w))
             tryInvokeRestart("muffleWarning")
           }
         ),
@@ -121,15 +121,6 @@ future_papply <- function(settings, fn, ..., stop.on.error = FALSE) {
     wrns <- purrr::map(res_list, "warning")
     msgs <- purrr::map(res_list, "message")
 
-    # `wrns` and `msgs` hold one list of condition objects per element.
-    # Reduce each element to a single string so that `names()` stays aligned
-    # with the text even when an element emitted several conditions.
-    condition_strings <- function(conds) {
-      purrr::map_chr(conds, \(cs) {
-        toString(sQuote(purrr::map_chr(cs, conditionMessage)))
-      })
-    }
-
     has_err <- !purrr::map_lgl(errs, is.null)
     if (any(has_err)) {
       err_i <- which(has_err)
@@ -150,7 +141,8 @@ future_papply <- function(settings, fn, ..., stop.on.error = FALSE) {
     has_wrn <- !purrr::map_lgl(wrns, is.null)
     if (any(has_wrn)) {
       wrn_i <- which(has_wrn)
-      wrn_strs <- condition_strings(wrns[has_wrn])
+      # Each element holds all of its warning texts; collapse to one string
+      wrn_strs <- purrr::map_chr(wrns[has_wrn], \(x) toString(sQuote(x)))
       wrn_strs <- paste0(names(wrn_strs), ": ", wrn_strs)
       PEcAn.logger::logger.warn(
         "papply threw warnings for element(s)", toString(wrn_i),
@@ -161,7 +153,7 @@ future_papply <- function(settings, fn, ..., stop.on.error = FALSE) {
     has_msg <- !purrr::map_lgl(msgs, is.null)
     if (any(has_msg)) {
       msg_i <- which(has_msg)
-      msg_strs <- condition_strings(msgs[has_msg])
+      msg_strs <- purrr::map_chr(msgs[has_msg], \(x) toString(sQuote(x)))
       msg_strs <- paste0(names(msg_strs), ": ", msg_strs)
       PEcAn.logger::logger.info(
         "papply got messages from element(s)", toString(msg_i),
