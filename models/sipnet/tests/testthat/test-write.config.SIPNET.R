@@ -349,13 +349,18 @@ test_that("a soil PFT does not reset leaf parameters set from the vegetation PFT
 
 test_that("a trait given for more than one PFT is an error", {
   pth <- withr::local_tempdir()
-  expect_error(
-    write.config.SIPNET(
-      defaults = list(veg = list(constants = list())),
-      trait.values = list(veg = list(SLA = 20, leafC = 47), soil = list(SLA = 15)),
-      settings = minimal_v2_settings(pth), run.id = "run1"
-    ),
-    '"SLA" in PFTs "veg", "soil"',
-    fixed = TRUE
+  logged <- NULL
+  local_mocked_bindings(
+    logger.error = function(...) logged <<- paste(...),
+    .package = "PEcAn.logger"
   )
+  res <- write.config.SIPNET(
+    defaults = list(veg = list(constants = list())),
+    trait.values = list(veg = list(SLA = 20, leafC = 47), soil = list(SLA = 15)),
+    settings = minimal_v2_settings(pth), run.id = "run1"
+  )
+  expect_match(logged, '"SLA" in PFTs "veg", "soil"', fixed = TRUE)
+  expect_null(res)
+  # stops this run only, before writing any of its files
+  expect_length(list.files(file.path(pth, "run", "run1")), 0)
 })

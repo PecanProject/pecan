@@ -65,9 +65,7 @@
 #' @param defaults nested list of named constant parameter values. The
 #' structure is `list(list(constants = list(trait1 = <value>, trait2 = <value>, ...)))`.
 #' Only `defaults[[1]]$constants` is used; all other elements are silently ignored.
-#' @param trait.values named list of trait values for each PFT. SIPNET can
-#'  handle only one vegetation PFT, and an optional "soil" PFT for soil constants.
-#'  `trait.values` that do not fit this format will throw a warning.
+#' @param trait.values named list of trait values for each PFT.
 #'  The traits of all PFTs are merged into one parameter set, so a trait given
 #'  for more than one PFT is an error.
 #' @param settings PEcAn settings object
@@ -96,6 +94,25 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       "SIPNET can only handle one vegetation PFT and one optional soil PFT. ",
       "Passing multiple vegetation PFTs may lead to unexpected behavior."
     ))
+  }
+
+  # Checked before anything is written, so a bad call leaves no partial run
+  trait_names_all_pfts <- unlist(lapply(trait.values, names))
+  dup_traitnames <- unique(trait_names_all_pfts[duplicated(trait_names_all_pfts)])
+  if (length(dup_traitnames) > 0) {
+    dup_pfts <- vapply(
+      dup_traitnames,
+      function(trait) {
+        in_pft <- vapply(trait.values, \(x) trait %in% names(x), logical(1))
+        toString(dQuote(names(trait.values)[in_pft], FALSE))
+      },
+      character(1)
+    )
+    PEcAn.logger::logger.error(
+      "Each trait can be given for only one PFT, but found",
+      paste0(dQuote(dup_traitnames, FALSE), " in PFTs ", dup_pfts, collapse = "; ")
+    )
+    return(NULL)
   }
 
   rev_raw <- settings$model$revision
@@ -287,20 +304,9 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
   # A: Sipnet only uses one *vegetation* PFT at a time, but this hack lets us
   #    also pass a "soil PFT" of values for a suite of biogeochemical traits.
   #   The traits of all PFTs are merged into one set and each parameter is
-  #    set once. Each trait may appear in only one PFT, but it is up to the
-  #    user to confirm whether the resulting joint parameter set makes any sense.
-  trait_names_all_pfts <- unlist(lapply(trait.values, names))
-  dup_traitnames <- unique(trait_names_all_pfts[duplicated(trait_names_all_pfts)])
-  if (length(dup_traitnames) > 0) {
-    dup_pfts <- vapply(dup_traitnames, function(trait) {
-      in_pft <- vapply(trait.values, function(x) trait %in% names(x), logical(1))
-      toString(dQuote(names(trait.values)[in_pft], FALSE))
-    }, character(1))
-    PEcAn.logger::logger.severe(
-      "Each trait can be given for only one PFT, but found",
-      paste0(dQuote(dup_traitnames, FALSE), " in PFTs ", dup_pfts, collapse = "; ")
-    )
-  }
+  #    set once. Each trait may appear in only one PFT (checked at the top),
+  #    but it is up to the user to confirm whether the resulting joint
+  #    parameter set makes any sense.
   ## Params specified as constants, appended to or replacing each PFT's traits below
   # xml constants are strings, and joining one to the traits below turns them
   # all into 15 digit text. convert strings only: unlist() and type.convert()
@@ -323,7 +329,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       )
     }
   }
-  pft.traits <- unlist(lapply(unname(trait.values), unlist))
+  pft.traits <- Reduce(trait.values, f = append)
   pft.trait.names <- names(pft.traits)
   
   # Replace matches
@@ -785,6 +791,8 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     }
   }
   ####### end parameter update
+
+
   #working on reading soil file
   if (length(settings$run$inputs$soil_physics$path) > 0) {
     template.soil_physics <- settings$run$inputs$soil_physics$path  ## read from settings
