@@ -17,16 +17,16 @@
 ##' @author Istem Fer, Alexey Shiklomanov
 ##' @export
 pda.create.btprior <- function(prior.sel) {
-  
-  # TODO: test exponential -- it only has one argument, so this won't work
 
   # Returns a function that calculates the density of the specified 
   # distribution given the parameters
   ddist_generator <- function(distn, a, b) {
     fun_string <- paste0('d', distn)
     f <- match.fun(fun_string)
-    out <- function(x) f(x, a, b, log = TRUE)
-    return(out)
+    if (as.character(distn) == "exp") {
+      return(function(x) f(x, a, log = TRUE))
+    }
+    function(x) f(x, a, b, log = TRUE)
   }
 
   # Returns a function that draws from the specified distribution with the 
@@ -34,8 +34,10 @@ pda.create.btprior <- function(prior.sel) {
   rdist_generator <- function(distn, a, b) {
     fun_string <- paste0('r', distn)
     f <- match.fun(fun_string)
-    out <- function(n = 1) f(n, a, b)
-    return(out)
+    if (as.character(distn) == "exp") {
+      return(function(n = 1) f(n, a))
+    }
+    function(n = 1) f(n, a, b)
   }
 
   # Create a list of density and random draw functions

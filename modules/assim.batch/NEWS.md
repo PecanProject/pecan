@@ -1,3 +1,9 @@
+# PEcAn.assim.batch 1.9.1.9000
+
+## Fixed
+
+* `pda.create.btprior()` now supports exponential (`"exp"`) priors without passing the unused `paramb` argument to `dexp()`/`rexp()`.
+
 # PEcAn.assim.batch 1.9.1
 
 * Added keywords and bug reporting URL to DESCRIPTION.
