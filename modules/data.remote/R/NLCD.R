@@ -26,7 +26,7 @@ download.NLCD <- function(outdir, year = 2011, con = NULL) {
         chk <- PEcAn.DB::dbfile.check(type = "Input", id = input.id, con = con)
         if (nrow(chk) > 0) {
             machines <- PEcAn.DB::db.query(paste("SELECT * from machines where id in (", 
-                                       paste(chk$machine_id, sep = ","), ")"), con)
+                                       paste(chk$machine_id, collapse = ","), ")"), con)
             if (PEcAn.remote::fqdn() %in% machines$hostname) {
                 ## record already exists on this host
                 return(chk$id[PEcAn.remote::fqdn() == machines$hostname])
@@ -81,7 +81,7 @@ extract_NLCD <- function(buffer, coords, data_dir = NULL, con = NULL, year = 201
         chk <- PEcAn.DB::dbfile.check(type = "Input", id = input.id, con = con)
         if (nrow(chk) > 0) {
             machines <- PEcAn.DB::db.query(paste("SELECT * from machines where id in (",
-                                       paste(chk$machine_id, sep = ","), ")"), con)
+                                       paste(chk$machine_id, collapse = ","), ")"), con)
             if (PEcAn.remote::fqdn() %in% machines$hostname) {
                 ## record already exists on this host
                 data_dir <- chk$file_path[PEcAn.remote::fqdn() == machines$hostname]

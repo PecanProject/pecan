@@ -1,3 +1,9 @@
+# PEcAn.data.remote 1.9.1.9000
+
+## Fixed
+
+* `download.NLCD()` and `extract_NLCD()` now use `paste(..., collapse = ",")` when querying machines by ID so multiple machine IDs produce a single SQL query string (#4295).
+
 # PEcAn.data.remote 1.9.1
 
 ## Added
