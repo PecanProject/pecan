@@ -7,6 +7,7 @@ test_that("get.gi.phii works on list input when maxn is omitted", {
   expect_equal(dim(result), c(2, 2))
   expect_equal(colnames(result), c("trait_a", "trait_b"))
   expect_equal(unname(result[, "trait_a"]), c(1, 2))
+  expect_equal(unname(result[, "trait_b"]), c(10, 20))
 })
 
 test_that("get.gi.phii subsamples list input when maxn is smaller than sample count", {
