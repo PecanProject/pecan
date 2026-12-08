@@ -69,7 +69,7 @@ call_MODIS <- function(var, product,
   # set up CPUS for parallel runs.
   if (is.null(ncores)) {
     total_cores <- parallel::detectCores(all.tests = FALSE, logical = TRUE)
-    ncores <- total_cores-2
+    ncores <- max(1L, total_cores - 2L, na.rm = TRUE)
   }
   if (ncores > 10) # MODIS API has a 10 download limit / computer
   {
