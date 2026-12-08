@@ -947,7 +947,8 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
         "date_of_budburst",
         "date_of_senescence",
         "Microbial Biomass C",
-        "plantStorageNInit"
+        "plantStorageNInit",
+        "soil_organic_nitrogen_content"
       )
       ic_has_ncvars <- ic_ncvars_to_try %in% names(IC.nc$var)
       names(ic_has_ncvars) <- ic_ncvars_to_try
@@ -1051,6 +1052,20 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
         storageN <- ncdf4::ncvar_get(IC.nc, "plantStorageNInit")
         if (!is.na(storageN) && is.numeric(storageN)) {
           param[param[, 1] == "plantStorageNInit", 2] <- storageN
+        }
+      }
+      ## soilOrgNInit gN/m2
+      if (caps$has_n_cycle && ic_has_ncvars[["soil_organic_nitrogen_content"]]) {
+        soilN <- ncdf4::ncvar_get(IC.nc, "soil_organic_nitrogen_content")
+        # sipnet reads an NA param as 0, so a fill value would start the run with no soil N
+        if (anyNA(soilN)) {
+          PEcAn.logger::logger.error("missing soil_organic_nitrogen_content in", IC.path, "-- keeping default soilOrgNInit")
+        } else {
+          param[param[, 1] == "soilOrgNInit", 2] <- PEcAn.utils::ud_convert(
+            sum(soilN),
+            IC.nc$var$soil_organic_nitrogen_content$units,
+            "g N m-2"
+          )
         }
       }
 
