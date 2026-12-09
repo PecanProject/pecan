@@ -196,3 +196,50 @@ test_that("align_by_time matches single-timestep inputs with identical timestamp
   expect_equal(aligned$model, 10)
   expect_equal(aligned$obvs, 11)
 })
+
+test_that("shared timestamps give independent site scores and rollups", {
+  model <- data.frame(site = rep(c("A", "B"), each = 2),
+                      time = rep(model_df$time[1:2], 2),
+                      value = c(10, 20, 110, 120))
+  obs <- model
+  expected <- data.frame(Site = c("A", "B", "Rollup (Mean)", "Rollup (Median)"),
+                         RMSE = rep(0, 4), MAE = rep(0, 4))
+
+  for (rows in list(1:4, 4:1)) {
+    result <- run_benchmark(model[rows, ], obs, tolerance_secs = 0)
+    expect_equal(result$metrics, expected)
+    expect_equal(result$aligned$model, result$aligned$obvs)
+    expect_equal(nrow(result$aligned), 4L)
+  }
+
+  names(obs)[1] <- "site_id"
+  expect_equal(run_benchmark(model, obs, tolerance_secs = 0)$metrics, expected)
+  names(model)[1] <- "site_id"
+  expect_equal(run_benchmark(model, obs, tolerance_secs = 0)$metrics, expected)
+})
+
+test_that("nearest predictions must meet the within-site tolerance", {
+  start <- model_df$time[1]
+  model <- data.frame(site = factor(c("A", "B")), time = start + c(5, 0),
+                      value = c(10, 20))
+  obs <- data.frame(site = c("A", "A", "C", NA), time = start + c(0, -1, 0, 0),
+                    value = 10)
+  aligned <- align_by_time(model, obs, tolerance_secs = 5)
+  expect_equal(aligned$model, 10)
+  expect_equal(aligned$obs_time, start)
+  expect_equal(compute_metrics(aligned)$Site, "A")
+  expect_error(run_benchmark(model, obs, tolerance_secs = 0),
+               "No observations matched")
+})
+
+test_that("time-only alignment still works with site metadata on one input", {
+  model <- transform(model_df, site = "A")
+  aligned <- align_by_time(model, obs_df, tolerance_secs = 0)
+  expect_equal(aligned$site, model$site)
+  expect_equal(aligned$obvs, obs_df$value)
+
+  obs <- transform(obs_df, site_id = "A")
+  aligned <- align_by_time(model_df, obs, tolerance_secs = 0)
+  expect_equal(aligned$site_id, obs$site_id)
+  expect_equal(aligned$model, model_df$value)
+})
