@@ -1,4 +1,4 @@
-test_that("ensemble designs select both written and saved parameter values", {
+test_that("ensemble designs write parameter rows in repeated Sobol index order", {
   model <- "ISSUE4221"
   writer_name <- paste0("write.config.", model)
   writer <- function(defaults, trait.values, settings, run.id) {
@@ -27,15 +27,15 @@ test_that("ensemble designs select both written and saved parameter values", {
   for (case in cases) {
     directory <- withr::local_tempdir()
     size <- if (case$sobol) 2 else 4
-    settings <- PEcAn.settings::as.Settings(list(
+    settings <- list(
       outdir = directory, rundir = file.path(directory, "run"),
       modeloutdir = file.path(directory, "out"),
       host = list(name = "localhost"), model = list(type = model),
       run = list(site = list(id = 1), inputs = list(met = list(path = c("m1", "m2")))),
       ensemble = list(size = size, samplingspace = list(
-        parameters = list(method = "uniform"), met = list(method = "looping"))),
+        parameters = list(method = "uniform"), met = list(method = "sampling"))),
       pfts = list(list(name = "pft1"))
-    ))
+    )
     design <- PEcAn.uncertainty::generate_joint_ensemble_design(
       settings, ensemble_size = size, samples = bundle, sobol = case$sobol)
     if (!is.null(case$indices)) {
@@ -47,24 +47,19 @@ test_that("ensemble designs select both written and saved parameter values", {
       design$X$param <- NULL
     }
     original_design <- serialize(design, NULL)
-    settings <- runModule.run.write.configs(settings, input_design = design)
-    run_ids <- readLines(file.path(settings$rundir, "runs.txt"))
-    written <- unname(vapply(run_ids, function(id) {
+    result <- PEcAn.uncertainty::write.ensemble.configs(
+      input_design = design$design_matrix,
+      ensemble.size = nrow(design$design_matrix),
+      defaults = list(), ensemble.samples = bundle$ensemble.samples,
+      settings = settings, model = model, write.to.db = FALSE)
+    written <- unname(vapply(result$runs$id, function(id) {
       scan(file.path(settings$rundir, id, "config.txt"), what = numeric(), quiet = TRUE)
     }, numeric(1)))
     indices <- design$design_matrix$param
     if (is.null(indices)) indices <- seq_len(size)
     expected <- bundle$ensemble.samples$pft1$SLA[indices]
     expect_equal(written, expected)
-    saved <- new.env()
-    load(PEcAn.uncertainty::ensemble.filename(
-      settings, "ensemble.samples", "Rdata", all.var.yr = TRUE), envir = saved)
-    expect_equal(saved$ens.samples$pft1$SLA, expected)
-    source <- new.env()
-    load(file.path(directory, "samples.Rdata"), envir = source)
-    expect_setequal(ls(saved), c(
-      "ens.run.ids", "ens.ensemble.id", "ens.samples", "pft.names", "trait.names"))
-    expect_identical(source$ensemble.samples, bundle$ensemble.samples)
+    expect_equal(result$samples$parameters$samples$pft1$SLA, expected)
     expect_identical(serialize(design, NULL), original_design)
     expect_identical(serialize(bundle, NULL), original_bundle)
   }

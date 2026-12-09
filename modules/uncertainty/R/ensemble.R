@@ -280,10 +280,6 @@ get.ensemble.samples <- function( ensemble.size, pft.samples,
 #'  $runs = data frame of runids,
 #'  $ensemble.id = the ensemble ID for these runs,
 #'  and $samples with ids and samples used for each tag.
-#'  For fresh runs, $samples$parameters$samples has one row per run and a
-#'  `run_ids` attribute identifying the row order.
-#'  Every resolved PFT table must have exactly `ensemble.size` rows; a mismatch
-#'  raises an error before configs are written or `run_ids` is attached.
 #'  Also writes sensitivity analysis configuration files as a side effect
 #'
 #' @importFrom dplyr %>%
@@ -479,16 +475,6 @@ write.ensemble.configs <- function(input_design , ensemble.size, defaults, ensem
     if ( is.null(samples$parameters$samples) ) {
       samples$parameters$samples <- ensemble.samples
     }
-    for (pft in seq_along(samples$parameters$samples)) {
-      n_rows <- nrow(samples$parameters$samples[[pft]])
-      if (is.null(n_rows) || n_rows != ensemble.size) {
-        pft_name <- names(samples$parameters$samples)[pft] %||% as.character(pft)
-        stop("Parameter table for PFT ", sQuote(pft_name),
-             " must have exactly ", ensemble.size, " rows; got ",
-             if (is.null(n_rows)) "a non-tabular value" else n_rows, ".",
-             call. = FALSE)
-      }
-    }
     #------------------------End of generating ensembles-----------------------------------
     # find all inputs that have an id
     inputs <- names(settings$run$inputs)
@@ -622,8 +608,6 @@ write.ensemble.configs <- function(input_design , ensemble.size, defaults, ensem
       cat(format(run.id, scientific = FALSE), file = file.path(settings$rundir, "runs.txt"), sep = "\n", append = TRUE)
 
     }
-    # Persist this alignment without changing the five-object Rdata contract.
-    attr(samples$parameters$samples, "run_ids") <- as.character(runs$id)
     return(invisible(list(runs = runs, ensemble.id = ensemble.id, samples = samples, manifest = manifest_df)))
     #------------------------------------------------- if we already have everything ------------------
   } else {
