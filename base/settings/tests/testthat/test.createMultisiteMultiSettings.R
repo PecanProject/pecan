@@ -153,3 +153,29 @@ test_that("`setDates` function sets start and end dates correctly", {
   expect_equal(updated_settings$sensitivity.analysis$start.year, lubridate::year(startDate))
   expect_equal(updated_settings$sensitivity.analysis$end.year, lubridate::year(endDate))
 })
+
+test_that("createSitegroupMultiSettings preserves single numeric site_id when nSite = 1", {
+  templateSettings <- Settings(
+    list(
+      run = list(
+        start.date = "2015-01-01",
+        end.date = "2015-12-31"
+      )
+    )
+  )
+  mockery::stub(
+    createSitegroupMultiSettings,
+    "PEcAn.DB::db.query",
+    list(site_id = 772)
+  )
+
+  set.seed(42)
+  res <- createSitegroupMultiSettings(
+    templateSettings = templateSettings,
+    sitegroupId = 1,
+    nSite = 1,
+    params = NULL
+  )
+  expect_equal(length(res), 1)
+  expect_equal(res[[1]]$run$site$id, 772)
+})

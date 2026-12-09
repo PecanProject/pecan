@@ -56,7 +56,6 @@ Suggests:
 VignetteBuilder: knitr
 License: BSD_3_clause + file LICENSE
 Copyright: Authors
-LazyLoad: yes
 LazyData: FALSE
 Encoding: UTF-8
 RoxygenNote: 7.3.3

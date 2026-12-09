@@ -62,11 +62,6 @@
 #' defines an option specified in settings$model$options, its value will be
 #' updated in place; options not already in the file will be added to the bottom.
 #'
-#' For SIPNET v2, plantStorageNInit is set to the additional N needed for one
-#' carbon-limited leaf flush, computed from the initialized wood pool, so the
-#' first leaf-on event is not nitrogen suppressed. A plantStorageNInit supplied
-#' through the IC argument takes precedence over the computed value.
-#'
 #' @param defaults nested list of named constant parameter values. The
 #' structure is `list(list(constants = list(trait1 = <value>, trait2 = <value>, ...)))`.
 #' Only `defaults[[1]]$constants` is used; all other elements are silently ignored.
@@ -118,6 +113,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
   # Version-specific capabilities (kept separate from input availability)
   caps <- list(
     has_runtime_flags = rev_str == "v2",
+    has_n_cycle = rev_str == "v2",
     has_param_spatial = rev_str == "v1",
     has_m_ballBerry = rev_str == "v1",
     has_cold_soil_resp = rev_str == "v1",
@@ -304,7 +300,12 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     )
   }
   ## Params specified as constants, appended to or replacing each PFT's traits below
-  constant.traits <- unlist(defaults[[1]]$constants)
+  # xml constants are strings, and joining one to the traits below turns them
+  # all into 15 digit text. convert strings only: unlist() and type.convert()
+  # both round a number set from R
+  constant.traits <- unlist(lapply(defaults[[1]]$constants, function(x) {
+    if (is.character(x)) utils::type.convert(x, as.is = TRUE) else x
+  }))
   constant.names <- names(constant.traits)
 
   # Constants and derived parameters are set inside this loop, so it needs to run
@@ -910,6 +911,10 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     if (caps$has_microbeInit && "microbe" %in% ic.names && "microbeInit" %in% param[, 1]) {
       param[which(param[, 1] == "microbeInit"), 2] <- IC$microbe
     }
+    ## plantStorageNInit gN/m2 (v2 only)
+    if (caps$has_n_cycle && "plantStorageNInit" %in% ic.names) {
+      param[which(param[, 1] == "plantStorageNInit"), 2] <- IC$plantStorageNInit
+    }
 
   } else if (length(settings$run$inputs$poolinitcond$path) > 0) {
     IC.path <- settings$run$inputs$poolinitcond$path
@@ -941,7 +946,9 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
         "SWE",
         "date_of_budburst",
         "date_of_senescence",
-        "Microbial Biomass C"
+        "Microbial Biomass C",
+        "plantStorageNInit",
+        "soil_organic_nitrogen_content"
       )
       ic_has_ncvars <- ic_ncvars_to_try %in% names(IC.nc$var)
       names(ic_has_ncvars) <- ic_ncvars_to_try
@@ -1041,6 +1048,26 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
           param[param[, 1] == "microbeInit", 2] <- PEcAn.utils::ud_convert(microbe, "mg kg-1", "mg g-1") #BETY: mg microbial C kg-1 soil
         }
       }
+      if (caps$has_n_cycle && ic_has_ncvars[["plantStorageNInit"]]) {
+        storageN <- ncdf4::ncvar_get(IC.nc, "plantStorageNInit")
+        if (!is.na(storageN) && is.numeric(storageN)) {
+          param[param[, 1] == "plantStorageNInit", 2] <- storageN
+        }
+      }
+      ## soilOrgNInit gN/m2
+      if (caps$has_n_cycle && ic_has_ncvars[["soil_organic_nitrogen_content"]]) {
+        soilN <- ncdf4::ncvar_get(IC.nc, "soil_organic_nitrogen_content")
+        # sipnet reads an NA param as 0, so a fill value would start the run with no soil N
+        if (anyNA(soilN)) {
+          PEcAn.logger::logger.error("missing soil_organic_nitrogen_content in", IC.path, "-- keeping default soilOrgNInit")
+        } else {
+          param[param[, 1] == "soilOrgNInit", 2] <- PEcAn.utils::ud_convert(
+            sum(soilN),
+            IC.nc$var$soil_organic_nitrogen_content$units,
+            "g N m-2"
+          )
+        }
+      }
 
       ncdf4::nc_close(IC.nc)
     } else {
@@ -1049,32 +1076,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
   } else {
     #some stuff about IC file that we can give in lieu of actual ICs
   }
-  
-  if ("plantStorageNInit" %in% param[, 1]) {
-    # If not supplied, set initial storage N to support leaf flush (g N/m2).
-    # Sipnet takes the smaller of its C and N limiters, so N sized to the
-    # carbon-limited flush removes N suppression without adding surplus N.
-    # check carbon available for initial leaf on
-    available_carbon <- param[param[, 1] == "plantWoodInit", 2] *
-      (1 - param[param[, 1] == "fineRootFrac", 2]) *
-      param[param[, 1] == "leafOnReallocFrac", 2]
 
-    # actual amount of carbon used for leaf on
-    leaf_carbon <- min(
-      param[param[, 1] == "leafGrowth", 2],
-      available_carbon
-    )
-
-    # N required to support leaf growth
-    storage_n <- leaf_carbon * max(
-      0,
-      1 / param[param[, 1] == "leafCN", 2] -
-        1 / param[param[, 1] == "woodCN", 2]
-    )
-
-    param[param[, 1] == "plantStorageNInit", 2] <-
-      IC[["plantStorageNInit"]] %||% storage_n
-  }
 
   if (!is.null(settings$run$inputs$soilmoisture)) {
     #read soil moisture netcdf file, grab closet date to start_date, set equal to soilWFrac
@@ -1096,6 +1098,10 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     )
   }
 
+  # write.table keeps 15 significant digits, which can push allocations that
+  # sum to exactly 1 past sipnet's check. 17 digits read back exactly
+  alloc <- param[[1]] %in% c("leafAllocation", "woodAllocation", "fineRootAllocation")
+  param[[2]][alloc] <- sprintf("%.17g", param[[2]][alloc])
 
   utils::write.table(
     param,
