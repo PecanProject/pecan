@@ -22,6 +22,9 @@
 * `get.ensemble.inputs` is deprecated and will be deleted in a future release.
   It has not been used internally for
   many years, and is not compatible with current workflows.
+* `download.url()` is deprecated and will be deleted in a future release.
+  It was only used by the Brown Dog integration, which has been removed.
+  Use `curl::curl_download()` or `utils::download.file()` instead (#4201).
 
 # PEcAn.utils 1.8.2
 
