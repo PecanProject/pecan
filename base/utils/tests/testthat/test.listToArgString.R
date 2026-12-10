@@ -17,3 +17,8 @@ test_that("`.parseArg()` works for all different types of entries in the list of
   # nested list
   expect_equal(.parseArg(list(a = 1, b = list(c = 3, d = 4))), "list(a='1', b=list(c='3', d='4'))")
 })
+
+test_that(".parseArg() and listToArgString() handle 0-column data.frame", {
+  expect_equal(.parseArg(data.frame()), "data.frame()")
+  expect_equal(listToArgString(list(df = data.frame())), "df=data.frame()")
+})

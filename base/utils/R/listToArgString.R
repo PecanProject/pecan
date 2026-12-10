@@ -36,7 +36,7 @@ listToArgString <- function(l) {
     return("NULL")
   } else if(is.data.frame(x)){
     # note that this will treat everything as characters
-    foo <- sapply(1:ncol(x), function(v) paste(colnames(x)[v],
+    foo <- sapply(seq_len(ncol(x)), function(v) paste(colnames(x)[v],
                                                "=c('" ,
                                                paste(x[,v], collapse = "','"),
                                                "')"))
