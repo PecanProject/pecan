@@ -61,7 +61,7 @@ check.inputs <- function(settings) {
         #adding for to loop over ensemble member filepaths 
         id <- list()
         path <- settings$run$inputs[[tag]][["path"]]
-        for (j in 1:length(path)){
+        for (j in seq_along(path)){
           id[j] <- PEcAn.DB::dbfile.id(
             "Input",
             path[[j]],
