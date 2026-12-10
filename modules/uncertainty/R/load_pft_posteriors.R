@@ -103,9 +103,9 @@ load_pft_posteriors <- function(settings,
       prior_distns_list[[i]] <- posterior$prior.distns
     }
 
-    if (!is.null(posterior$trait.mcmc)) {
-      trait_mcmc_list[[i]] <- posterior$trait.mcmc
-      # Joint posteriors (e.g. from PDA) should preserve correlations
+    if (!is.null(posterior$posterior.samples)) {
+      trait_mcmc_list[[i]] <- posterior$posterior.samples
+
       if (posterior$is.joint) {
         independent <- FALSE
       }
