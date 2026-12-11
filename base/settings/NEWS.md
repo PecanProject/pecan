@@ -13,6 +13,7 @@
 * `check.model.settings()` now skips lookup of the model binary path if no DB connection is provided (#3863).
 * When no DB connection is provided to `check.database.settings`, it now skips with an INFO instead of a WARN. Rationale: now that the database is optional, a settings with no DB block is a valid settings.
 * Added regression tests confirming `check.ensemble.settings()` does not add an `ensemble` block to settings that lack one, including sensitivity-analysis-only runs (#3024).
+* `future_papply()` now logs every warning and message emitted for each element of a MultiSettings, instead of only the first (#4233).
 
 
 # PEcAn.settings 1.9.1
