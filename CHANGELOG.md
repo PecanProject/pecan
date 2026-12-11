@@ -93,6 +93,10 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Changed
 
+- Fertilizer compositions and lookup results track urea nitrogen separately.
+  SIPNET converts urea-N directly to mineral nitrogen. The SWAT source retains
+  the original fertilizer inventory, including compost (#3963, #4047).
+- Fixed ensemble design test mocks so meteorology input assertions do not fail randomly (#4047).
 - Relocated the standard PEcAn workflow from `web/` to `scripts/workflow.R`, updating Docker, integration scripts, and documentation to use its new location (#4202).
 - `PEcAn.uncertainty::get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).
 - Breaking: Removed argument `env.samples` from `PEcAn.uncertainty::get.ensemble.samples()` and `env` from `PEcAn.utils::get.sa.sample.list()`. Ensemble and sensitivity analysis samples no longer contain an empty `env` pseudo-PFT, which also stops it triggering a false multiple-PFT warning from `write.config.SIPNET()`, and new `samples.Rdata` files no longer contain `env.samples`. Existing sample sets and `samples.Rdata` files that contain them keep working, and still trigger the warning. (#4225, @aarmens702-hub)

@@ -12,7 +12,7 @@ name: Docker build (fork PRs)
 # ghcr, which needs a registry we can't push to from a fork. Here we build the
 # whole chain in a single job with plain `docker build`, so each image stays in
 # the runner's local image store and the next `FROM pecan/<parent>:latest`
-# resolves locally. No registry, no push, no secrets.
+# resolves locally. Dependency downloads use the job's read-only GitHub token.
 #
 # Scope is the core linear chain only (depends -> base -> models -> sipnet). It
 # fits the default runner disk (~19 GB free; the resident stack is ~5-6 GB). The
@@ -46,17 +46,21 @@ jobs:
       # previous step. The docker-container buildx driver would not see those
       # local images and every FROM after depends would fail.
       - name: Build depends -> base -> models -> sipnet (no push)
+        env:
+          GITHUB_PAT: ${{ github.token }}
         run: |
           set -euxo pipefail
 
           # depends: FROM rocker/tidyverse:${R_VERSION}
           docker build -f docker/depends/Dockerfile \
+            --secret id=GITHUB_PAT,env=GITHUB_PAT \
             --build-arg R_VERSION="${R_VERSION}" \
             -t pecan/depends:latest \
             docker/depends
 
           # base: FROM pecan/depends:latest (resolved from the local store)
           docker build -f docker/base/Dockerfile \
+            --secret id=GITHUB_PAT,env=GITHUB_PAT \
             -t pecan/base:latest \
             .
 
