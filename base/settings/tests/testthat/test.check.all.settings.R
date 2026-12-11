@@ -270,3 +270,23 @@ test_that("`check.ensemble.settings` does not add an ensemble block to a sensiti
   expect_false("ensemble" %in% names(checked))
   expect_identical(checked, settings)
 })
+
+test_that("check.inputs() skips empty input path without error", {
+  mockery::stub(check.inputs, "PEcAn.DB::db.open", TRUE)
+  mockery::stub(check.inputs, "PEcAn.DB::db.close", TRUE)
+  mockery::stub(check.inputs, "PEcAn.DB::dbfile.id", NA)
+  mockery::stub(
+    check.inputs,
+    "PEcAn.DB::db.query",
+    data.frame(tag = "test", format_id = 1, required = FALSE)
+  )
+
+  settings <- list(
+    database = list(bety = list()),
+    run = list(inputs = list(test = list(path = character(0)))),
+    model = list(type = "ed")
+  )
+
+  updated <- check.inputs(settings)
+  expect_null(updated$run$inputs$test$id)
+})
