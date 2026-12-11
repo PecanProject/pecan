@@ -828,13 +828,12 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
               param[which(param[, 1] == "litterWHC"), 2] <- unlist(soil_IC_list$vals["volume_fraction_of_water_in_soil_at_saturation"])[1]*thickness[1]
             }
           }
+          param[which(param[, 1] == "soilWHC"), 2] <- soilWHC_total
         } else {
-          #if no depth/thickness is provided
-          PEcAn.logger::logger.warn("No depth info was found in the soil file. Will use the default or user-specified soil depth")
-          thickness <- 100 #assume the default soil depth is the plant rooting depth of 100 cm, or use the user-specified value
-          soilWHC_total <- soil_IC_list$vals["volume_fraction_of_water_in_soil_at_saturation"]*thickness
+          PEcAn.logger::logger.error(
+            "No depth info was found in the soil_physics file; cannot compute soilWHC. Using default parameter value."
+          )
         }
-        param[which(param[, 1] == "soilWHC"), 2] <- soilWHC_total
       }
       if ("soil_hydraulic_conductivity_at_saturation" %in% names(soil_IC_list$vals)) {
          #litwaterDrainrate in cm/day (v1 only; litWaterDrainRate removed in v2)
