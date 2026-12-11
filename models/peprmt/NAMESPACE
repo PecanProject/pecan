@@ -5,7 +5,9 @@ export(id2grid)
 export(met2model.PEPRMT)
 export(model2netcdf.PEPRMT)
 export(write.config.PEPRMT)
-importFrom(dplyr,"%>%")
-importFrom(dplyr,.data)
-importFrom(dplyr,all_of)
-importFrom(dplyr,select)
+importFrom(dplyr,
+  "%>%",
+  .data,
+  all_of,
+  select
+)

@@ -8,13 +8,15 @@ prospect(param, version)
 }
 \arguments{
 \item{param}{Vector of PROSPECT parameter values:
-* N: Effective number of leaf layers (>1)
-* Cab: Leaf chlorophyll content (ug/cm2) (>0)
-* (5) Car: Leaf carotenoid content (ug/cm2) (>0)
-* (D) Canth: Leaf anthocyanin content (ug/cm2) (>0)
-* (5B, D) Cbrown: Leaf brown matter content (ug/cm2) (>0)
-* Cw: Leaf water content (cm) (>0)
-* Cm: Leaf dry matter content (ug/cm2) (>0)}
+\itemize{
+\item N: Effective number of leaf layers (>1)
+\item Cab: Leaf chlorophyll content (ug/cm2) (>0)
+\item (5) Car: Leaf carotenoid content (ug/cm2) (>0)
+\item (D) Canth: Leaf anthocyanin content (ug/cm2) (>0)
+\item (5B, D) Cbrown: Leaf brown matter content (ug/cm2) (>0)
+\item Cw: Leaf water content (cm) (>0)
+\item Cm: Leaf dry matter content (ug/cm2) (>0)
+}}
 
 \item{version}{PROSPECT version: 4, 5, or '5B'}
 }

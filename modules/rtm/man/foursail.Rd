@@ -14,14 +14,16 @@ foursail(refl, tran, rsoil, param)
 \item{rsoil}{input soil reflectance spectra from 400-2500nm (can be measured or modeled)}
 
 \item{param}{Vector of SAIL parameter values:
-* LIDFa: Leaf angle distribution function - parameter a
-* LIDFb: Leaf angle distribution function - parameter b
-* TypeLIDF: Leaf angle distribution function type (1 or 2)
-* LAI: Leaf area index
-* q: Hot spot effect parameter
-* tts: Solar zenith angle
-* tto: Observer zenith angle
-* psi: Sun-sensor azimuth angle}
+\itemize{
+\item LIDFa: Leaf angle distribution function - parameter a
+\item LIDFb: Leaf angle distribution function - parameter b
+\item TypeLIDF: Leaf angle distribution function type (1 or 2)
+\item LAI: Leaf area index
+\item q: Hot spot effect parameter
+\item tts: Solar zenith angle
+\item tto: Observer zenith angle
+\item psi: Sun-sensor azimuth angle
+}}
 }
 \value{
 Spectra matrix (see \code{\link[=spectra]{spectra()}}) (2101 x 4) of reflectance factors

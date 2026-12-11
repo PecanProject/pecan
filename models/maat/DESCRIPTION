@@ -28,5 +28,5 @@ Copyright: Authors
 VignetteBuilder: knitr, rmarkdown
 LazyData: FALSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 X-schema.org-keywords: MAAT, ecosystem-modeling
+Config/roxygen2/version: 8.1.1

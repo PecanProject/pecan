@@ -46,15 +46,15 @@ This netCDF file will be used to generate the subdaily models in the next step o
 It is also called in tdm_predict_subdaily_met which is the final step of the tdm workflow.
 }
 \seealso{
-Other tdm - Temporally Downscale Meteorology: 
-\code{\link{gen.subdaily.models}()},
-\code{\link{lm_ensemble_sims}()},
-\code{\link{model.train}()},
-\code{\link{predict_subdaily_met}()},
-\code{\link{save.betas}()},
-\code{\link{save.model}()},
-\code{\link{subdaily_pred}()},
-\code{\link{temporal.downscale.functions}()}
+Other tdm - Temporally Downscale Meteorology:
+\code{\link[=gen.subdaily.models]{gen.subdaily.models()}},
+\code{\link[=lm_ensemble_sims]{lm_ensemble_sims()}},
+\code{\link[=model.train]{model.train()}},
+\code{\link[=predict_subdaily_met]{predict_subdaily_met()}},
+\code{\link[=save.betas]{save.betas()}},
+\code{\link[=save.model]{save.model()}},
+\code{\link[=subdaily_pred]{subdaily_pred()}},
+\code{\link[=temporal.downscale.functions]{temporal.downscale.functions()}}
 }
 \author{
 James Simkins, Christy Rollinson

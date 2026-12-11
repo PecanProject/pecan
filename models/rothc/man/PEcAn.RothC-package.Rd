@@ -19,6 +19,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Chris Black \email{chris@ckblack.org}
 
+Authors:
+\itemize{
+  \item Chris Black \email{chris@ckblack.org}
+}
+
 Other contributors:
 \itemize{
   \item Rothamsted Research [copyright holder]

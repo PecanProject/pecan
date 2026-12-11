@@ -5,5 +5,7 @@ export(model2netcdf.RothC)
 export(read_restart.RothC)
 export(write.config.RothC)
 export(write_restart.RothC)
-importFrom(rlang,.data)
-importFrom(rlang,.env)
+importFrom(rlang,
+  .data,
+  .env
+)
