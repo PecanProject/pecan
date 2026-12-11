@@ -5,6 +5,10 @@
 #' after timeout tries, it will return NA. If the file is downloaded
 #' it will return the name of the file
 #'
+#' Deprecated in PEcAn 1.11 and unused internally for many years: it was only
+#' needed by the Brown Dog integration, which has been removed.
+#' Use `curl::curl_download()` or `utils::download.file()` instead.
+#'
 #' @export
 #' @param url the url of the file to download
 #' @param file the filename
@@ -19,6 +23,8 @@
 #' download.url('http://localhost/', index.html)
 #' }
 download.url <- function(url, file, timeout = 600, .opts = list(), retry = TRUE) {
+  .Deprecated(new = "curl::curl_download")
+
   count <- 0
   while (retry && !url_found(url) && count < timeout) {
     count <- count + 1
