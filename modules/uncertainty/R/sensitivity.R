@@ -32,12 +32,14 @@ read.sa.output <- function(traits, quantiles, pecandir, outdir, pft.name = "",
     manifest <- manifest[manifest$run_id %in% unlist(sa.run.ids), ]
   }
 
-  sa.output <- matrix(nrow = length(quantiles),
+  sa.output <- matrix(NA_real_, nrow = length(quantiles),
                       ncol = length(traits),
                       dimnames = list(quantiles, traits))
 
-  expr <- variable$expression
-  variables <- variable$variables
+  expr <- parse(text = variable$expression)
+  variables <- unname(variable$variables)
+  inputs <- variables %||% all.vars(expr)
+  member <- new.env(parent = environment(read.sa.output))
 
   for (trait in traits) {
     for (quantile in quantiles) {
@@ -70,7 +72,7 @@ read.sa.output <- function(traits, quantiles, pecandir, outdir, pft.name = "",
       # See benchmark module for usage example
       
       # Pass ALL variables at once to avoid repeated file opening. And call read.output once
-      out.tmp <- PEcAn.utils::read.output(
+      output <- PEcAn.utils::read.output(
         runid = run.id,
         outdir = file.path(outdir, run.id),
         start.year = start.year, end.year = end.year,
@@ -78,15 +80,23 @@ read.sa.output <- function(traits, quantiles, pecandir, outdir, pft.name = "",
         pft.name = pass_pft
       )
       
-      # Assign loaded variables to local environment for expression evaluation
-      for (var in names(out.tmp)) {
-        assign(var, out.tmp[[var]])
+      # read.output returns unnamed NAs when the run has no output files.
+      if (is.null(names(output))) {
+        next
       }
-
-      # derivation & aggregation
-      out <- eval(parse(text = expr))
-
-      sa.output[quantile, trait] <- mean(out, na.rm = TRUE)
+      # With no variable list, expose only the names discovered in this file.
+      if (is.null(variables)) {
+        rm(list = names(member), envir = member)
+        list2env(output, envir = member)
+      }
+      for (var in inputs) {
+        member[[var]] <- output[[var]] %||% NA_real_
+      }
+      value <- mean(eval(expr, envir = member), na.rm = TRUE)
+      if (is.nan(value) && !all(inputs %in% names(output))) {
+        value <- NA_real_
+      }
+      sa.output[quantile, trait] <- value
 
     } ## end loop over quantiles
     PEcAn.logger::logger.info("reading sensitivity analysis output for model run at ", quantiles, "quantiles of trait", trait)

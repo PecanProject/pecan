@@ -56,3 +56,71 @@ test_that("without run ids, runs are looked up in the manifest", {
 
   expect_equal(read_sla(dir, NULL)$SLA, rep(1001, 3))
 })
+
+write_sa_output_nc <- function(dir, run_id, values) {
+  run_dir <- file.path(dir, run_id)
+  dir.create(run_dir)
+  time <- ncdf4::ncdim_def(
+    "time", "days since 2001-01-01", seq_along(values[[1]]) - 1
+  )
+  vars <- lapply(names(values), function(name) {
+    ncdf4::ncvar_def(name, "kg m-2 s-1", list(time), -9999)
+  })
+  nc <- ncdf4::nc_create(file.path(run_dir, "2001.nc"), vars)
+  on.exit(ncdf4::nc_close(nc))
+  for (name in names(values)) {
+    ncdf4::ncvar_put(nc, name, values[[name]])
+  }
+}
+
+read_sa_runs <- function(dir, run_ids, variable) {
+  quantiles <- as.character(seq_along(run_ids))
+  utils::write.csv(data.frame(
+    run_id = run_ids, pft_name = "pft1", trait = "SLA",
+    quantile = quantiles, type = "Sensitivity"
+  ), file.path(dir, "runs_manifest.csv"), row.names = FALSE)
+  read.sa.output(
+    traits = "SLA", quantiles = quantiles, pecandir = dir, outdir = dir,
+    pft.name = "pft1", start.year = 2001, end.year = 2001,
+    variable = variable
+  )$SLA
+}
+
+test_that("missing sensitivity runs do not reuse neighboring quantile outputs", {
+  skip_if_not_installed("ncdf4")
+  dir <- withr::local_tempdir()
+  write_sa_output_nc(dir, "valid", list(NPP = c(10, 20)))
+  dir.create(file.path(dir, "empty"))
+  variable <- list(expression = "NPP", variables = "NPP")
+
+  expect_identical(read_sa_runs(dir, c("valid", "empty"), variable),
+                   c(15, NA_real_))
+  expect_identical(read_sa_runs(dir, c("empty", "valid"), variable),
+                   c(NA_real_, 15))
+})
+
+test_that("partial sensitivity outputs keep present variables and reset missing ones", {
+  skip_if_not_installed("ncdf4")
+  dir <- withr::local_tempdir()
+  write_sa_output_nc(dir, "both", list(GPP = c(10, 20), NPP = c(2, 4)))
+  write_sa_output_nc(dir, "gpp", list(GPP = c(4, 6)))
+  write_sa_output_nc(dir, "npp", list(NPP = c(3, 9)))
+  ids <- c("both", "gpp", "npp")
+  variable <- list(expression = "GPP + NPP", variables = c("GPP", "NPP"))
+
+  expect_identical(read_sa_runs(dir, ids, variable),
+                   c(18, NA_real_, NA_real_))
+  variable$expression <- "sum(GPP, NPP, na.rm = TRUE)"
+  expect_identical(read_sa_runs(dir, ids, variable), c(36, 10, 12))
+})
+
+test_that("discovered sensitivity variables are refreshed for each run", {
+  skip_if_not_installed("ncdf4")
+  dir <- withr::local_tempdir()
+  write_sa_output_nc(dir, "both", list(GPP = c(2, 4), NPP = c(3, 5)))
+  write_sa_output_nc(dir, "npp", list(NPP = c(7, 9)))
+  variable <- list(expression = "sum(get0('GPP'), NPP, na.rm = TRUE)")
+
+  expect_identical(read_sa_runs(dir, c("npp", "both", "npp"), variable),
+                   c(16, 14, 16))
+})
