@@ -23,3 +23,34 @@ test_that("parameter indices must fit every PFT sample table", {
     settings = list(run = list(inputs = list())), model = "FAKE", write.to.db = FALSE),
     "available sample rows for PFT.*pft2")
 })
+
+test_that("repeated and reordered parameter indices select matching trait values", {
+  written <- list()
+  writer_name <- "write.config.ISSUE4221"
+  old_writer <- get0(writer_name, envir = .GlobalEnv, inherits = FALSE)
+  assign(writer_name, function(defaults, trait.values, settings, run.id) {
+    written[[run.id]] <<- trait.values
+  }, envir = .GlobalEnv)
+  withr::defer({
+    if (is.null(old_writer)) rm(list = writer_name, envir = .GlobalEnv)
+    else assign(writer_name, old_writer, envir = .GlobalEnv)
+  })
+
+  directory <- withr::local_tempdir()
+  settings <- list(
+    rundir = file.path(directory, "run"),
+    modeloutdir = file.path(directory, "out"),
+    model = list(type = "ISSUE4221"),
+    run = list(site = list(id = 1), inputs = list(met = list(path = "met"))))
+  samples <- list(pft1 = data.frame(SLA = c(10, 20, 30, 40)))
+  result <- write.ensemble.configs(
+    input_design = data.frame(param = c(4L, 2L, 4L, 1L)),
+    ensemble.size = 4, defaults = list(), ensemble.samples = samples,
+    settings = settings, model = "ISSUE4221", write.to.db = FALSE)
+
+  expected <- c(40, 20, 40, 10)
+  expect_equal(unname(vapply(written[result$runs$id], function(traits) {
+    traits$pft1$SLA
+  }, numeric(1))), expected)
+  expect_equal(result$samples$parameters$samples$pft1$SLA, expected)
+})

@@ -253,8 +253,8 @@ get.ensemble.samples <- function( ensemble.size, pft.samples,
 #' @param input_design design matrix describing sampled inputs (see
 #'   `run.write.configs()`). Columns named after `settings$run$inputs` tags give
 #'   1-based indices into each input's `path` list and rows follow run order.
-#'   `param`, when present, must give a finite positive integer source-sample
-#'   index valid for every PFT. It may repeat or reorder source rows.
+#'   If `param` is included, its values are 1-based row indices into each PFT's
+#'   table in `ensemble.samples` (one per run; indices may repeat or be reordered).
 #'   Requires `nrow(input_design) >= ensemble.size`;
 #'   extra rows are ignored.
 #' @param ensemble.size size of ensemble
