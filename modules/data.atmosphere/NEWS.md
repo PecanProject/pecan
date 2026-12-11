@@ -1,5 +1,9 @@
 # PEcAn.data.atmosphere 1.9.1.9000
 
+## Added
+
+* `download.CalAdaptWRF()` stages native WRF sources; `met2CF.CalAdaptWRF()` delegates CF conversion to caladaptaer. Registration metadata supplies product defaults, distinguishes product identities, and preserves source calendars by disabling gap filling. Requires caladaptaer's source-staging and bulk-export APIs.
+
 ## Fixed
 
 * `download.AmerifluxLBL` now reads the first and last timestamps correctly when the output folder path contains spaces (#4266, @Sumeetd04).
