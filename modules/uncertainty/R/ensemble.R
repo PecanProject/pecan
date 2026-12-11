@@ -127,7 +127,7 @@ get.ensemble.samples <- function( ensemble.size, pft.samples,
                                  method = "random", param.names = NULL, independent = FALSE, ...) {
 
   # Define supported methods
-  supported_methods <- c("random", "uniform", "halton", "sobol", "lhc")
+  supported_methods <- c("random", "uniform", "halton", "sobol", "torus", "lhc")
   if (!method %in% supported_methods) {
     stop("Invalid sampling method")
   }
