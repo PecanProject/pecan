@@ -77,22 +77,54 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
 
 #' Get parameter values used in ensemble
 #'
-#' Returns a matrix of randomly or quasi-randomly sampled trait values
-#' to be assigned to traits over several model runs.
-#' given the number of model runs and a list of sample distributions for traits
-#' The model run is indexed first by model run, then by trait
+#' Returns a matrix of randomly or quasi-randomly sampled parameter values
+#' to be assigned to parameters over several model runs.
+#' given the number of model runs and a list of sample distributions for parameters
+#' The model run is indexed first by model run, then by parameter.
+#'
+#' @section Joint vs Independent Sampling:
+#' By default, all parameters are sampled jointly by taking uniform random draws
+#' from the row indices of the parameter matrix and using all the parameter
+#' values from each selected row. This is probably what you want: It preserves
+#' any existing correlations between parameters (e.g. in matrices built by MCMC
+#' sampling), and still produces correctly uniform samples when the parameters
+#' are uncorrelated.
+#' Two arguments can change this behavior:
+#' * To sample _some_ parameters of each PFT jointly but others independently,
+#'   list the parameters to be sampled jointly in `param.names`.
+#' * To completely ignore existing correlations and sample _every_ parameter
+#'   independently in each PFT, set `independent = TRUE`. Only recommended if you
+#'   need a non-uniform sample and are confident the columns of the parameter
+#'   matrix were generated independently too (e.g. halton design when all params
+#'   were drawn from marginal distributions).
+#'
+#' @section Sampling Methods: 
+#' The `method` argument is used only for parameters sampled independently.
+#' Joint sampling always uses "uniform".
+#' Accepted fully random methods are "uniform" (or identically "random") and
+#' "lhc" (latin hypercube permutation). Accepted quasi-random methods are
+#' "halton" and  "sobol"; both give deviates that are deterministic but well
+#' equidistributed.
+#' For small ensemble size with relatively large parameter number (e.g ensemble
+#' size < 5 and # of parameters > 5) use methods other than halton.
 #'
 #' @param ensemble.size number of runs in model ensemble
-#' @param pft.samples random samples from parameter distribution, e.g. from a MCMC chain
-#' @param method the method used to generate the ensemble samples. Random generators: uniform, uniform with latin hypercube permutation. Quasi-random generators: halton, sobol, torus. Random generation draws random variates whereas quasi-random generation is deterministic but well equidistributed. Default is uniform. For small ensemble size with relatively large parameter number (e.g ensemble size < 5 and # of traits > 5) use methods other than halton.
-#' @param param.names a list of parameter names that were fitted either by MA or PDA, important argument, if NULL parameters will be resampled independently
+#' @param pft.samples list named by PFT of random samples from parameter distribution, e.g. from a MCMC chain
+#' @param method the method used to generate the ensemble samples for any
+#'  parameters that are sampled independently. See details.
+#' @param param.names list named by PFT of the parameters to sample jointly.
+#'  If NULL (default), treated as listing every parameter of each PFT.
+#'  Ignored when \code{independent} is TRUE.
+#' @param independent logical: Ignore correlations between parameters and sample
+#'  independently from each parameter in each PFT? See details.
 #' @param ... Other arguments passed on to the sampling method
 #'
 #' @return named list of data.frames with sampled indices as an attribute
+#' @md
 #' @export
 #' @author David LeBauer, Istem Fer
 get.ensemble.samples <- function( ensemble.size, pft.samples,
-                                 method = "random", param.names = NULL, ...) {
+                                 method = "random", param.names = NULL, independent = FALSE, ...) {
 
   # Define supported methods
   supported_methods <- c("random", "uniform", "halton", "sobol", "torus", "lhc")
@@ -107,6 +139,7 @@ get.ensemble.samples <- function( ensemble.size, pft.samples,
   } else if (ensemble.size == 1) {
     ans <- PEcAn.utils::get.sa.sample.list(pft.samples, 0.5)
   } else {
+    if (is.null(param.names)) param.names <- lapply(pft.samples, names)
     pft2col <- NULL
     for (i in seq_along(pft.samples)) {
       pft2col <- c(pft2col, rep(i, length(pft.samples[[i]])))
@@ -157,40 +190,34 @@ get.ensemble.samples <- function( ensemble.size, pft.samples,
       ensemble.samples[[pft.i]] <- matrix(nrow = ensemble.size, ncol = length(pft.samples[[pft.i]]))
       sampled.indices[[pft.i]] <- matrix(nrow = ensemble.size, ncol = length(pft.samples[[pft.i]]))
 
-      # meaning we want to keep MCMC samples together
-      if (length(pft.samples[[pft.i]]) > 0 && !is.null(param.names)) {
-        if (method == "halton") {
-          same.i <- floor(randtoolbox::halton(ensemble.size) * length(pft.samples[[pft.i]][[1]]))+1
-        } else if (method == "sobol") {
-          same.i <- floor(randtoolbox::sobol(ensemble.size, scrambling = 3) * length(pft.samples[[pft.i]][[1]]))+1
-        } else if (method == "torus") {
-          same.i <- floor(randtoolbox::torus(ensemble.size) * length(pft.samples[[pft.i]][[1]]))+1
-        } else if (method == "lhc") {
-          same.i <- floor(c(PEcAn.emulator::lhc(t(matrix(0:1, ncol = 1, nrow = 2)), ensemble.size) * length(pft.samples[[pft.i]][[1]])))+1
-        } else if (method == "uniform") {
-          same.i <- sample.int(length(pft.samples[[pft.i]][[1]]), ensemble.size)
-        } else if (method == "random") {
-            PEcAn.logger::logger.info("Using random row sampling for MCMC draws")
-           same.i <- sample(nrow(pft.samples[[pft.i]][[1]]), ensemble.size, replace = TRUE)
-        } else {
-          PEcAn.logger::logger.error("Sampling method %s is not recognized", method)
+      # TRUE for parameters sampled jointly: a member takes all of them from one row
+      by.row <- !independent & names(pft.samples[[pft.i]]) %in% param.names[[names(pft.samples)[pft.i]]]
+      if (any(by.row)) {
+        n.rows <- unique(lengths(pft.samples[[pft.i]][by.row]))
+        if (length(n.rows) > 1) {
+          PEcAn.logger::logger.severe(
+            "Parameters to sample jointly for PFT", names(pft.samples)[pft.i],
+            "differ in length:", toString(n.rows)
+          )
         }
+        # draws whole rows, so a space-filling design over [0, 1] does not apply
+        same.i <- sample.int(n.rows, ensemble.size, replace = TRUE)
       }
 
-      for (trait.i in seq(pft.samples[[pft.i]])) {
+      for (param.i in seq(pft.samples[[pft.i]])) {
         col.i <- col.i + 1
-        if (names(pft.samples[[pft.i]])[trait.i] %in% param.names[[pft.i]]) {
-          ensemble.samples[[pft.i]][, trait.i] <- pft.samples[[pft.i]][[trait.i]][same.i]
-          sampled.indices[[pft.i]][, trait.i] <- same.i
+        if (by.row[param.i]) {
+          ensemble.samples[[pft.i]][, param.i] <- pft.samples[[pft.i]][[param.i]][same.i]
+          sampled.indices[[pft.i]][, param.i] <- same.i
         } else {
-          # Extract original trait values
-          trait.values <- pft.samples[[pft.i]][[trait.i]]
-          sampled.values <- stats::quantile(trait.values, random.samples[, col.i])
+          # Extract original parameter values
+          param.values <- pft.samples[[pft.i]][[param.i]]
+          sampled.values <- stats::quantile(param.values, random.samples[, col.i])
 
-          ensemble.samples[[pft.i]][, trait.i] <- stats::quantile(pft.samples[[pft.i]][[trait.i]],
+          ensemble.samples[[pft.i]][, param.i] <- stats::quantile(pft.samples[[pft.i]][[param.i]],
                                                                   random.samples[, col.i])
-          sampled.indices[[pft.i]][, trait.i] <- sapply(sampled.values,
-                                                        function(val) {which.min(abs(trait.values - val)) })
+          sampled.indices[[pft.i]][, param.i] <- sapply(sampled.values,
+                                                        function(val) {which.min(abs(param.values - val)) })
         }
       }
       ensemble.samples[[pft.i]] <- as.data.frame(ensemble.samples[[pft.i]])

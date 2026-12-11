@@ -105,8 +105,8 @@ The general workflow is as follows:
   6. Save specified years to file
 }
 \seealso{
-Other debias - Debias & Align Meteorology Datasets into continuous time series: 
-\code{\link{align.met}()}
+Other debias - Debias & Align Meteorology Datasets into continuous time series:
+\code{\link[=align.met]{align.met()}}
 }
 \author{
 Christy Rollinson

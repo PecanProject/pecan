@@ -49,6 +49,15 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Fixed
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
+- `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).
+- `PEcAn.data.land::soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions instead of returning `NA` for texture and the Cosby hydraulic parameters.
+- Fixed a failure in `PEcAn.data.atmosphere::split_wind()` when a NetCDF file includes measured wind direction (#4265).
+- `PEcAn.uncertainty::get.ensemble.samples()` matches `param.names` to PFTs by name, not position, and errors when parameters sampled jointly differ in length instead of returning truncated or `NA` draws (#4238).
+- `PEcAn.qaqc::cull_database_entries()` with `machine_id` now deletes only that machine's rows; a missing comma in the row subset made the filter a no-op (#4281).
+- `PEcAn.SIPNET::write.config.SIPNET()` writes the three allocation values in `sipnet.param` at 17 significant digits instead of 15, so allocations that sum to 1 no longer make SIPNET exit (#4285).
+- `PEcAn.utils::robustly()` now waits `timeout` seconds between attempts as documented; it previously retried immediately (#4280).
+- `PEcAn.settings::check.bety.version()` now warns about database migrations unknown to this release; previously `any()` was applied to a character vector, which raised a coercion warning followed by a "missing value where TRUE/FALSE needed" error.
+- `PEcAn.SIPNET::write_segmented_configs.SIPNET()` now uses the soil PFT named in `site.pft$soil` for every segment instead of always the one named `soil`.
 - `PEcAn.uncertainty::read.ensemble.output()` uses `NA` for missing variables, so each member’s result uses only its own output (#4204).
 - Fixed broken meteorological data, flux network, and API documentation links in the PEcAn book and data.atmosphere package (#4071).
 - `PEcAn.uncertainty::generate_joint_ensemble_design(sobol = TRUE)` now errors on looped inputs and quasi-random parameter methods, which split into dependent `X1` and `X2` halves and gave wrong Sobol indices (#4134).
@@ -56,6 +65,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - `PEcAn.utils::nc_merge_all_sites_by_year()` preserves values at their original ensemble members and timesteps (#4251). Existing affected annual files must be regenerated from model outputs.
 - `PEcAn.LPJGUESS::write.config.LPJGUESS()` no longer errors with `subscript out of bounds` when the last PFT has no sampled traits and `trait.values` has no `env` entry. (#4225, @aarmens702-hub)
 - `PEcAn.JULES::write.config.JULES()` no longer assumes the last element of `trait.values` is `env`. Previously it ignored the traits of the last PFT in any list without `env`. (#4225, @aarmens702-hub)
+- Docker workflow executor no longer stalls on a malformed RabbitMQ job message (#4186).
 - `PEcAn.utils::match_file()` anchors file prefixes to the beginning of the filename, so a request for `foo/site1` no longer matches `foo/old-site1` (but still finds `foo/site1-old` as previously) (#4196, @Shubham-Padkonde).
 - PEcAnAssimSequential: `simple.local()` and `piecew.poly.local()` now scale distances by their `scalef` argument instead of the undefined `rloc`; `GEF()`, `GEF.MultiSite()` and `EnKF.MultiSite()` read their extra arguments from `...` explicitly instead of assigning them into the global environment; `SDA_remote_launcher()` no longer references an undefined `stop.on.error`. Together these clear most of the package's "no visible binding for global variable" check notes (#2758).
 - `PEcAn.SIPNET::write.config.SIPNET()` wrote `stem_respiration_rate` and `root_respiration_rate` as per day rates into SIPNET's per year `baseVegResp` and `baseFineRootResp`, 365x too low.
@@ -84,6 +94,8 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Changed
 
+- Relocated the standard PEcAn workflow from `web/` to `scripts/workflow.R`, updating Docker, integration scripts, and documentation to use its new location (#4202).
+- `PEcAn.uncertainty::get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).
 - Breaking: Removed argument `env.samples` from `PEcAn.uncertainty::get.ensemble.samples()` and `env` from `PEcAn.utils::get.sa.sample.list()`. Ensemble and sensitivity analysis samples no longer contain an empty `env` pseudo-PFT, which also stops it triggering a false multiple-PFT warning from `write.config.SIPNET()`, and new `samples.Rdata` files no longer contain `env.samples`. Existing sample sets and `samples.Rdata` files that contain them keep working, and still trigger the warning. (#4225, @aarmens702-hub)
 - `PEcAn.SIPNET::write.config.SIPNET()` results change for new sample sets when `leafC` is sampled and no soil PFT comes after the vegetation PFT: values that the extra pass for `env` recalculated with `leafC` fixed at 0.48 now use the sampled `leafC`. This affects `leafCSpWt`, `aMax` and `baseFolRespFrac` when `SLA`, `Amax` or `leaf_respiration_rate_m2` are constants, and `laiInit` and `plantWoodInit` calculated from a `poolinitcond` file. (#4225, @aarmens702-hub)
 - Sensitivity analysis runs are now written by `write.ensemble.configs`; `write.sa.configs` has been removed. The run design carries labels saying which parameter and quantile each run is, and the run ids, database entries and manifest rows are built from those.
@@ -102,6 +114,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
   `PEcAn.visualization`, `rjags`, `sirt`, and `sp` from `Imports` to
   `Suggests` (@omkarrr2533, #3599).
 - Management events specified via `events.json` are now required to specify a crop code for each planting event, so that models can know when to restart with a different PFT (#3828, #3836).
+- `PEcAn.utils::download.url()` is deprecated and will be removed in a future release. It was only used by the Brown Dog integration, which has been removed. Use `curl::curl_download()` or `utils::download.file()` instead (#4201).
 
 
 ## [1.10.0] - 2026-01-06

@@ -91,6 +91,8 @@ importFrom(dplyr,"%>%")
 importFrom(foreach,"%dopar%")
 importFrom(magrittr,"%>%")
 importFrom(ncdf4,ncvar_get)
-importFrom(rlang,"%||%")
-importFrom(rlang,.data)
-importFrom(rlang,.env)
+importFrom(rlang,
+  "%||%",
+  .data,
+  .env
+)

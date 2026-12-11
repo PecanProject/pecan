@@ -27,6 +27,11 @@ wait until the file is available. If the file is still not available
 after timeout tries, it will return NA. If the file is downloaded
 it will return the name of the file
 }
+\details{
+Deprecated in PEcAn 1.11 and unused internally for many years: it was only
+needed by the Brown Dog integration, which has been removed.
+Use \code{curl::curl_download()} or \code{utils::download.file()} instead.
+}
 \examples{
 \dontrun{
 download.url('http://localhost/', index.html)

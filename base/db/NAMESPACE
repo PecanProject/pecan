@@ -64,8 +64,10 @@ export(var_names_all)
 export(workflow)
 export(workflows)
 importFrom(magrittr,"%>%")
-importFrom(rlang,"!!!")
-importFrom(rlang,"!!")
-importFrom(rlang,"%||%")
-importFrom(rlang,":=")
-importFrom(rlang,.data)
+importFrom(rlang,
+  "!!!",
+  "!!",
+  "%||%",
+  ":=",
+  .data
+)
