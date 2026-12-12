@@ -49,6 +49,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Fixed
 - `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).
+- `PEcAn.data.atmosphere`'s internal `merge_cf_met_files()` now fills gaps at matching CF timestamps without shortening the primary array and rejects non-singleton non-time dimensions when alignment is enabled (#3605).
 - `PEcAn.data.land::soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions instead of returning `NA` for texture and the Cosby hydraulic parameters.
 - Fixed a failure in `PEcAn.data.atmosphere::split_wind()` when a NetCDF file includes measured wind direction (#4265).
 - `PEcAn.uncertainty::get.ensemble.samples()` matches `param.names` to PFTs by name, not position, and errors when parameters sampled jointly differ in length instead of returning truncated or `NA` draws (#4238).
