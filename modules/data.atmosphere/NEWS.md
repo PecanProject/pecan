@@ -4,6 +4,7 @@
 
 * `download.AmerifluxLBL` now reads the first and last timestamps correctly when the output folder path contains spaces (#4266, @Sumeetd04).
 * `split_wind()` now reads wind direction units from the NetCDF file so it can write eastward and northward wind components for directions in degrees or radians (#4265).
+* `download.ICOS()` now returns correct start and end timestamps when its output directory contains spaces (#4273).
 * `align.met()` now correctly calculates output timesteps in cases where the source data is at a coarser time step than the training data and `align == "repeat"` (#4012, @anshul23102).
 
 # PEcAn.data.atmosphere 1.9.1
