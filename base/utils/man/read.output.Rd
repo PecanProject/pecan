@@ -27,7 +27,9 @@ Can be omitted if \code{ncfiles} is set.}
 \item{start.year, end.year}{first and last year of output to read.
 Specify as a date-time (only the year portion is used) or as a
 four-digit number or string. If \code{NULL}, reads all years found in
-\code{outdir}.}
+\code{outdir}. Years are matched using file names, so when both are
+given, files must be named \code{YYYY.nc}; otherwise no files are
+selected, a warning is logged, and the result is \code{NA}.}
 
 \item{variables}{Character vector of variables to be read from
 model output. Default = \code{"GPP"}. If \code{NULL}, try to read all
@@ -45,7 +47,8 @@ dimension.}
 \item{ncfiles}{Custom character vector of full paths to NetCDF
 files. If \code{NULL} (default), this list is constructed
 automatically by looking for \code{YYYY.nc} files in
-\code{file.path(outdir, runid)}.}
+\code{file.path(outdir, runid)}. If \code{start.year} and \code{end.year} are
+both given, all files must be named \code{YYYY.nc} (see Details).}
 
 \item{verbose}{Logical. If \code{TRUE}, print status as every year and
 variable is read, as well as all NetCDF diagnostics (from
@@ -67,13 +70,21 @@ is in seconds after January 1 of \code{start.year}, or 1970 if
 Reads the output of a single model run
 }
 \details{
-Generic function to convert model output from model-specific format to
-a common PEcAn format. This function uses MsTMIP variables except that units of
+Reads PEcAn-standard netCDF model output (one file per year, written by
+the model-specific conversion step that runs upstream) into R vectors
+or a data frame. This function uses MsTMIP variables except that units of
 (kg m-2 d-1)  are converted to kg ha-1 y-1. Currently this function converts
 Carbon fluxes: GPP, NPP, NEE, TotalResp, AutoResp, HeteroResp,
 DOC_flux, Fire_flux, and Stem (Stem is specific to the BioCro model)
 and Water fluxes: Evaporation (Evap), Transpiration (TVeg),
 surface runoff (Qs), subsurface runoff (Qsb), and rainfall (Rainf).
+
+The year of each file is read from its name, so files must be named
+\code{YYYY.nc} (for example, \verb{2001.nc}) to be matched to a year. If both
+\code{start.year} and \code{end.year} are given, files are selected by these
+years, so every file in \code{ncfiles} must follow this naming; if any name
+does not, no files are selected, a warning is logged, and the result is
+\code{NA}. To read files with other names, omit \code{start.year} and \code{end.year}.
 
 For more details, see the \href{https://web.archive.org/web/20260106081010/https://nacp-prod.ornl.gov/MsTMIP_variables.shtml}{MsTMIP variables}
 documentation.

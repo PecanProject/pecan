@@ -2,13 +2,21 @@
 #'
 #' Reads the output of a single model run
 #'
-#' Generic function to convert model output from model-specific format to
-#' a common PEcAn format. This function uses MsTMIP variables except that units of
+#' Reads PEcAn-standard netCDF model output (one file per year, written by
+#' the model-specific conversion step that runs upstream) into R vectors
+#' or a data frame. This function uses MsTMIP variables except that units of
 #'  (kg m-2 d-1)  are converted to kg ha-1 y-1. Currently this function converts
 #' Carbon fluxes: GPP, NPP, NEE, TotalResp, AutoResp, HeteroResp,
 #' DOC_flux, Fire_flux, and Stem (Stem is specific to the BioCro model)
 #' and Water fluxes: Evaporation (Evap), Transpiration (TVeg),
 #' surface runoff (Qs), subsurface runoff (Qsb), and rainfall (Rainf).
+#'
+#' The year of each file is read from its name, so files must be named
+#' `YYYY.nc` (for example, `2001.nc`) to be matched to a year. If both
+#' `start.year` and `end.year` are given, files are selected by these
+#' years, so every file in `ncfiles` must follow this naming; if any name
+#' does not, no files are selected, a warning is logged, and the result is
+#' `NA`. To read files with other names, omit `start.year` and `end.year`.
 #'
 #' For more details, see the [MsTMIP
 #' variables](https://web.archive.org/web/20260106081010/https://nacp-prod.ornl.gov/MsTMIP_variables.shtml)
@@ -31,7 +39,8 @@
 #' @param ncfiles Custom character vector of full paths to NetCDF
 #'   files. If `NULL` (default), this list is constructed
 #'   automatically by looking for `YYYY.nc` files in
-#'   `file.path(outdir, runid)`.
+#'   `file.path(outdir, runid)`. If `start.year` and `end.year` are
+#'   both given, all files must be named `YYYY.nc` (see Details).
 #' @param verbose Logical. If `TRUE`, print status as every year and
 #'   variable is read, as well as all NetCDF diagnostics (from
 #'   `verbose` argument to, e.g., [ncdf4::nc_open()]) (default =
@@ -42,7 +51,9 @@
 #' @param start.year,end.year first and last year of output to read.
 #'   Specify as a date-time (only the year portion is used) or as a
 #'   four-digit number or string. If `NULL`, reads all years found in
-#'   `outdir`.
+#'   `outdir`. Years are matched using file names, so when both are
+#'   given, files must be named `YYYY.nc`; otherwise no files are
+#'   selected, a warning is logged, and the result is `NA`.
 #' @return If `dataframe = FALSE`, a vector of output variables. If
 #'   `dataframe = TRUE`, a `data.frame` of output variables with
 #'   POSIXct timestamps added (`posix` column). The `posix` column
@@ -89,8 +100,8 @@ read.output <- function(runid, outdir,
     ncfiles <- file.path(outdir, ncfiles_sub)
   } else {
     # Assume the NetCDF files follow the PEcAn standard format
-    # (`YYYY.nc`). If they do not, pass `start.year` and `end.year`
-    # explicitly.
+    # (`YYYY.nc`). File years are deduced from these names, so if
+    # `start.year` and `end.year` are given, all files must follow it.
     ncfiles_sub <- basename(ncfiles)
   }
 
