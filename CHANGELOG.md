@@ -114,6 +114,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
   `Suggests` (@omkarrr2533, #3599).
 - Management events specified via `events.json` are now required to specify a crop code for each planting event, so that models can know when to restart with a different PFT (#3828, #3836).
 - `PEcAn.utils::download.url()` is deprecated and will be removed in a future release. It was only used by the Brown Dog integration, which has been removed. Use `curl::curl_download()` or `utils::download.file()` instead (#4201).
+- `PEcAn.utils::read.output()` documentation now states that all `ncfiles` must be named `YYYY.nc` when `start.year` and `end.year` are given (#4341).
 
 
 ## [1.10.0] - 2026-01-06
