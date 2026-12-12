@@ -17,7 +17,7 @@
 
 
 extract_phenology_MODIS<- function(site_info,start_date,end_date,outdir,run_parallel = TRUE,ncores = NULL){ 
-  if (ncores > 10) # MODIS API has a 10 download limit / computer
+  if (!is.null(ncores) && ncores > 10) # MODIS API has a 10 download limit / computer
   {
     ncores <- 10
   }
