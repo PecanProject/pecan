@@ -88,8 +88,8 @@ Assumes that both the training and source data are in *at least* daily resolutio
 }
 
 \seealso{
-Other debias - Debias & Align Meteorology Datasets into continuous time series: 
-\code{\link{debias.met.regression}()}
+Other debias - Debias & Align Meteorology Datasets into continuous time series:
+\code{\link[=debias.met.regression]{debias.met.regression()}}
 }
 \author{
 Christy Rollinson

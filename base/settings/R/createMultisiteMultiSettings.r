@@ -37,7 +37,7 @@ createSitegroupMultiSettings <- function(
     "SELECT site_id FROM sitegroups_sites WHERE sitegroup_id =", sitegroupId)
   allSites <- PEcAn.DB::db.query(query, con = con, params = params)
 
-  if (missing(nSite)) {
+  if (missing(nSite) || nSite >= length(allSites$site_id)) {
     siteIds <- allSites$site_id
   } else {
     siteIds <- sample(allSites$site_id, nSite, replace = FALSE)
