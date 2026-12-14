@@ -21,6 +21,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Mike Dietze \email{dietze@bu.edu}
 
+Authors:
+\itemize{
+  \item Mike Dietze \email{dietze@bu.edu}
+}
+
 Other contributors:
 \itemize{
   \item University of Illinois, NCSA [copyright holder]
