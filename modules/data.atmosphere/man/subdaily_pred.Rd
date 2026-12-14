@@ -2,7 +2,7 @@
 % Please edit documentation in R/tdm_subdaily_pred.R
 \name{subdaily_pred}
 \alias{subdaily_pred}
-\title{subdaily_pred}
+\title{Pulls information from linear regression models to predict subdaily meteorology}
 \usage{
 subdaily_pred(
   newdata,
@@ -30,25 +30,21 @@ subdaily_pred(
 \item{n.ens}{number of ensembles to create}
 }
 \description{
-Function to pull objects created in linear regression models
-             and are used to predict subdaily meteorology. This function is called in
-             lm_ensemble_sims() to downscale a meteorology product.
-             Linear regression models are created in gen.subdaily.models()
-}
-\details{
-Subdaily Prediction
-Pulls information from linear regression models to predict subdaily meteorology
+Function to pull objects created in linear regression models and are used
+to predict subdaily meteorology.
+This function is called in lm_ensemble_sims() to downscale a meteorology product.
+Linear regression models are created in gen.subdaily.models()
 }
 \seealso{
-Other tdm - Temporally Downscale Meteorology: 
-\code{\link{gen.subdaily.models}()},
-\code{\link{lm_ensemble_sims}()},
-\code{\link{model.train}()},
-\code{\link{nc.merge}()},
-\code{\link{predict_subdaily_met}()},
-\code{\link{save.betas}()},
-\code{\link{save.model}()},
-\code{\link{temporal.downscale.functions}()}
+Other tdm - Temporally Downscale Meteorology:
+\code{\link[=gen.subdaily.models]{gen.subdaily.models()}},
+\code{\link[=lm_ensemble_sims]{lm_ensemble_sims()}},
+\code{\link[=model.train]{model.train()}},
+\code{\link[=nc.merge]{nc.merge()}},
+\code{\link[=predict_subdaily_met]{predict_subdaily_met()}},
+\code{\link[=save.betas]{save.betas()}},
+\code{\link[=save.model]{save.model()}},
+\code{\link[=temporal.downscale.functions]{temporal.downscale.functions()}}
 }
 \author{
 Christy Rollinson, James Simkins
