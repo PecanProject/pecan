@@ -74,6 +74,170 @@ read.ensemble.output <- function(ensemble.size, pecandir, outdir, start.year, en
   results
 } # read.ensemble.output
 
+#' Read ensemble time series output in EFI long format
+#'
+#' Reads each Ensemble run in \code{manifest} using
+#' \code{\link[PEcAn.utils]{read.output}}, rolls each run up to
+#' \code{timestep} as it is read, and returns an EFI long-format data frame.
+#'
+#' @param outdir Directory containing per-run output subdirectories
+#'   (\code{<outdir>/<run_id>}).
+#' @param manifest Path to \code{runs_manifest.csv}. Defaults to
+#'   \code{file.path(outdir, "runs_manifest.csv")}.
+#' @param variables Character vector of variable names to read.
+#' @param start.date Start date or year (e.g. \code{"2005-01-01"} or \code{2005}).
+#' @param end.date End date or year (e.g. \code{"2011-12-31"} or \code{2011}).
+#' @param timestep Time aggregation level: \code{"native"}, \code{"day"},
+#'   \code{"month"}, or \code{"year"}.
+#'
+#' @return A data frame with columns \code{datetime}, \code{site_id},
+#'   \code{parameter}, \code{variable}, \code{variable_type}, and
+#'   \code{prediction}.
+#' @export
+read.ensemble.ts.efi <- function(outdir,
+                                 manifest = file.path(outdir, "runs_manifest.csv"),
+                                 variables,
+                                 start.date,
+                                 end.date,
+                                 timestep = c("native", "day", "month", "year")) {
+  timestep <- match.arg(timestep)
+
+  manifest_df <- utils::read.csv(manifest, stringsAsFactors = FALSE)
+  manifest_df <- manifest_df[manifest_df$type == "Ensemble", , drop = FALSE]
+
+  empty_res <- data.frame(
+    datetime = as.POSIXct(character(), tz = "UTC"),
+    site_id = character(),
+    parameter = numeric(),
+    variable = character(),
+    variable_type = character(),
+    prediction = numeric(),
+    stringsAsFactors = FALSE
+  )
+  if (nrow(manifest_df) == 0) {
+    return(empty_res)
+  }
+
+  to_year <- function(x) {
+    if (is.numeric(x)) {
+      return(as.integer(x))
+    }
+    as.integer(substr(as.character(x), 1, 4))
+  }
+  start_year <- to_year(start.date)
+  end_year <- to_year(end.date)
+
+  start_bound <- if (is.numeric(start.date) || grepl("^[0-9]{4}$", as.character(start.date))) {
+    as.POSIXct(sprintf("%04d-01-01 00:00:00", start_year), tz = "UTC")
+  } else {
+    as.POSIXct(start.date, tz = "UTC")
+  }
+  end_bound <- if (is.numeric(end.date) || grepl("^[0-9]{4}$", as.character(end.date))) {
+    as.POSIXct(sprintf("%04d-12-31 23:59:59", end_year), tz = "UTC")
+  } else {
+    as.POSIXct(end.date, tz = "UTC")
+  }
+
+  std_vars <- PEcAn.utils::standard_vars
+  pool_vars <- std_vars$Variable.Name[grepl("pool", tolower(std_vars$Category))]
+  flux_vars <- std_vars$Variable.Name[grepl("flux", tolower(std_vars$Category))]
+
+  floor_posix <- function(x, unit) {
+    fmt <- switch(
+      unit,
+      day = "%Y-%m-%d",
+      month = "%Y-%m-01",
+      year = "%Y-01-01"
+    )
+    as.POSIXct(format(x, fmt, tz = "UTC"), tz = "UTC")
+  }
+
+  run_rows <- vector("list", nrow(manifest_df))
+  for (i in seq_len(nrow(manifest_df))) {
+    row <- manifest_df[i, ]
+    run_id <- row$run_id
+    run_outdir <- file.path(outdir, run_id)
+    if (!dir.exists(run_outdir)) {
+      next
+    }
+
+    out <- PEcAn.utils::read.output(
+      runid = run_id,
+      outdir = run_outdir,
+      start.year = start_year,
+      end.year = end_year,
+      variables = variables,
+      dataframe = TRUE,
+      verbose = FALSE
+    )
+
+    if (is.null(out) || nrow(out) == 0 || all(is.na(out$posix))) {
+      next
+    }
+
+    keep <- !is.na(out$posix) & out$posix >= start_bound & out$posix <= end_bound
+    out <- out[keep, , drop = FALSE]
+    if (nrow(out) == 0) {
+      next
+    }
+
+    present_vars <- intersect(variables, names(out))
+    if (length(present_vars) == 0) {
+      next
+    }
+
+    out$datetime <- if (timestep == "native") {
+      as.POSIXct(out$posix, tz = "UTC")
+    } else {
+      floor_posix(out$posix, timestep)
+    }
+
+    if (timestep != "native") {
+      out <- out |>
+        dplyr::group_by(.data$datetime) |>
+        dplyr::summarise(
+          dplyr::across(dplyr::all_of(present_vars), ~ mean(.x, na.rm = TRUE)),
+          .groups = "drop"
+        )
+    } else {
+      out <- out[, c("datetime", present_vars), drop = FALSE]
+    }
+
+    out$site_id <- as.character(row$site_id)
+    out$parameter <- as.numeric(row$ens_num)
+    run_rows[[i]] <- out
+  }
+
+  combined <- dplyr::bind_rows(run_rows)
+  if (nrow(combined) == 0) {
+    return(empty_res)
+  }
+
+  present_all <- intersect(variables, names(combined))
+  combined |>
+    tidyr::pivot_longer(
+      cols = dplyr::all_of(present_all),
+      names_to = "variable",
+      values_to = "prediction"
+    ) |>
+    dplyr::mutate(
+      variable_type = dplyr::case_when(
+        .data$variable %in% pool_vars ~ "pool",
+        .data$variable %in% flux_vars ~ "flux",
+        TRUE ~ "unknown"
+      )
+    ) |>
+    dplyr::arrange(.data$parameter, .data$site_id, .data$datetime, .data$variable) |>
+    dplyr::select(
+      "datetime",
+      "site_id",
+      "parameter",
+      "variable",
+      "variable_type",
+      "prediction"
+    ) |>
+    as.data.frame()
+}
 
 #' Get parameter values used in ensemble
 #'
