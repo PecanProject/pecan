@@ -114,7 +114,8 @@ before_text <- c(
   '<p>Function documentation and articles for each PEcAn package,',
   '   generated from the package source using <a href="https://pkgdown.r-lib.org/">pkgdown</a>.</p>',
   '',
-  '<ul>'
+  '<ul>',
+  '  <li><a href="../">&larr; Up to version list</a></li>'
 )
 listing_text <- paste0(
   '  <li><a href="', built_pkg_dirs, '/index.html">',
