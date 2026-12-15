@@ -315,3 +315,23 @@ test_that("allocations that sum to 1 reach sipnet.param exactly", {
   # not expect_equal, whose tolerance would pass the 15 digit values
   expect_identical(alloc, c(leaf, wood, root))
 })
+
+test_that("sipnet_version_caps separates v1 and v2 capabilities", {
+  v1_null <- sipnet_version_caps(NULL)
+  expect_identical(v1_null$rev_str, "v1")
+  expect_true(v1_null$has_param_spatial)
+  expect_false(v1_null$has_events)
+  expect_false(v1_null$exits_on_alloc_overflow)
+
+  v1_legacy <- sipnet_version_caps("r136")
+  expect_identical(v1_legacy$rev_str, "v1")
+
+  v2 <- sipnet_version_caps("v2.2.0")
+  expect_identical(v2$rev_str, "v2")
+  expect_true(v2$has_runtime_flags)
+  expect_true(v2$has_n_cycle)
+  expect_true(v2$has_events)
+  expect_true(v2$exits_on_alloc_overflow)
+  expect_false(v2$has_param_spatial)
+  expect_false(v2$has_m_ballBerry)
+})
