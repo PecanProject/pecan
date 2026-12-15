@@ -8,6 +8,7 @@
 ##' @seealso \code{\link{pr.dens}}
 ##' @author David LeBauer
 ##' @export
+##' @importFrom rlang .data
 ##' @aliases plot.prior.density
 ##' @examples
 ##' \dontrun{
@@ -17,7 +18,7 @@ plot_prior.density <- function(prior.density, base.plot = NULL, prior.color = "b
   if (is.null(base.plot)) {
     base.plot <- ggplot2::ggplot()
   }
-  new.plot <- base.plot + geom_line(data = prior.density, aes(x = x, y = y), color = prior.color)
+  new.plot <- base.plot + geom_line(data = prior.density, aes(x = .data$x, y = .data$y), color = prior.color)
   return(new.plot)
 } # plot_prior.density
 
@@ -36,7 +37,7 @@ plot_posterior.density <- function(posterior.density, base.plot = NULL) {
   if (is.null(base.plot)) {
     base.plot <- ggplot2::ggplot()
   }
-  new.plot <- base.plot + geom_line(data = posterior.density, aes(x = x, y = y))
+  new.plot <- base.plot + geom_line(data = posterior.density, aes(x = .data$x, y = .data$y))
   return(new.plot)
 } # plot_posterior.density
 
@@ -84,13 +85,13 @@ priorfig <- function(priordata = NA, priordensity = NA, trait = NA, xlim = "auto
     dx          <- with(priordata, min(abs(diff(x)[diff(x) != 0])))
     ## add jitter to separate equal values
     priordata$x <- priordata$x + stats::runif(length(priordata$x), -dx / 2, dx / 2)
-    rug         <- geom_rug(data = priordata, aes(x))
+    rug         <- geom_rug(data = priordata, aes(.data$x))
     priorfigure <- priorfigure + rug
   }
   if (is.data.frame(priordensity[1])) {
-    dens.line   <- geom_line(data = priordensity, aes(x, y))
+    dens.line   <- geom_line(data = priordensity, aes(.data$x, .data$y))
     qpts        <- get.quantiles.from.density(priordensity)
-    dens.ci     <- geom_point(data = qpts, aes(x, y))
+    dens.ci     <- geom_point(data = qpts, aes(.data$x, .data$y))
     priorfigure <- priorfigure + dens.line + dens.ci
   }
   return(priorfigure)

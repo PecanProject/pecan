@@ -27,3 +27,4 @@ importFrom(ggplot2,
   theme,
   theme_bw
 )
+importFrom(rlang,.data)
