@@ -36,7 +36,7 @@ The PEcAn project is supported financially by the following:
   - NNX14AH65G
   - NNX16AO13H
   - 80NSSC17K0711
-- Advanced Research Projects Agency-Energy (ARPA-E) [DE-AR0000594](https://arpa-e.energy.gov/technologies/projects/reference-phenotyping-system-energy-sorghum)
+- Advanced Research Projects Agency-Energy (ARPA-E) [DE-AR0000594](https://web.archive.org/web/20250116045935/https://arpa-e.energy.gov/technologies/projects/reference-phenotyping-system-energy-sorghum)
 - Department of Defense, Strategic Environmental Research and Development Program (DOD-SERDP), grant [RC2636](https://www.serdp-estcp.org/Program-Areas/Resource-Conservation-and-Resiliency/Infrastructure-Resiliency/Vulnerability-and-Impact-Assessment/RC-2636/RC-2636)
 - Energy Biosciences Institute, University of Illinois
 - Amazon Web Services (AWS)
