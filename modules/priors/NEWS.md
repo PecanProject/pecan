@@ -1,3 +1,7 @@
+# PEcAn.priors (development version)
+
+* Resolved `no visible binding for global variable` R CMD check notes in `plot_prior.density()`, `plot_posterior.density()`, and `priorfig()` using `rlang::.data` (#2758).
+
 # PEcAn.priors 1.7.5
 
 * Added bug reporting URL and keywords to DESCRIPTION.

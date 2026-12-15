@@ -89,14 +89,8 @@ The Date field is over a month old.
 * checking R code for possible problems ... NOTE
 plot_densities: no visible global function definition for
   ‘plot_density’
-plot_posterior.density: no visible binding for global variable ‘x’
-plot_posterior.density: no visible binding for global variable ‘y’
-plot_prior.density: no visible binding for global variable ‘x’
-plot_prior.density: no visible binding for global variable ‘y’
-priorfig: no visible binding for global variable ‘x’
-priorfig: no visible binding for global variable ‘y’
 Undefined global functions or variables:
-  plot_density x y
+  plot_density
 * checking Rd files ... OK
 * checking Rd metadata ... OK
 * checking Rd line widths ... OK

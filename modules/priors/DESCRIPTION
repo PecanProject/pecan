@@ -16,7 +16,8 @@ Imports:
     PEcAn.MA,
     PEcAn.utils,
     ggplot2,
-    MASS
+    MASS,
+    rlang
 Suggests:
     dplyr,
     knitr (>= 1.50),
