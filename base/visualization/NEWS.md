@@ -1,3 +1,7 @@
+# PEcAn.visualization (development version)
+
+* Updated broken `nicebread.de` reference URLs in `vwReg()` documentation to Wayback Machine archive links (#4014).
+
 # PEcAn.visualization 1.8.2
 
 Added keywords and bug reporting URL to DESCRIPTION. No code changes in this release.
