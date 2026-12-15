@@ -166,7 +166,7 @@ test_that("get.ensemble.samples", {
 test_that("get.ensemble.samples accepts torus and rejects unknown methods", {
   pft_samples <- list(a = data.frame(x = c(1, 5, 2, 8, 2)))
 
-  samples <- get.ensemble.samples(3, pft_samples, method = "torus")
+  samples <- get.ensemble.samples(3, pft_samples, method = "torus", independent = TRUE)
   expect_equal(nrow(samples$a), 3L)
   expect_equal(samples$a$x, quantile(pft_samples$a$x, randtoolbox::torus(3), names = FALSE))
   expect_error(get.ensemble.samples(3, pft_samples, method = "unknown"), "Invalid sampling method")
