@@ -201,6 +201,51 @@ write.config.RothC <- function(defaults, trait.values, settings, run.id) {
     OA_HUM_f = 0.02
   )
 
+  # Event handling
+  event_file <- settings$run$inputs$event_json$path
+  if (!is.null(event_file)) {
+    stopifnot(file.exists(event_file))
+    evts <- jsonlite::read_json(event_file) |>
+      Filter(f = \(x) x$site_id == settings$run$site$id)
+    if (length(evts) < 1) {
+      PEcAn.logger::logger.error(
+        "No events found for site", settings$run$site$id,
+        "in file", event_file
+      )
+    } else if (length(evts) > 1) {
+      PEcAn.logger::logger.warn(
+        "Event file", event_file,
+        "contains multiple entries for site", settings$run$site$id,
+        ". Using only the first one."
+      )
+    }
+    evts <- evts[[1]]$events
+
+    known_event_types <- c("planting", "harvest", "leafon", "leafoff", "tillage", "fertilization")
+    evt_types <- sapply(evts, \(x) x$event_type)
+    use_evt <- evt_types %in% known_event_types
+    if (!all(use_evt)) {
+      PEcAn.logger::logger.info(
+        "Ignoring unsupported event types",
+        sQuote(unique(evt_types[!use_evt])),
+        ".  Supported event types are:",
+        sQuote(known_event_types)
+      )
+      evts <- evts[use_evt]
+    }
+    evt_order <- sapply(evts, \(x) x$date) |>
+      as.Date() |>
+      order()
+    evts <- evts[evt_order]
+
+    # need to handle events sequentially so effects can stack
+    # TODO think about efficiency, like, at all
+    for (evt in evts) {
+      run_data <- impose_event_on_data(run_data, evt, trait.values)
+    }
+  }
+
+
   input_rows <- met_in |>
     dplyr::bind_cols(inputs) |>
     dplyr::select(
@@ -233,4 +278,68 @@ duplicate_first_year <- function(df) {
     dplyr::slice_min(.data$year) |>
     dplyr::mutate(year = 1) |>
     dplyr::bind_rows(df)
+}
+
+
+
+impose_event_on_data <- function(data, event, params) {
+  evt_yr <- lubridate::year(event$date)
+  evt_month <- lubridate::month(event$date)
+  after_start <- which(
+    data$year > evt_yr |
+      (data$year == evt_yr & data$month >= evt_month)
+  )
+  if (length(after_start) == 0) {
+    # event is out of data range
+    return(data)
+  }
+  startline <- min(after_start)
+
+  # lots of options for cleaner structure,
+  # but for now here's some spaghetti code
+  if (event$event_type == "planting") {
+    # Change cover for all future dates (harvest will undo)
+    # TODO this is too simple, think more
+    endline <- nrow(data)
+    data$PC[startline:endline] <- data$PC +
+      sum(event$leaf_c_kg_m2, event$wood_c_kg_m2) / params$mature_AGB
+  } else if (event$event_type == "harvest") {
+    endline <- nrow(data)
+    # fraction removed -> reduce percent cover
+    # fraction left as litter -> residue input
+    data$PC[startline:endline] <- data$PC * event$frac_above_removed_0to1
+    data$C_inp_tC_ha <- event$frac_above_to_litter_0to1/params$mature_AGB + event$frac_below_to_litter_0to1/params$mature_BGB
+  } else if (event$event_type == "leafon") {
+    data$PC[startline:endline] <- 1
+  } else if (event$event_type == "leafoff") {
+    data$PC[startline:endline] <- 0
+  } else if (event$event_type == "tillage") {
+    # alter RPM/DPM by prescribed ratio (TODO test performance!) for a prescribed window
+    end_date <- as.Date(event$date) + params$tillage_effect_duration_days
+    end_yr <- lubridate::year(end_date)
+    end_month <- lubridate::month(end_date)
+    before_end <- which(
+      data$year < end_yr |
+        (data$year == end_yr & data$month <= end_month)
+    )
+    if (length(before_end) == 0) {
+      return(data)
+    }
+    endline <- max(before_end)
+    data$PL_DPM_f[startline:endline] <-
+      data$PL_DPM_f[startline:endline] *
+        (1 + event$tillage_eff_0to1)
+    data$PL_RPM_f[startline:endline] <-
+      data$PL_RPM_f[startline:endline] *
+        (1 - event$tillage_eff_0to1)
+  } else if (event$event_type == "fertilization") {
+    # For MVP: Respond only to organic C, ignore N
+    data$FYM_tC_ha[startline] <- PEcAn.utils::ud_convert(event$org_c_kg_m2, "kg m-2", "t ha-1")
+  } else if (event$event_type == "irrigation") {
+    # add it to precip
+    # TODO adjust evap too
+    data$Rain_mm[startline] <- data$Rain_mm[startline] + event$amount_mm
+  }
+
+  data
 }
