@@ -1,13 +1,14 @@
 ## Tests for flux.uncertainty()
 ##
-## The bug fixed in this PR:
-##   When all flux measurements are negative (all bins fall below zero),
-##   the positive-flux linear model `mp` is never assigned.  The original
-##   code unconditionally referenced `mp` in the else-branch for slopeN,
-##   causing an "object 'mp' not found" error at runtime.
-##
-##   Fix: the else-branch is now `else if (exists("mp", inherits = FALSE))`
-##   so slopeN falls back to the positive model only when it was actually fit.
+## flux.uncertainty() fits separate error-vs-magnitude slopes for positive
+## (slopeP) and negative (slopeN) fluxes. Callers build parameter vectors with
+## c(intercept, slopeP, slopeN), so the result must always contain all three,
+## each of length 1:
+##   - both fitted: each has its own slope
+##   - only one fitted: the other is set equal to it
+##   - neither fitted: both are NA (with a logged warning)
+## Previously a missing positive model raised "object 'mp' not found", and a
+## missing negative model dropped slopeN from the result.
 
 ## Helper: create paired flux measurements where even-indexed values
 ## (which become the "magnitude" in flux.uncertainty) span a requested range.
@@ -23,56 +24,58 @@ make_flux_series <- function(range_lo, range_hi, n_pairs = 80, sd_noise = 0.2, s
   list(measurement = meas, QC = QC)
 }
 
-test_that("flux.uncertainty returns cleanly when all fluxes are negative (mp never assigned)", {
-  d <- make_flux_series(range_lo = -20, range_hi = -2)
+run_flux_uncertainty <- function(d, ...) {
+  capture.output(val <- flux.uncertainty(d$measurement, QC = d$QC, ...))
+  val
+}
 
-  # Before the fix this would throw "object 'mp' not found"
-  result <- suppressMessages(
-    capture.output(
-      val <- flux.uncertainty(d$measurement, QC = d$QC, bin.num = 5, minBin = 3),
-      type = "output"
-    )
-  )
-
+expect_complete_result <- function(val) {
   expect_type(val, "list")
-  expect_true(all(c("mag", "err", "bias", "n", "intercept") %in% names(val)),
-    label = "required list elements present")
-  # No positive bins -> slopeP should not be set
-  expect_false("slopeP" %in% names(val),
-    label = "slopeP absent when no positive-flux bins exist")
+  expect_true(all(c("mag", "err", "bias", "n", "intercept", "slopeP", "slopeN") %in% names(val)))
+  expect_length(val$intercept, 1)
+  expect_length(val$slopeP, 1)
+  expect_length(val$slopeN, 1)
+}
+
+test_that("both slopes are fitted for mixed positive/negative flux", {
+  val <- run_flux_uncertainty(make_flux_series(-15, 15), bin.num = 8, minBin = 3)
+  expect_complete_result(val)
+  expect_false(is.na(val$slopeP))
+  expect_false(is.na(val$slopeN))
 })
 
-test_that("flux.uncertainty fits both slopes for mixed positive/negative flux", {
-  d <- make_flux_series(range_lo = -15, range_hi = 15)
-
-  capture.output(
-    val <- flux.uncertainty(d$measurement, QC = d$QC, bin.num = 8, minBin = 3),
-    type = "output"
-  )
-
-  expect_type(val, "list")
-  expect_true("slopeP" %in% names(val), label = "slopeP present for mixed data")
-  expect_true("slopeN" %in% names(val), label = "slopeN present for mixed data")
-  expect_true(is.numeric(val$slopeP) && length(val$slopeP) == 1)
-  expect_true(is.numeric(val$slopeN) && length(val$slopeN) == 1)
+test_that("slopeP falls back to slopeN when the positive model cannot be fitted", {
+  # Almost entirely negative: positive side has too few points per bin
+  val <- run_flux_uncertainty(make_flux_series(-20, 0.5, seed = 3), bin.num = 8, minBin = 5)
+  expect_complete_result(val)
+  expect_false(is.na(val$slopeN))
+  expect_equal(val$slopeP, val$slopeN)
 })
 
-test_that("flux.uncertainty uses positive-slope fallback for slopeN when neg bins all NA", {
-  # Data spans a zero crossing but stays almost entirely positive.
-  # With bin.num=8 and minBin=5 the tiny negative portion falls below the
-  # minimum bin size, so errBin[neg] is NA for every negative bin.
-  # The else-if branch therefore assigns slopeN = mp$coefficients[1],
-  # making slopeN equal to slopeP.
-  d <- make_flux_series(range_lo = -0.5, range_hi = 20, seed = 3)
+test_that("slopeN falls back to slopeP when the negative model cannot be fitted", {
+  # Almost entirely positive: negative side has too few points per bin
+  val <- run_flux_uncertainty(make_flux_series(-0.5, 20, seed = 3), bin.num = 8, minBin = 5)
+  expect_complete_result(val)
+  expect_false(is.na(val$slopeP))
+  expect_equal(val$slopeN, val$slopeP)
+})
 
-  capture.output(
-    val <- flux.uncertainty(d$measurement, QC = d$QC, bin.num = 8, minBin = 5),
-    type = "output"
-  )
+test_that("both slopes are NA, not missing or an error, when neither model can be fitted", {
+  # All negative: no zero-crossing bin and no positive bins (the original crash)
+  neg <- make_flux_series(-20, -2)
+  val <- run_flux_uncertainty(neg, bin.num = 5, minBin = 3)
+  expect_complete_result(val)
+  expect_true(is.na(val$slopeP))
+  expect_true(is.na(val$slopeN))
+  expect_true(is.na(val$intercept))
 
-  expect_type(val, "list")
-  expect_true("slopeP" %in% names(val), label = "slopeP present when positive bins have data")
-  expect_true("slopeN" %in% names(val), label = "slopeN set via mp fallback when neg bins empty")
-  expect_equal(val$slopeN, val$slopeP,
-    label = "slopeN equals slopeP when neg bins unavailable and mp is the fallback")
+  # All positive behaves the same way
+  pos <- make_flux_series(2, 20)
+  val <- run_flux_uncertainty(pos, bin.num = 5, minBin = 3)
+  expect_complete_result(val)
+  expect_true(is.na(val$slopeP))
+  expect_true(is.na(val$slopeN))
+
+  # c(intercept, slopeP, slopeN), as built by the PDA callers, keeps length 3
+  expect_length(c(val$intercept, val$slopeP, val$slopeN), 3)
 })

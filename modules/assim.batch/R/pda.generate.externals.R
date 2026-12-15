@@ -103,6 +103,9 @@ pda.generate.externals <-  function(external.data    = FALSE, obs = NULL, varn =
         AMF.params <- PEcAn.uncertainty::flux.uncertainty(measurement = external.data[[i]]$obs, 
                                                           QC = rep(0, length(external.data[[i]]$obs)), 
                                                           flags = TRUE, bin.num = 20)
+        if (anyNA(c(AMF.params$intercept, AMF.params$slopeP, AMF.params$slopeN))) {
+          PEcAn.logger::logger.severe("flux.uncertainty could not fit an error model for these observations (too few points per bin or all flux on one side of zero); cannot set uncertainty parameters.")
+        }
         external.data[[i]]$par <- c(AMF.params$intercept, AMF.params$slopeP, AMF.params$slopeN)
       }
       

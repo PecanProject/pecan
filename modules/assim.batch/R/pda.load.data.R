@@ -77,6 +77,9 @@ load.pda.data <- function(settings, bety, external.formats = NULL) {
       
       AMF.params <- PEcAn.uncertainty::flux.uncertainty(AMFo, AMFq, flags, bin.num = 20)
       
+      if (anyNA(c(AMF.params$intercept, AMF.params$slopeP, AMF.params$slopeN))) {
+        PEcAn.logger::logger.severe("flux.uncertainty could not fit an error model for these observations (too few points per bin or all flux on one side of zero); cannot set uncertainty parameters.")
+      }
       inputs[[i]]$obs <- AMFo
       inputs[[i]]$par <- c(AMF.params$intercept, AMF.params$slopeP, AMF.params$slopeN)
     }else{

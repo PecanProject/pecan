@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- `PEcAn.uncertainty::flux.uncertainty()` no longer crashes with "object 'mp' not found" when the positive-flux error model cannot be fitted, and always returns `slopeP` and `slopeN` (borrowing the other side's slope, or `NA` with a warning if neither can be fitted). Its callers in `PEcAn.assim.batch` and the WillowCreek SDA script stop with an informative error on `NA`.
 - `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).
 - `PEcAn.data.land::soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions instead of returning `NA` for texture and the Cosby hydraulic parameters.
 - Fixed a failure in `PEcAn.data.atmosphere::split_wind()` when a NetCDF file includes measured wind direction (#4265).

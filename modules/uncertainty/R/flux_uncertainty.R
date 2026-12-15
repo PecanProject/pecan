@@ -43,7 +43,11 @@ get.change <- function(measurement) {
 ##' @param transform = transformation of magnitude (default = identity)
 ##' @param minBin = minimum number of points allowed in a bin
 ##' @param ... additional arguments, currently ignored
-##' @return return.list List of parameters from the fitted uncertainty model
+##' @return return.list List of parameters from the fitted uncertainty model.
+##'   `slopeP` and `slopeN` are always present. If only one of them can be fitted
+##'   (too few points per bin on one side of zero), the other is set equal to it.
+##'   If neither can be fitted, both are `NA` and `intercept` may also be `NA`,
+##'   and a warning is logged; callers should check for this.
 ##' @export
 ##' @author Mike Dietze, Carl Davidson
 flux.uncertainty <- function(measurement, QC = 0, flags = TRUE, bin.num = 10, 
@@ -104,8 +108,11 @@ flux.uncertainty <- function(measurement, QC = 0, flags = TRUE, bin.num = 10,
   ## subtract off zero bin, fit regression to positive and negative components
   ## would be better to fit a two line model with a common intercept, but this
   ## is quicker to implement for the time being
-  E2 <- errBin - errBin[zero]
-  intercept <- errBin[zero]
+  ## If every bin lies on one side of zero there is no zero bin to subtract;
+  ## use NA (not numeric(0)) so downstream c(intercept, slopeP, slopeN) keeps
+  ## its positions.
+  intercept <- if (any(zero)) errBin[zero] else NA_real_
+  E2 <- errBin - intercept
 
   return.list <- list(mag = magBin,
                       err = errBin,
@@ -113,17 +120,33 @@ flux.uncertainty <- function(measurement, QC = 0, flags = TRUE, bin.num = 10,
                       n = nBin,
                       intercept = intercept)
 
+  slopeP <- NA_real_
+  slopeN <- NA_real_
   if (!all(is.na(E2[pos]))) {
     mp <- stats::lm(E2[pos] ~ magBin[pos] - 1)
-    return.list$slopeP <- mp$coefficients[1]
+    slopeP <- mp$coefficients[1]
   }
   if (!all(is.na(E2[neg]))) {
     mn <- stats::lm(E2[neg] ~ magBin[neg] - 1)
-    return.list$slopeN <- mn$coefficients[1]
-  } else if (exists("mp", inherits = FALSE)) {
-    return.list$slopeN <- mp$coefficients[1]
+    slopeN <- mn$coefficients[1]
   }
-  
+
+  ## Assume the error model is symmetric about zero when only one side
+  ## could be fitted
+  if (is.na(slopeN)) {
+    slopeN <- slopeP
+  } else if (is.na(slopeP)) {
+    slopeP <- slopeN
+  }
+  if (is.na(slopeP)) {
+    PEcAn.logger::logger.warn(
+      "flux.uncertainty: neither the positive nor the negative error model",
+      "could be fitted (too few points per bin, or all flux on one side of",
+      "zero). slopeP and slopeN are NA.")
+  }
+  return.list$slopeP <- slopeP
+  return.list$slopeN <- slopeN
+
   return(return.list)
 } # flux.uncertainty
 
