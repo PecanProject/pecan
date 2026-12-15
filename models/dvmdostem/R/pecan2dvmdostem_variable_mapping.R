@@ -4,6 +4,7 @@
 ##' 
 ##' This data structure allows us to keep track of PEcAn output variables
 ##' that might depend on more than one DVMDOSTEM files.
+##' @format A list of length 19.
 ##' @export
 vmap_reverse <- list(
   "GPP"        = c(depends_on="GPP", longname="Gross Primary Productivity", newunits="kg m-2 s-1"),

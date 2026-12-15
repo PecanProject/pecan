@@ -95,5 +95,5 @@ Copyright: Authors
 LazyData: FALSE
 VignetteBuilder: knitr, rmarkdown
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 X-schema.org-keywords: climate-data, data-standardization
+Config/roxygen2/version: 8.1.1

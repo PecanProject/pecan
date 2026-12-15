@@ -19,12 +19,14 @@ export(write_binary_LPJGUESS_flexible)
 export(write_restart.LPJGUESS)
 importFrom(PEcAn.utils,days_in_year)
 importFrom(Rcpp,sourceCpp)
-importFrom(ncdf4,nc_close)
-importFrom(ncdf4,ncatt_get)
-importFrom(ncdf4,ncatt_put)
-importFrom(ncdf4,ncdim_def)
-importFrom(ncdf4,ncvar_def)
-importFrom(ncdf4,ncvar_get)
+importFrom(ncdf4,
+  nc_close,
+  ncatt_get,
+  ncatt_put,
+  ncdim_def,
+  ncvar_def,
+  ncvar_get
+)
 importFrom(stringr,str_match)
 importFrom(utils,glob2rx)
 useDynLib(PEcAn.LPJGUESS)
