@@ -55,7 +55,7 @@ test_that("met2CF.csv function works correctly", {
        expect_equal(nc_files, file.path(outfolder, "test.met2CF.2013.nc"))
 })
 
-test_that("met2CF.csv converts precipitation depths and rates to the same flux", {
+test_that("met2CF.csv gives the same flux for equivalent depths and rates", {
   start <- as.POSIXct("2020-06-01 00:00", tz = "UTC")
   metadata <- list(
     header = 1L, time.row = 1L, time_zone = "UTC", skip = 0L, na.strings = "NA",
@@ -70,18 +70,23 @@ test_that("met2CF.csv converts precipitation depths and rates to the same flux",
   for (minutes in c(60, 30)) {
     # A constant 3.6 mm/h delivers 3.6 mm in an hour and 1.8 mm in half an hour.
     depth_mm <- 3.6 * minutes / 60
-    wet_values <- c(mm = depth_mm, m = depth_mm / 1000, `in` = depth_mm / 25.4,
-                    `mm h-1` = 3.6, `kg m-2 (30 minute)-1` = 1.8, `kg m-2 hr-1` = 3.6)
+    wet_values <- c(
+      mm = depth_mm, m = depth_mm / 1000, `in` = depth_mm / 25.4,
+      `mm h-1` = 3.6, `kg m-2 (30 minute)-1` = 1.8, `kg m-2 hr-1` = 3.6
+    )
     for (unit in names(wet_values)) {
       work <- withr::local_tempdir()
       station <- data.frame(
         time = format(start + c(0, minutes * 60), "%Y-%m-%d %H:%M", tz = "UTC"),
         temp = 15, rain = c(0, wet_values[[unit]])
       )
-      utils::write.csv(station, file.path(work, "station.csv"), row.names = FALSE)
+      utils::write.csv(
+        station, file.path(work, "station.csv"), row.names = FALSE
+      )
       metadata$vars$input_units[3] <- unit
       output <- PEcAn.data.atmosphere::met2CF.csv(
-        work, "station.csv", work, as.Date(start), as.Date(start), metadata, lat = 45, lon = -90
+        work, "station.csv", work, as.Date(start), as.Date(start), metadata,
+        lat = 45, lon = -90
       )
       nc <- ncdf4::nc_open(output$file)
       units <- ncdf4::ncatt_get(nc, "precipitation_flux", "units")$value
