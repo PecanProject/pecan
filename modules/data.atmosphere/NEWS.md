@@ -1,5 +1,9 @@
 # PEcAn.data.atmosphere 1.9.1.9000
 
+## License change
+
+PEcAn.data.atmosphere is now distributed under the BSD 3-clause license instead of the NCSA Open Source license.
+
 ## Fixed
 
 * `download.AmerifluxLBL` now reads the first and last timestamps correctly when the output folder path contains spaces (#4266, @Sumeetd04).

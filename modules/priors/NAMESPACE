@@ -12,16 +12,18 @@ export(pr.dens)
 export(pr.samp)
 export(prior.fn)
 export(priorfig)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,element_blank)
-importFrom(ggplot2,element_text)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,geom_rug)
-importFrom(ggplot2,geom_segment)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,labs)
-importFrom(ggplot2,scale_x_continuous)
-importFrom(ggplot2,scale_y_continuous)
-importFrom(ggplot2,theme)
-importFrom(ggplot2,theme_bw)
+importFrom(ggplot2,
+  aes,
+  element_blank,
+  element_text,
+  geom_line,
+  geom_point,
+  geom_rug,
+  geom_segment,
+  ggplot,
+  labs,
+  scale_x_continuous,
+  scale_y_continuous,
+  theme,
+  theme_bw
+)

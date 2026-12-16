@@ -36,6 +36,6 @@ License: BSD_3_clause + file LICENSE
 Copyright: Authors
 LazyData: FALSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 VignetteBuilder: knitr, rmarkdown
 X-schema.org-keywords: photosynthesis, PEcAn, Bayesian calibration, JAGS
+Config/roxygen2/version: 8.1.1

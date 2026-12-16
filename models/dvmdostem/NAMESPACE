@@ -8,7 +8,11 @@ export(requested_vars_string2list)
 export(setup.outputs.dvmdostem)
 export(vmap_reverse)
 export(write.config.dvmdostem)
-importFrom(ncdf4,ncvar_get)
-importFrom(ncdf4,ncvar_put)
-importFrom(rjson,fromJSON)
-importFrom(rjson,toJSON)
+importFrom(ncdf4,
+  ncvar_get,
+  ncvar_put
+)
+importFrom(rjson,
+  fromJSON,
+  toJSON
+)
