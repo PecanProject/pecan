@@ -1,6 +1,7 @@
 # PEcAn.uncertainty 1.9.0.9000
 
 * `flux.uncertainty()` always returns `slopeP` and `slopeN`. If only one can be fitted the other is set equal to it; if neither can be fitted both are `NA` (and `intercept` is `NA` if all fluxes lie on one side of zero), with a warning. Previously a missing positive-flux fit failed with "object 'mp' not found" and a missing negative-flux fit dropped `slopeN` from the result, shifting the positions in `c(intercept, slopeP, slopeN)`. `pda.neff()`, `pda.generate.externals()`, `pda.load.data()` and the WillowCreek `prep.data.assim.R` now stop with an informative error when no error model can be fitted.
+* `get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
 * `get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).
 * `get.ensemble.samples()` matches `param.names` to PFTs by name, not position, and errors when parameters sampled jointly differ in length instead of returning truncated or `NA` draws (#4238).
 * `read.ensemble.output()` uses `NA` for missing variables, so each member’s result uses only its own output (#4204).
