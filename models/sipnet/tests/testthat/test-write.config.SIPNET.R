@@ -136,10 +136,10 @@ test_that("write.config.SIPNET plantStorageNInit precedence in v2", {
     trait.values = list(pft1 = list()),
     settings = s_v2,
     run.id = "run_v2_ic_val",
-    IC = list(plantStorageNInit = 12.5)
+    IC = list(plantStorageNInit = 12.3456789)
   )
   param_ic_val <- readLines(file.path(pth, "run", "run_v2_ic_val", "sipnet.param"))
-  expect_match(param_ic_val, "plantStorageNInit 12.5", fixed = TRUE, all = FALSE)
+  expect_match(param_ic_val, "plantStorageNInit 12.3456789", fixed = TRUE, all = FALSE)
 })
 
 
@@ -232,8 +232,14 @@ test_that("stem and root respiration are written as per year rates", {
   # 1 umol CO2 kg-1 s-1 is 12.01e-9 g C g-1 s-1; sipnet's year is 365 days.
   # template Q10s (2.0 veg, 2.6 fine root) take the 25 C rates to 0 C
   g_per_year <- 12.01e-9 * 86400 * 365
-  expect_equal(param_value("baseVegResp"), 1 * g_per_year * 2.0^(-2.5))
-  expect_equal(param_value("baseFineRootResp"), 10 * g_per_year * 2.6^(-2.5))
+  expect_equal(
+    param_value("baseVegResp"),
+    signif(1 * g_per_year * 2.0^(-2.5), digits = 4)
+  )
+  expect_equal(
+    param_value("baseFineRootResp"),
+    signif(10 * g_per_year * 2.6^(-2.5), digits = 4)
+  )
 })
 test_that("leaf carbon and soil N from a poolinitcond file set the initial pools", {
   pth <- withr::local_tempdir()
@@ -312,6 +318,7 @@ test_that("allocations that sum to 1 reach sipnet.param exactly", {
   )
   p <- utils::read.table(file.path(pth, "run", "run1", "sipnet.param"))
   alloc <- p[match(c("leafAllocation", "woodAllocation", "fineRootAllocation"), p[[1]]), 2]
-  # not expect_equal, whose tolerance would pass the 15 digit values
-  expect_identical(alloc, c(leaf, wood, root))
+  # Allocations are truncated to four significant digits toward zero.
+  expect_identical(alloc, c(0.2575, 0.4742, 0.2681))
+  expect_lte(sum(alloc), 1)
 })

@@ -1098,10 +1098,43 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     )
   }
 
-  # write.table keeps 15 significant digits, which can push allocations that
-  # sum to exactly 1 past sipnet's check. 17 digits read back exactly
-  alloc <- param[[1]] %in% c("leafAllocation", "woodAllocation", "fineRootAllocation")
-  param[[2]][alloc] <- sprintf("%.17g", param[[2]][alloc])
+  # Write ordinary SIPNET parameters to four significant digits.
+  # Preserve initial conditions at full precision because they may be
+  # used as restart states in subsequent SDA cycles.
+  ic_params <- c(
+    "plantWoodInit", "coarseRootFrac", "laiInit", "litterInit",
+    "soilInit", "litterWFracInit", "soilWFracInit", "snowInit",
+    "microbeInit", "plantStorageNInit", "neeInit", "soilOrgNInit",
+    "leafOnDay", "leafOffDay"
+  )
+
+  alloc_params <- c(
+    "leafAllocation", "woodAllocation", "fineRootAllocation"
+  )
+
+  # Round ordinary parameters to four significant digits.
+  ordinary_params <- !param[[1]] %in% c(ic_params, alloc_params)
+  param[[2]][ordinary_params] <- signif(
+    as.numeric(param[[2]][ordinary_params]),
+    digits = 4
+  )
+
+  # Truncate allocation fractions toward zero.
+  # This prevents rounding from making their sum exceed 1.
+  alloc <- param[[1]] %in% alloc_params
+  alloc_values <- as.numeric(param[[2]][alloc])
+
+  nonzero <- !is.na(alloc_values) &
+    is.finite(alloc_values) &
+    alloc_values != 0
+
+  scale <- 10^(3 - floor(log10(abs(alloc_values[nonzero]))))
+
+  alloc_values[nonzero] <- trunc(
+    alloc_values[nonzero] * scale
+  ) / scale
+
+  param[[2]][alloc] <- sprintf("%.17g", alloc_values)
 
   utils::write.table(
     param,
