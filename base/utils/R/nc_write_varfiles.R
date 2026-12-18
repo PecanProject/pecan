@@ -9,6 +9,7 @@
 #' @export
 nc_write_varfiles <- function(nc_dir,
                               write_mode = c("paired", "collected")) {
+  write_mode <- match.arg(write_mode)
 
   ncfiles <- list.files(
     nc_dir,
@@ -16,9 +17,12 @@ nc_write_varfiles <- function(nc_dir,
     recursive = TRUE,
     full.names = TRUE
   )
-  vartables <- lapply(ncfiles, nc_longnames)
+  if (length(ncfiles) == 0) {
+    warning("No NetCDF files found in ", nc_dir)
+    return(NULL)
+  }
 
-  write_mode <- match.arg(write_mode)
+  vartables <- lapply(ncfiles, nc_longnames)
   if (write_mode == "paired") {
     varfiles <- paste0(ncfiles, ".var")
     purrr::walk2(vartables, varfiles, nc_write_varfile)
