@@ -163,6 +163,15 @@ test_that("get.ensemble.samples", {
   expect_named(get.ensemble.samples(1, pft_samp), c("a", "b"))
 })
 
+test_that("get.ensemble.samples accepts torus and rejects unknown methods", {
+  pft_samples <- list(a = data.frame(x = c(1, 5, 2, 8, 2)))
+
+  samples <- get.ensemble.samples(3, pft_samples, method = "torus", independent = TRUE)
+  expect_equal(nrow(samples$a), 3L)
+  expect_equal(samples$a$x, quantile(pft_samples$a$x, randtoolbox::torus(3), names = FALSE))
+  expect_error(get.ensemble.samples(3, pft_samples, method = "unknown"), "Invalid sampling method")
+})
+
 
 test_that("write.ensemble.configs accepts samples with no PFTs", {
   # With no sampled traits, ensemble.samples is an empty list. It used to always
@@ -199,4 +208,32 @@ test_that("write.ensemble.configs accepts samples with no PFTs", {
   expect_equal(nrow(result$runs), 2)
   # each run hands the model an empty trait list instead of failing
   expect_equal(passed, list(list(), list()))
+})
+
+test_that("get.ensemble.samples by default draws every parameter of a PFT from one row", {
+  # 20 members from 10 rows, so rows are drawn with replacement
+  a <- stats::rnorm(10)
+  pft_samp <- list(p = list(a = a, b = 2 * a, c = -a))
+  res <- get.ensemble.samples(20, pft_samp)
+  expect_equal(res$p$b, 2 * res$p$a)
+  expect_equal(res$p$c, -res$p$a)
+  expect_true(all(res$p$a %in% a))
+})
+
+test_that("get.ensemble.samples draws the parameters in param.names by whole row", {
+  a <- stats::rnorm(50)
+  pft_samp <- list(p = list(a = a, b = 2 * a, c = -a))
+  res <- get.ensemble.samples(20, pft_samp, param.names = list(p = c("a", "b")))
+  expect_equal(res$p$b, 2 * res$p$a)
+  expect_true(all(res$p$a %in% a))
+  # c is not listed, so it does not follow the row of a and b
+  expect_false(isTRUE(all.equal(res$p$c, -res$p$a)))
+})
+
+test_that("get.ensemble.samples rejects parameters sampled jointly that differ in length", {
+  pft_samp <- list(p = list(a = 1:5, b = 1:4))
+  expect_error(
+    get.ensemble.samples(3, pft_samp, param.names = list(p = c("a", "b"))),
+    "differ in length: 5, 4"
+  )
 })

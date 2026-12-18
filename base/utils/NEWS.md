@@ -12,6 +12,7 @@
 
 * Breaking: `get.sa.sample.list()` no longer has argument `env`, and its result no longer has an empty `env` entry (#4225, @aarmens702-hub).
 * `standard_vars`: `time_bnds` (the CF convention) is now the preferred name for time bounds, and `time_bounds` is marked deprecated (#3303).
+* `read.output()` documentation now states that all `ncfiles` must be named `YYYY.nc` when `start.year` and `end.year` are given, and its description no longer claims to convert model-specific formats (#4341).
 
 ## Added
 
@@ -22,6 +23,9 @@
 * `get.ensemble.inputs` is deprecated and will be deleted in a future release.
   It has not been used internally for
   many years, and is not compatible with current workflows.
+* `download.url()` is deprecated and will be deleted in a future release.
+  It was only used by the Brown Dog integration, which has been removed.
+  Use `curl::curl_download()` or `utils::download.file()` instead (#4201).
 
 # PEcAn.utils 1.8.2
 

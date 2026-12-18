@@ -52,7 +52,7 @@ parse_desc <- function(path) {
       package = d$get_field("Package"),
       package_dir = dirname(path)),
     remotes = remote_sources,
-    roxygen_version = d$get_field("RoxygenNote"),
+    roxygen_version = d$get_field("Config/roxygen2/version"),
     deps = deps)
 }
 

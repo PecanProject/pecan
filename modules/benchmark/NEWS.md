@@ -1,5 +1,9 @@
 # PEcAn.benchmark 1.7.5.9000
 
+## License change
+
+PEcAn.benchmark is now distributed under the BSD three-clause license instead of the NCSA Open Source license.
+
 ## Added
 
 * Added Python pipeline (`inst/ilamb/`) to convert PEcAn SDA reanalysis GeoTIFFs to ILAMB-compatible CF netCDF (cVeg, cSoil, mrsol, lai) with unit tests (#4019).
