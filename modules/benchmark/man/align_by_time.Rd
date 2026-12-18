@@ -19,5 +19,7 @@ data.frame with aligned rows containing model and observation columns, where eac
 \description{
 For each observation in `obs_df`, finds the nearest model prediction in `model_df`
 within `tolerance_secs`. Guarantees that each observation is paired with at most
-one model prediction.
+one model prediction. When both inputs identify sites (via site or site_id),
+only predictions from the same site are eligible. Otherwise, matching uses
+time alone.
 }
