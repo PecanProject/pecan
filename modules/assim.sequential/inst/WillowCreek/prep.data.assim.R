@@ -47,6 +47,9 @@ prep.data.assim <- function(start_date, end_date, numvals, vars, data.len = 3, s
       # for each of Gap filling uncertainty bands 
       # The first will be always Date, second Flag and the third is the flux
       AMF.params <- PEcAn.uncertainty::flux.uncertainty(field_data[,3], QC = field_data$Flag)
+      if (anyNA(c(AMF.params$intercept, AMF.params$slopeP, AMF.params$slopeN))) {
+        PEcAn.logger::logger.severe("flux.uncertainty could not fit an error model for these observations (too few points per bin or all flux on one side of zero); cannot set uncertainty parameters.")
+      }
       
       # Create proxy row for rbinding
       random_mat = NULL

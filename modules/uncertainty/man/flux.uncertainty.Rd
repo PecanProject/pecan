@@ -31,7 +31,11 @@ time series, TRUE = use).}
 \item{...}{additional arguments, currently ignored}
 }
 \value{
-return.list List of parameters from the fitted uncertainty model
+return.list List of parameters from the fitted uncertainty model.
+  `slopeP` and `slopeN` are always present. If only one of them can be fitted
+  (too few points per bin on one side of zero), the other is set equal to it.
+  If neither can be fitted, both are `NA` and `intercept` may also be `NA`,
+  and a warning is logged; callers should check for this.
 }
 \description{
 Calculate parameters for heteroskedastic flux uncertainty
