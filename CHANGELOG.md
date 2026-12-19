@@ -94,6 +94,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Changed
 
+- `PEcAn.SIPNET::write.config.SIPNET()` now centralizes all model-version parsing and capability flags in `sipnet_version_caps()`, removing remaining inline version checks (#3854).
 - Packages `PEcAn.benchmark` and `PEcAn.data.atmosphere` have changed licensing. With approval from all contributors whose code is still distributed in the packages, we now provide them under a BSD 3-clause license rather than the previously used NCSA Open Source license.
 - Relocated the standard PEcAn workflow from `web/` to `scripts/workflow.R`, updating Docker, integration scripts, and documentation to use its new location (#4202).
 - `PEcAn.uncertainty::get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).

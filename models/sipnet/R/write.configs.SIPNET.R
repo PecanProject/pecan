@@ -1,3 +1,36 @@
+# Resolve SIPNET version and version-specific capabilities independently
+# of input availability.
+sipnet_version_caps <- function(rev_raw) {
+  legacy_v1 <- c("102319", "136", "r136", "ssr", "git")
+  if (is.null(rev_raw) || rev_raw %in% legacy_v1) {
+    sipnet_version <- numeric_version("1.0")
+  } else {
+    rev_clean <- sub("^v", "", rev_raw, ignore.case = TRUE)
+    sipnet_version <- numeric_version(rev_clean, strict = FALSE)
+    if (is.na(sipnet_version)) {
+      PEcAn.logger::logger.warn(
+        "Unrecognized model revision '", rev_raw, "'; defaulting to SIPNET v1"
+      )
+      sipnet_version <- numeric_version("1.0")
+    }
+  }
+  rev_str <- if (sipnet_version >= "2.0") "v2" else "v1"
+  list(
+    version = sipnet_version,
+    rev_str = rev_str,
+    has_runtime_flags = rev_str == "v2",
+    has_n_cycle = rev_str == "v2",
+    has_events = rev_str == "v2",
+    exits_on_alloc_overflow = rev_str == "v2",
+    has_param_spatial = rev_str == "v1",
+    has_m_ballBerry = rev_str == "v1",
+    has_cold_soil_resp = rev_str == "v1",
+    has_litWaterDrainRate = rev_str == "v1",
+    has_litterWFracInit = rev_str == "v1",
+    has_microbeInit = rev_str == "v1"
+  )
+}
+
 #' Writes configuration files for one invocation of the SIPNET model
 #'
 #' @description
@@ -97,30 +130,8 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
   }
 
   rev_raw <- settings$model$revision
-  legacy_v1 <- c("102319", "136", "r136", "ssr", "git")
-  if (is.null(rev_raw) || rev_raw %in% legacy_v1) {
-    sipnet_version <- numeric_version("1.0")
-  } else {
-    rev_clean <- sub("^v", "", rev_raw, ignore.case = TRUE)
-    sipnet_version <- numeric_version(rev_clean, strict = FALSE)
-    if (is.na(sipnet_version)) {
-      PEcAn.logger::logger.warn(
-        "Unrecognized model revision '", rev_raw, "'; defaulting to SIPNET v1")
-      sipnet_version <- numeric_version("1.0")
-    }
-  }
-  rev_str <- if (sipnet_version >= "2.0") "v2" else "v1"
-  # Version-specific capabilities (kept separate from input availability)
-  caps <- list(
-    has_runtime_flags = rev_str == "v2",
-    has_n_cycle = rev_str == "v2",
-    has_param_spatial = rev_str == "v1",
-    has_m_ballBerry = rev_str == "v1",
-    has_cold_soil_resp = rev_str == "v1",
-    has_litWaterDrainRate = rev_str == "v1",
-    has_litterWFracInit = rev_str == "v1",
-    has_microbeInit = rev_str == "v1"
-  )
+  caps <- sipnet_version_caps(rev_raw)
+  rev_str <- caps$rev_str
 
 
   # find out where to write run/ouput
@@ -527,7 +538,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
       if (sum_alloc > 1) {
         PEcAn.logger::logger.warn(
           "Sum of allocation parameters exceeds 1 for runid =", run.id, "-",
-          if (rev_str == "v2") {
+          if (caps$exits_on_alloc_overflow) {
             "SIPNET v2 will exit with an error for this run."
           } else {
             "SIPNET v1 will set wood allocation (and, if needed, fine root allocation) to 0."
@@ -696,7 +707,7 @@ write.config.SIPNET <- function(defaults, trait.values, settings, run.id, inputs
     #update LeafOnday and LeafOffDay
     has_event_pheno <- FALSE
     event_leafoff_before_leafon <- FALSE
-    if (sipnet_version >= "2.0" && !is.null(event_file)) {
+    if (caps$has_events && !is.null(event_file)) {
       event_lines <- readLines(event_file)
       # If leafon / leafoff events are passed in the event file,
       # skip any leaf_phenology input + turn off internal phenology scheduling
