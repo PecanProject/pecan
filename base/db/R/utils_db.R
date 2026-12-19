@@ -277,7 +277,6 @@ db.print.connections <- function() {
   if (.db.utils$deprecated > 0) {
     PEcAn.logger::logger.info("Used", .db.utils$deprecated, "calls to deprecated functions")
   }
-  PEcAn.logger::logger.info("Created", .db.utils$created, "connections and executed", .db.utils$queries, "queries")
   if (length(.db.utils$connections$id) == 0) {
     PEcAn.logger::logger.debug("No open database connections.\n")
   } else {
