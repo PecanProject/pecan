@@ -1,0 +1,4548 @@
+[
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "26336",
+    "events": [
+      {
+        "date": "2016-02-26",
+        "nh4_n_kg_m2": 0.0132,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0.2,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-03-08",
+        "nh4_n_kg_m2": 0.0088,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 20,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-06-13",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-08-17",
+        "frac_above_removed_0to1": 0.9,
+        "frac_below_removed_0to1": 0.5,
+        "frac_above_to_litter_0to1": 0.1,
+        "frac_below_to_litter_0to1": 0.5
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-06-18",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-06-15",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-07-06",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-08-28",
+        "frac_above_removed_0to1": 0.9,
+        "frac_below_removed_0to1": 0.5,
+        "frac_above_to_litter_0to1": 0.1,
+        "frac_below_to_litter_0to1": 0.5
+      },
+      {
+        "date": "2016-07-03",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-21",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-08-17",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-03-27",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-04-30",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-05-21",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-09",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-26",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-13",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-08-02",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-04-12",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-05-08",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-05-30",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-17",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-04",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-20",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-08-10",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-04-12",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-05-05",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-02",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-19",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-06",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-23",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-09",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-03-03",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-04-27",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-18",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-07",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-25",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-11",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-29",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-19",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-09-20",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-03-29",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-04-24",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-13",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-01",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-18",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-03",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-19",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-05",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-03-12",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-04-13",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-08",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-26",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-12",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-28",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-15",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-31",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-25",
+        "amount_mm": 141.58,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-23",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2018-07-28",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2019-08-05",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-07-20",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-08-06",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-08-01",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-08-02",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2016-02-26",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2018-03-19",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2019-03-11",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-03-09",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-03-08",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-03-12",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-03-08",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "planting",
+        "date": "2017-02-18",
+        "crop_code": "D12",
+        "leaf_c_kg_m2": 0.0043,
+        "wood_c_kg_m2": 0.0085,
+        "fine_root_c_kg_m2": 0.002,
+        "coarse_root_c_kg_m2": 0.0087,
+        "leaf_n_kg_m2": 0.0002,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 0.0004
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-12-22",
+        "tillage_eff_0to1": 0.31
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-01-01",
+        "tillage_eff_0to1": 0.5314
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-12-11",
+        "tillage_eff_0to1": 0.7502
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-11-02",
+        "tillage_eff_0to1": 0.3418
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-12-30",
+        "tillage_eff_0to1": 0.6257
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-11-22",
+        "tillage_eff_0to1": 0.7997
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "159849",
+    "events": [
+      {
+        "date": "2016-03-01",
+        "nh4_n_kg_m2": 0.0048,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-03-10",
+        "nh4_n_kg_m2": 0.0044,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-03-16",
+        "nh4_n_kg_m2": 0.0164,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-03-15",
+        "nh4_n_kg_m2": 0.0037,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2020-03-07",
+        "nh4_n_kg_m2": 0.0176,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-03-11",
+        "nh4_n_kg_m2": 0.0199,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-03-11",
+        "nh4_n_kg_m2": 0.0162,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-03-25",
+        "nh4_n_kg_m2": 0.0183,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-09-04",
+        "frac_above_removed_0to1": 0.9,
+        "frac_below_removed_0to1": 0.5,
+        "frac_above_to_litter_0to1": 0.1,
+        "frac_below_to_litter_0to1": 0.5
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-07-03",
+        "frac_above_removed_0to1": 0.206,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.206,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-06-22",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-06-12",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-06-15",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-07-18",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-07-08",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "date": "2016-07-20",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-08-15",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-09-17",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-04",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-28",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-03-04",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-05-16",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-06",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-24",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-11",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-29",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-08-22",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-03",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-21",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-09",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-27",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-15",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-09-08",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-09",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-02",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-21",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-08",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-27",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-15",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-09-16",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-08",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-28",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-15",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-02",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-19",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-07",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-09-05",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-04-30",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-21",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-08",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-25",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-12",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-28",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-16",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-05",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-10-09",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-22",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-12",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-30",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-19",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-15",
+        "amount_mm": 157.45,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-09-22",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2018-07-29",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2019-08-25",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-08-07",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-08-18",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-08-04",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-09-16",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2023-09-13",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2016-03-01",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2018-03-16",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2019-03-15",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-03-10",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-03-07",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-03-11",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-03-11",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2023-03-25",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "planting",
+        "date": "2018-02-27",
+        "crop_code": "D12",
+        "leaf_c_kg_m2": 0.009,
+        "wood_c_kg_m2": 0.0181,
+        "fine_root_c_kg_m2": 0.0043,
+        "coarse_root_c_kg_m2": 0.0185,
+        "leaf_n_kg_m2": 0.0005,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0002,
+        "coarse_root_n_kg_m2": 0.0008
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-12-31",
+        "tillage_eff_0to1": 0.5738
+      },
+      {
+        "event_type": "tillage",
+        "date": "2017-12-30",
+        "tillage_eff_0to1": 0.5909
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-12-14",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-12-18",
+        "tillage_eff_0to1": 0.408
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-12-03",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-12-11",
+        "tillage_eff_0to1": 0.5508
+      },
+      {
+        "event_type": "tillage",
+        "date": "2022-12-29",
+        "tillage_eff_0to1": 0.217
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "169473",
+    "events": [
+      {
+        "date": "2016-03-16",
+        "nh4_n_kg_m2": 0.0082,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-01-29",
+        "nh4_n_kg_m2": 0.0225,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-02-19",
+        "nh4_n_kg_m2": 0.0213,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-01-29",
+        "nh4_n_kg_m2": 0.0186,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2020-02-12",
+        "nh4_n_kg_m2": 0.0212,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-02-19",
+        "nh4_n_kg_m2": 0.0201,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-02-21",
+        "nh4_n_kg_m2": 0.0211,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-02-01",
+        "nh4_n_kg_m2": 0.0134,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-04-25",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-09-03",
+        "frac_above_removed_0to1": 0.9,
+        "frac_below_removed_0to1": 0.5,
+        "frac_above_to_litter_0to1": 0.1,
+        "frac_below_to_litter_0to1": 0.5
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-04-03",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-06-28",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-06-02",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-04-22",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-03-18",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "date": "2017-01-08",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-03-20",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-05-01",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-05-27",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-23",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-22",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-02-20",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-04-22",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-05-15",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-04",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-22",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-09",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-26",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-08-16",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-03-22",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-04-24",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-05-21",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-14",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-07",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-03",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-02-26",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-04-23",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-15",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-05",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-23",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-10",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-28",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-16",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-09-07",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-03-09",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-04-15",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-08",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-27",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-13",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-29",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-14",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-31",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-17",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-09-12",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-03-27",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-04-25",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-17",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-03",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-20",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-07",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-24",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-14",
+        "amount_mm": 150.27,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-05-15",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2018-07-30",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2019-05-25",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-04-14",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-09-05",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-08-22",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-07-23",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2023-03-30",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2016-03-16",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2018-02-19",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2019-01-29",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-01-29",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-02-12",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-02-19",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-02-21",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2023-02-01",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "planting",
+        "date": "2017-01-08",
+        "crop_code": "D14",
+        "leaf_c_kg_m2": 0.0027,
+        "wood_c_kg_m2": 0.0058,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0.004,
+        "leaf_n_kg_m2": 0.0001,
+        "wood_n_kg_m2": 0,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-11-11",
+        "tillage_eff_0to1": 0.0701
+      },
+      {
+        "event_type": "tillage",
+        "date": "2017-11-17",
+        "tillage_eff_0to1": 0.363
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-12-09",
+        "tillage_eff_0to1": 0.5986
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-12-23",
+        "tillage_eff_0to1": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-11-14",
+        "tillage_eff_0to1": 0.1309
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-11-29",
+        "tillage_eff_0to1": 0.793
+      },
+      {
+        "event_type": "tillage",
+        "date": "2022-12-11",
+        "tillage_eff_0to1": 0.4478
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "205678",
+    "events": [
+      {
+        "date": "2016-05-13",
+        "nh4_n_kg_m2": 0.0132,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-05-19",
+        "nh4_n_kg_m2": 0.0217,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-05-11",
+        "nh4_n_kg_m2": 0.0199,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-05-14",
+        "nh4_n_kg_m2": 0.0159,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-05-13",
+        "nh4_n_kg_m2": 0.0139,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-05-13",
+        "nh4_n_kg_m2": 0.0145,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-06-02",
+        "nh4_n_kg_m2": 0.0159,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-11-06",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-11-13",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-10-25",
+        "frac_above_removed_0to1": 0.33,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.67,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-11-10",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-11-04",
+        "frac_above_removed_0to1": 0.6415,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.3585,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-11-23",
+        "frac_above_removed_0to1": 0.6415,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.3585,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-11-10",
+        "frac_above_removed_0to1": 0.6415,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.3585,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "date": "2021-05-20",
+        "amount_mm": 56.18,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-27",
+        "amount_mm": 51.37,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-03",
+        "amount_mm": 53.97,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-10",
+        "amount_mm": 52.58,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-17",
+        "amount_mm": 54.73,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-24",
+        "amount_mm": 55.81,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-01",
+        "amount_mm": 55.15,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-08",
+        "amount_mm": 54.7,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-15",
+        "amount_mm": 56.15,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-22",
+        "amount_mm": 54.17,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-29",
+        "amount_mm": 55.77,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-05",
+        "amount_mm": 54.67,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-12",
+        "amount_mm": 51.08,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-20",
+        "amount_mm": 55.61,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-28",
+        "amount_mm": 51.23,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-09-05",
+        "amount_mm": 52.11,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-09-13",
+        "amount_mm": 52.64,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-09-22",
+        "amount_mm": 53.14,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-10-02",
+        "amount_mm": 53.55,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-10-12",
+        "amount_mm": 51.44,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-18",
+        "amount_mm": 55.87,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-24",
+        "amount_mm": 50.87,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-01",
+        "amount_mm": 54.84,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-09",
+        "amount_mm": 58.45,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-16",
+        "amount_mm": 58.28,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-23",
+        "amount_mm": 50.42,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-29",
+        "amount_mm": 50.42,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-07",
+        "amount_mm": 54.86,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-14",
+        "amount_mm": 53.14,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-21",
+        "amount_mm": 57.18,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-28",
+        "amount_mm": 54.81,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-04",
+        "amount_mm": 50.98,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-11",
+        "amount_mm": 50.82,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-18",
+        "amount_mm": 51.63,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-25",
+        "amount_mm": 50.65,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-02",
+        "amount_mm": 55.65,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-09",
+        "amount_mm": 52.48,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-18",
+        "amount_mm": 51.08,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-29",
+        "amount_mm": 55.28,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-10-10",
+        "amount_mm": 55.54,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-10-21",
+        "amount_mm": 50.85,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-11-04",
+        "amount_mm": 51.17,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-03",
+        "amount_mm": 57.3,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-11",
+        "amount_mm": 51.16,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-19",
+        "amount_mm": 57.26,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-27",
+        "amount_mm": 55.35,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-04",
+        "amount_mm": 57.46,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-12",
+        "amount_mm": 56.99,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-19",
+        "amount_mm": 54.42,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-26",
+        "amount_mm": 53.79,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-02",
+        "amount_mm": 51.06,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-10",
+        "amount_mm": 56.23,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-17",
+        "amount_mm": 51.17,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-25",
+        "amount_mm": 52.19,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-02",
+        "amount_mm": 50.43,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-11",
+        "amount_mm": 54.18,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-20",
+        "amount_mm": 50.76,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-30",
+        "amount_mm": 51.24,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-10-12",
+        "amount_mm": 53.34,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-10-24",
+        "amount_mm": 52.99,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-11-08",
+        "amount_mm": 54.13,
+        "method": "flood",
+        "event_type": "irrigation"
+      },
+      {
+        "event_type": "planting",
+        "date": "2016-05-13",
+        "crop_code": "T32",
+        "leaf_c_kg_m2": 0.0064,
+        "wood_c_kg_m2": 0.0025,
+        "fine_root_c_kg_m2": 0.034,
+        "coarse_root_c_kg_m2": 0.0004,
+        "leaf_n_kg_m2": 0.0006,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0012,
+        "coarse_root_n_kg_m2": 0.0001
+      },
+      {
+        "event_type": "planting",
+        "date": "2019-05-14",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0053,
+        "wood_c_kg_m2": 0.0046,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.585e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2018-05-11",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0042,
+        "wood_c_kg_m2": 0.0037,
+        "fine_root_c_kg_m2": 0.001,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 3.6703e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2017-05-19",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0051,
+        "wood_c_kg_m2": 0.0044,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.3964e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2022-05-13",
+        "crop_code": "R1",
+        "leaf_c_kg_m2": 0.005,
+        "wood_c_kg_m2": 0.0041,
+        "fine_root_c_kg_m2": 0.0016,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0003,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 8.741e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2021-05-13",
+        "crop_code": "R1",
+        "leaf_c_kg_m2": 0.0053,
+        "wood_c_kg_m2": 0.0043,
+        "fine_root_c_kg_m2": 0.0017,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0003,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 9.2289e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2023-06-02",
+        "crop_code": "R1",
+        "leaf_c_kg_m2": 0.0056,
+        "wood_c_kg_m2": 0.0046,
+        "fine_root_c_kg_m2": 0.0018,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0004,
+        "wood_n_kg_m2": 0.0003,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 9.8057e-07
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-02-09",
+        "tillage_eff_0to1": 1
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "328163",
+    "events": [
+      {
+        "date": "2016-03-08",
+        "nh4_n_kg_m2": 0.0234,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2016-08-13",
+        "nh4_n_kg_m2": 0.0255,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-07-18",
+        "frac_above_removed_0to1": 0.5276,
+        "frac_below_removed_0to1": 0.1364,
+        "frac_above_to_litter_0to1": 0.4724,
+        "frac_below_to_litter_0to1": 0.8636
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-11-27",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-06-05",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-06-22",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-06-14",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-06-22",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-09-27",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-05-09",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-05-23",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "date": "2019-07-25",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-08",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-27",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-19",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-22",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-14",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-02",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-20",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-07",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-29",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-09-22",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-05",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-27",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-18",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-18",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-04",
+        "amount_mm": 171.15,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-26",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2019-08-01",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-06-24",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-07-10",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-10-22",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-06-24",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2023-08-02",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2018-04-14",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2019-03-26",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-03-15",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-05-13",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-04-24",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-02-14",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2023-04-07",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "planting",
+        "date": "2016-08-13",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0044,
+        "wood_c_kg_m2": 0.0038,
+        "fine_root_c_kg_m2": 0.001,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 3.7761e-07
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-07-21",
+        "tillage_eff_0to1": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-11-28",
+        "tillage_eff_0to1": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2017-11-06",
+        "tillage_eff_0to1": 0.2509
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-11-24",
+        "tillage_eff_0to1": 0.5119
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-11-26",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-12-09",
+        "tillage_eff_0to1": 0.5664
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-11-24",
+        "tillage_eff_0to1": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2022-11-07",
+        "tillage_eff_0to1": 0.8698
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "522375",
+    "events": [
+      {
+        "date": "2016-07-16",
+        "nh4_n_kg_m2": 0,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0.3606,
+        "org_n_kg_m2": 0.0066,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-03-16",
+        "nh4_n_kg_m2": 0.0272,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-11-24",
+        "nh4_n_kg_m2": 0.0078,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-05-21",
+        "nh4_n_kg_m2": 0,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0.3774,
+        "org_n_kg_m2": 0.0238,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-07-03",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-05-15",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-08-08",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-05-26",
+        "frac_above_removed_0to1": 0.5221,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.4779,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-07-31",
+        "frac_above_removed_0to1": 0.9,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.1,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-05-29",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-05-05",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-05-10",
+        "frac_above_removed_0to1": 0.85,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.15,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "date": "2016-07-12",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-28",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-08-18",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-03-27",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-04-19",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-05-07",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-05-25",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-16",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-13",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-03-16",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-03-17",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-04-21",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-05-12",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-02",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-20",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-11",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-11-24",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-02-16",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-04-02",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-01",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-18",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-19",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-13",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-06",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-30",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-22",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-04-17",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-06",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-24",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-10",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-28",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-21",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-12-19",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-02-21",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-03-23",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-04-15",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-04",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-21",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-08",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-29",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-23",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-01-25",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-03-17",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-04-13",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-05-04",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-05-22",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-08",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-25",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-13",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-06",
+        "amount_mm": 142.69,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-08-05",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-06-06",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-08-18",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-06-29",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-06-15",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2023-07-16",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2016-04-18",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-03-30",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-06-14",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-02-21",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-01-01",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2023-02-09",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "planting",
+        "date": "2019-03-16",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0029,
+        "wood_c_kg_m2": 0.0025,
+        "fine_root_c_kg_m2": 0.0007,
+        "coarse_root_c_kg_m2": 7.0672e-06,
+        "leaf_n_kg_m2": 0.0002,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0,
+        "coarse_root_n_kg_m2": 2.4729e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2019-11-24",
+        "crop_code": "G6",
+        "leaf_c_kg_m2": 0.0021,
+        "wood_c_kg_m2": 0.0011,
+        "fine_root_c_kg_m2": 0.0005,
+        "coarse_root_c_kg_m2": 4.9942e-06,
+        "leaf_n_kg_m2": 0.0001,
+        "wood_n_kg_m2": 0,
+        "fine_root_n_kg_m2": 9.448e-06,
+        "coarse_root_n_kg_m2": 1.0153e-07
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-11-20",
+        "tillage_eff_0to1": 0.5638
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-09-07",
+        "tillage_eff_0to1": 0.7879
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-10-08",
+        "tillage_eff_0to1": 0.803
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-09-20",
+        "tillage_eff_0to1": 0.272
+      },
+      {
+        "event_type": "tillage",
+        "date": "2022-09-23",
+        "tillage_eff_0to1": 0.4441
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "534243",
+    "events": [
+      {
+        "date": "2016-03-03",
+        "nh4_n_kg_m2": 0.0221,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-03-10",
+        "nh4_n_kg_m2": 0.0068,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-03-22",
+        "nh4_n_kg_m2": 0.0078,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-03-18",
+        "nh4_n_kg_m2": 0.0278,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2020-03-09",
+        "nh4_n_kg_m2": 0.0121,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-03-13",
+        "nh4_n_kg_m2": 0.0113,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-03-07",
+        "nh4_n_kg_m2": 0.0051,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-03-15",
+        "nh4_n_kg_m2": 0.0208,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-04-22",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-05-21",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-06-04",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-06-08",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-07-08",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-05-11",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-06-17",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-04-25",
+        "frac_above_removed_0to1": 0.131,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.032,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "date": "2016-06-22",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-08",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-30",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-04-26",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-05-18",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-06",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-24",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-13",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-03-01",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-04-26",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-05-19",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-08",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-26",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-13",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-31",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-04-05",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-04-30",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-05-28",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-15",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-02",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-18",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-04",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-23",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-03-23",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-01",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-23",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-11",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-28",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-14",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-02",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-23",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-09-22",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-03-21",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-04-18",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-09",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-05-28",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-15",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-06-30",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-07-16",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2021-08-05",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-03-16",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-04-17",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-11",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-29",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-14",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-30",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-17",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-02",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-22",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-04-30",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-05-26",
+        "amount_mm": 162.95,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-12",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2018-07-23",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2019-08-20",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-07-02",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-08-17",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-07-19",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-08-12",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2023-05-12",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2016-03-03",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2018-03-22",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2019-03-18",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-03-10",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-03-09",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-03-13",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-03-07",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2023-03-15",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-12-26",
+        "tillage_eff_0to1": 0.4499
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-01-01",
+        "tillage_eff_0to1": 0.7618
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-12-10",
+        "tillage_eff_0to1": 0.7471
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-12-09",
+        "tillage_eff_0to1": 0.5009
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-12-29",
+        "tillage_eff_0to1": 0.8127
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-12-08",
+        "tillage_eff_0to1": 0.7408
+      },
+      {
+        "event_type": "tillage",
+        "date": "2022-12-03",
+        "tillage_eff_0to1": 0.6269
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "557284",
+    "events": [
+      {
+        "date": "2016-03-20",
+        "nh4_n_kg_m2": 0.0273,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-04-07",
+        "nh4_n_kg_m2": 0.0167,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-04-14",
+        "nh4_n_kg_m2": 0.0139,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-04-16",
+        "nh4_n_kg_m2": 0,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0.612,
+        "org_n_kg_m2": 0.0013,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-04-17",
+        "nh4_n_kg_m2": 0.0119,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2020-04-12",
+        "nh4_n_kg_m2": 0.0211,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-01-10",
+        "nh4_n_kg_m2": 0.0143,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-01-14",
+        "nh4_n_kg_m2": 0,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0.4251,
+        "org_n_kg_m2": 0.0007,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-04-09",
+        "nh4_n_kg_m2": 0.0218,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-04-23",
+        "nh4_n_kg_m2": 0.0164,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-10-30",
+        "frac_above_removed_0to1": 0.45,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.55,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-06-17",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-07-15",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-07-01",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-02-18",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-06-17",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-06-30",
+        "frac_above_removed_0to1": 0.101,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.033,
+        "frac_below_to_litter_0to1": 0
+      },
+      {
+        "date": "2016-05-30",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-06-28",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-07-26",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2016-09-03",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-07",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-06-25",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-11",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-07-28",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-08-16",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-09-05",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2017-10-04",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-05-31",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-06-19",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-06",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-07-22",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-08-08",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-08-29",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-09-25",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-12",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-06-30",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-07-17",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-04",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-08-23",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-09-13",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2019-10-17",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-05-31",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-06-20",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-07",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-07-26",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-08-13",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-09-04",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2020-10-17",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-06",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-05-26",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-12",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-06-28",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-07-15",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-01",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-19",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-07",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-10-07",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-06-12",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-02",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-07-20",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-07",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-08-29",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2023-09-25",
+        "amount_mm": 128,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2018-09-13",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2019-10-25",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2017-10-12",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2020-09-12",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2021-03-04",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2022-10-15",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2023-10-06",
+        "event_type": "leafoff"
+      },
+      {
+        "date": "2018-04-14",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2019-04-17",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2017-04-07",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2020-04-12",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2021-01-10",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2022-04-09",
+        "event_type": "leafon"
+      },
+      {
+        "date": "2023-04-23",
+        "event_type": "leafon"
+      },
+      {
+        "event_type": "planting",
+        "date": "2016-03-20",
+        "crop_code": "T20",
+        "leaf_c_kg_m2": 0.0023,
+        "wood_c_kg_m2": 0.0009,
+        "fine_root_c_kg_m2": 0.0121,
+        "coarse_root_c_kg_m2": 0.0001,
+        "leaf_n_kg_m2": 0.0002,
+        "wood_n_kg_m2": 0,
+        "fine_root_n_kg_m2": 0.0004,
+        "coarse_root_n_kg_m2": 0
+      },
+      {
+        "event_type": "planting",
+        "date": "2017-03-14",
+        "crop_code": "D14",
+        "leaf_c_kg_m2": 0.0025,
+        "wood_c_kg_m2": 0.0053,
+        "fine_root_c_kg_m2": 0.0011,
+        "coarse_root_c_kg_m2": 0.0036,
+        "leaf_n_kg_m2": 0.0001,
+        "wood_n_kg_m2": 0,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2016-12-31",
+        "tillage_eff_0to1": 0.8997
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-01-01",
+        "tillage_eff_0to1": 0.9972
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-12-05",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-11-26",
+        "tillage_eff_0to1": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-12-10",
+        "tillage_eff_0to1": 0.6562
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-12-22",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2023-01-08",
+        "tillage_eff_0to1": 0.9816
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "565118",
+    "events": [
+      {
+        "date": "2016-06-01",
+        "nh4_n_kg_m2": 0.0143,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-06-15",
+        "nh4_n_kg_m2": 0.0223,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-04-09",
+        "nh4_n_kg_m2": 0.0276,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-02-05",
+        "nh4_n_kg_m2": 0.0069,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-05-17",
+        "nh4_n_kg_m2": 0.026,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2020-04-05",
+        "nh4_n_kg_m2": 0.0248,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-05-03",
+        "nh4_n_kg_m2": 0.0179,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-05-14",
+        "nh4_n_kg_m2": 0.0227,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-05-05",
+        "nh4_n_kg_m2": 0.0203,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-09-23",
+        "frac_above_removed_0to1": 0.7135,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2865,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-10-08",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-10-20",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-05-22",
+        "frac_above_removed_0to1": 0.5221,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.4779,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-10-03",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-09-23",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-10-21",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-10-19",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-11-03",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "planting",
+        "date": "2016-06-01",
+        "crop_code": "G2",
+        "leaf_c_kg_m2": 0.0041,
+        "wood_c_kg_m2": 0.0032,
+        "fine_root_c_kg_m2": 0.0011,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0,
+        "fine_root_n_kg_m2": 0,
+        "coarse_root_n_kg_m2": 2.1606e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2019-02-05",
+        "crop_code": "G6",
+        "leaf_c_kg_m2": 0.001,
+        "wood_c_kg_m2": 0.0005,
+        "fine_root_c_kg_m2": 0.0002,
+        "coarse_root_c_kg_m2": 2.3655e-06,
+        "leaf_n_kg_m2": 0.0001,
+        "wood_n_kg_m2": 7.3204e-06,
+        "fine_root_n_kg_m2": 4.4751e-06,
+        "coarse_root_n_kg_m2": 4.8088e-08
+      },
+      {
+        "event_type": "planting",
+        "date": "2019-05-17",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0045,
+        "wood_c_kg_m2": 0.0039,
+        "fine_root_c_kg_m2": 0.001,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 3.9332e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2018-04-09",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0042,
+        "wood_c_kg_m2": 0.0036,
+        "fine_root_c_kg_m2": 0.001,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 3.6428e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2020-04-05",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.005,
+        "wood_c_kg_m2": 0.0043,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.3244e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2021-05-03",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0051,
+        "wood_c_kg_m2": 0.0044,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.4462e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2022-05-14",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.005,
+        "wood_c_kg_m2": 0.0043,
+        "fine_root_c_kg_m2": 0.0011,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.3125e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2017-06-15",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0051,
+        "wood_c_kg_m2": 0.0044,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.3909e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2023-05-05",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0041,
+        "wood_c_kg_m2": 0.0035,
+        "fine_root_c_kg_m2": 0.0009,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 3.5265e-07
+      },
+      {
+        "event_type": "tillage",
+        "date": "2017-03-11",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2017-11-13",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2019-12-03",
+        "tillage_eff_0to1": 0.1445
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-03-20",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-11-01",
+        "tillage_eff_0to1": 0
+      },
+      {
+        "event_type": "tillage",
+        "date": "2023-01-05",
+        "tillage_eff_0to1": 1
+      }
+    ]
+  },
+  {
+    "pecan_events_version": "0.1.2",
+    "site_id": "592578",
+    "events": [
+      {
+        "date": "2016-06-27",
+        "nh4_n_kg_m2": 0.0139,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2017-05-22",
+        "nh4_n_kg_m2": 0.0266,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2018-05-31",
+        "nh4_n_kg_m2": 0.0248,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2019-06-01",
+        "nh4_n_kg_m2": 0.0145,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2020-05-17",
+        "nh4_n_kg_m2": 0.0252,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2021-05-24",
+        "nh4_n_kg_m2": 0.023,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2022-05-21",
+        "nh4_n_kg_m2": 0.0217,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "date": "2023-05-30",
+        "nh4_n_kg_m2": 0.0176,
+        "no3_n_kg_m2": 0,
+        "org_c_kg_m2": 0,
+        "org_n_kg_m2": 0,
+        "event_type": "fertilization"
+      },
+      {
+        "event_type": "harvest",
+        "date": "2016-11-09",
+        "frac_above_removed_0to1": 0.45,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.55,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2018-11-14",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2017-10-31",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2019-11-08",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2020-10-26",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2021-11-02",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2022-10-26",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "event_type": "harvest",
+        "date": "2023-10-29",
+        "frac_above_removed_0to1": 0.7518,
+        "frac_below_removed_0to1": 0,
+        "frac_above_to_litter_0to1": 0.2482,
+        "frac_below_to_litter_0to1": 1
+      },
+      {
+        "date": "2022-07-24",
+        "amount_mm": 140.62,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-08-14",
+        "amount_mm": 140.62,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "date": "2022-09-07",
+        "amount_mm": 140.62,
+        "method": "canopy",
+        "event_type": "irrigation"
+      },
+      {
+        "event_type": "planting",
+        "date": "2016-06-27",
+        "crop_code": "F1",
+        "leaf_c_kg_m2": 0.0025,
+        "wood_c_kg_m2": 0.0015,
+        "fine_root_c_kg_m2": 0.0005,
+        "coarse_root_c_kg_m2": 5.3479e-06,
+        "leaf_n_kg_m2": 0.0002,
+        "wood_n_kg_m2": 0.0001,
+        "fine_root_n_kg_m2": 0,
+        "coarse_root_n_kg_m2": 1.8713e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2019-06-01",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0063,
+        "wood_c_kg_m2": 0.0054,
+        "fine_root_c_kg_m2": 0.0014,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0004,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 5.4319e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2018-05-31",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0053,
+        "wood_c_kg_m2": 0.0046,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.5613e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2020-05-17",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.006,
+        "wood_c_kg_m2": 0.0051,
+        "fine_root_c_kg_m2": 0.0014,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0004,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 5.1569e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2022-05-21",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0055,
+        "wood_c_kg_m2": 0.0048,
+        "fine_root_c_kg_m2": 0.0013,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0004,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.8e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2021-05-24",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.005,
+        "wood_c_kg_m2": 0.0044,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0003,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.3588e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2017-05-22",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0061,
+        "wood_c_kg_m2": 0.0053,
+        "fine_root_c_kg_m2": 0.0014,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0004,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 5.3023e-07
+      },
+      {
+        "event_type": "planting",
+        "date": "2023-05-30",
+        "crop_code": "F16",
+        "leaf_c_kg_m2": 0.0054,
+        "wood_c_kg_m2": 0.0047,
+        "fine_root_c_kg_m2": 0.0012,
+        "coarse_root_c_kg_m2": 0,
+        "leaf_n_kg_m2": 0.0004,
+        "wood_n_kg_m2": 0.0002,
+        "fine_root_n_kg_m2": 0.0001,
+        "coarse_root_n_kg_m2": 4.6776e-07
+      },
+      {
+        "event_type": "tillage",
+        "date": "2017-03-18",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2018-02-05",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2020-02-07",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2021-01-30",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2022-01-24",
+        "tillage_eff_0to1": 1
+      },
+      {
+        "event_type": "tillage",
+        "date": "2023-02-04",
+        "tillage_eff_0to1": 1
+      }
+    ]
+  }
+]
