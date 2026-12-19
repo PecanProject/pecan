@@ -2,34 +2,32 @@
 % Please edit documentation in R/utils.R
 \name{robustly}
 \alias{robustly}
-\title{Adverb to try calling a function \code{n} times before giving up}
+\title{Deprecated adverb for retrying a function}
 \usage{
 robustly(.f, n = 10, timeout = 0.2, silent = TRUE)
 }
 \arguments{
 \item{.f}{Function to call.}
 
-\item{n}{Number of attempts to try}
+\item{n}{Number of attempts to try.}
 
-\item{timeout}{Timeout between attempts, in seconds}
+\item{timeout}{Delay between attempts, in seconds.}
 
-\item{silent}{Silence error messages?}
+\item{silent}{Silence retry messages?}
 }
 \value{
-Modified version of input function
+Modified version of input function.
 }
 \description{
-Adverb to try calling a function \code{n} times before giving up
+\code{robustly()} is deprecated. Use \code{\link[purrr:insistently]{purrr::insistently()}} instead.
+This function remains available for backward compatibility.
 }
 \examples{
-rlog <- robustly(log, timeout = 0.3)
-try(rlog("fail"))
-\dontrun{
- nc_openr <- robustly(ncdf4::nc_open, n = 10, timeout = 0.5)
- nc <- nc_openr(url)
- # ...or just call the function directly
- nc <- robustly(ncdf4::nc_open, n = 20)(url)
- # Useful in `purrr` maps
- many_vars <- purrr::map(varnames, robustly(ncdf4::ncvar_get), nc = nc)
+retry_log <- purrr::insistently(
+  log,
+  rate = purrr::rate_delay(pause = 0.2, max_times = 3)
+)
 }
+\seealso{
+\code{\link[purrr:insistently]{purrr::insistently()}}
 }
