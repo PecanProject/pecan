@@ -48,7 +48,8 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
-- `PEcAn.uncertainty::get.gi.phii()` no longer errors on list `trait.samples` when `maxn` is omitted; the `if` condition used `&` instead of `&&`, so `maxn < nrow(...)` was evaluated even when `maxn` was `NULL` (#4326).
+- `PEcAn.uncertainty::get.gi.phii()` no longer errors when `maxn` is omitted (#4326).
+- `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
 - `PEcAn.data.land::soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions instead of returning `NA` for texture and the Cosby hydraulic parameters.
 - Fixed a failure in `PEcAn.data.atmosphere::split_wind()` when a NetCDF file includes measured wind direction (#4265).
