@@ -48,7 +48,6 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
-- Updated outdated `docs.docker.com` links in the Docker developer workflow documentation (#3955).
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
 - `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).
 - `PEcAn.data.land::soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions instead of returning `NA` for texture and the Cosby hydraulic parameters.
