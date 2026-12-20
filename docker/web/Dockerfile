@@ -20,6 +20,7 @@ RUN apt-get update \
 COPY documentation/index_vm.html /var/www/html/index.html
 COPY web /var/www/html/pecan/
 COPY scripts/workflow.R /var/www/html/pecan/workflow.R
+COPY base/remote/inst/sshtunnel.sh /var/www/html/pecan/sshtunnel.sh
 COPY docker/web/config.docker.php /var/www/html/pecan/config.php
 
 # ----------------------------------------------------------------------

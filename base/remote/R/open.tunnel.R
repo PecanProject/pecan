@@ -10,10 +10,26 @@
 #' @return numeric giving ssh PID if configured, otherwise logical with TRUE = success
 #' @export
 open_tunnel <- function(remote_host, user = NULL, password = NULL, tunnel_dir = "~/.pecan/tunnel/",
-                        wait.time = 15, tunnel_script = '~/pecan/web/sshtunnel.sh'){
+                        wait.time = 15,
+                        tunnel_script = system.file("sshtunnel.sh", package = "PEcAn.remote")){
+
+  if (!nzchar(tunnel_script) || !file.exists(tunnel_script)) {
+    PEcAn.logger::logger.error("Tunnel script not found:", tunnel_script)
+    return(FALSE)
+  }
+
+  shebang <- readLines(tunnel_script, n = 1L, warn = FALSE)
+  if (length(shebang) > 0 && grepl("expect", shebang[1]) && !nzchar(Sys.which("expect"))) {
+    PEcAn.logger::logger.error(
+      "The 'expect' executable is required for", tunnel_script, "but was not found on PATH."
+    )
+    return(FALSE)
+  }
 
   ## make sure local tunnel directory exists
-  dir.create(tunnel_dir)
+  if (!dir.exists(tunnel_dir)) {
+    dir.create(tunnel_dir, recursive = TRUE)
+  }
 
   ## get username if not provided
   if(is.null(user)){
@@ -42,7 +58,7 @@ open_tunnel <- function(remote_host, user = NULL, password = NULL, tunnel_dir = 
 #  Sys.sleep(5)
 #  end <- system2("send",password)
 
-  stat <- system(paste(tunnel_script, remote_host, user, tunnel_dir), wait=FALSE)
+  stat <- system2(tunnel_script, args = c(remote_host, user, tunnel_dir), wait = FALSE)
 
   ##wait for tunnel to connect
   Sys.sleep(wait.time)
