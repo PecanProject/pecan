@@ -212,7 +212,7 @@ get_NARR_thredds <- function(start_date, end_date, lat.in, lon.in,
   sfc_df <- generate_narr_url(dates, FALSE)
 
   # Load dimensions, etc. from first netCDF file
-  nc1 <- PEcAn.utils::robustly(ncdf4::nc_open, n = 20, timeout = 0.5)(flx_df$url[1])
+  nc1 <- purrr::insistently(ncdf4::nc_open, rate = purrr::rate_backoff(pause_base = 0.5, pause_min = 0.5, max_times = 20))(flx_df$url[1])
   on.exit(ncdf4::nc_close(nc1), add = TRUE)
   xy <- latlon2narr(nc1, lat.in, lon.in)
 
@@ -237,9 +237,9 @@ get_NARR_thredds <- function(start_date, end_date, lat.in, lon.in,
       foreach::foreach(
         url = get_dfs$url, flx = get_dfs$flx,
         .packages = c("PEcAn.data.atmosphere", "dplyr"),
-        .export = c("get_narr_url", "robustly")
+        .export = "get_narr_url"
       ),
-        PEcAn.utils::robustly(get_narr_url)(url, xy = xy, flx = flx)
+        purrr::insistently(get_narr_url, rate = purrr::rate_backoff(pause_base = 0.2, pause_min = 0.2, max_times = 10))(url, xy = xy, flx = flx)
     )
     flx_data_raw <- dplyr::filter(get_dfs, .data$flx)
     sfc_data_raw <- dplyr::filter(get_dfs, !.data$flx)
@@ -261,7 +261,7 @@ get_NARR_thredds <- function(start_date, end_date, lat.in, lon.in,
       dplyr::mutate(
         data = purrr::map(
           url,
-          PEcAn.utils::robustly(get_narr_url, n = 20, timeout = 1),
+          purrr::insistently(get_narr_url, rate = purrr::rate_backoff(pause_base = 1, max_times = 20)),
           xy = xy,
           flx = TRUE,
           pb = pb
@@ -272,7 +272,7 @@ get_NARR_thredds <- function(start_date, end_date, lat.in, lon.in,
       dplyr::mutate(
         data = purrr::map(
           url,
-          PEcAn.utils::robustly(get_narr_url, n = 20, timeout = 1),
+          purrr::insistently(get_narr_url, rate = purrr::rate_backoff(pause_base = 1, max_times = 20)),
           xy = xy,
           flx = FALSE,
           pb = pb
