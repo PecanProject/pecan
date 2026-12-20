@@ -740,11 +740,18 @@ retry.func <- function(expr, isError = function(x) inherits(x, "try-error"), max
 #' )
 #' @export
 robustly <- function(.f, n = 10, timeout = 0.2, silent = TRUE) {
-  .Deprecated(new = "purrr::insistently()")
-  purrr::insistently(
-    .f,
-    rate = purrr::rate_delay(pause = timeout, max_times = n),
-    quiet = silent
-  )
+  .Deprecated("purrr::insistently()")
+  .f <- purrr::as_mapper(.f)
+  function(...) {
+    attempt <- 1
+    while (attempt <= n) {
+      result <- try(.f(...), silent = silent)
+      if (!inherits(result, "try-error")) return(result)
+      attempt <- attempt + 1
+      if (!silent) PEcAn.logger::logger.info("Trying attempt ", attempt, " of ", n)
+      if (attempt <= n && timeout > 0) Sys.sleep(timeout)
+    }
+    PEcAn.logger::logger.severe("Failed after", n, "attempts.")
+  }
 }
 #--------------------------------------------------------------------------------------------------#

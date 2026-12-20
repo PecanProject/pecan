@@ -285,7 +285,7 @@ test_that("`retry.func()` able to retry a function before returning an error", {
   expect_equal(retry.func(1+1, maxErrors = 2, sleep = 2), 2)
 })
 
-test_that("robustly is deprecated and retries using purrr", {
+test_that("robustly is deprecated and preserves retry behavior", {
   calls <- 0
   failer <- function() {
     calls <<- calls + 1
@@ -297,6 +297,6 @@ test_that("robustly is deprecated and retries using purrr", {
     "deprecated"
   )
 
-  expect_error(retry_func(), "fail")
+  expect_error(retry_func(), "Failed after 3 attempts.")
   expect_equal(calls, 3)
 })
