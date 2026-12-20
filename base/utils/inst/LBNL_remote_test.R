@@ -16,12 +16,13 @@ dir.create(dataDir)
 R <- "/global/software/sl-6.x86_64/modules/langs/r/3.2.5/bin/R"
 
 ##open connections
+sshtunnel <- system.file("sshtunnel.sh", package = "PEcAn.remote")
 write(pass,file.path(exeDir,"password"))
-con1 <- system2("./sshtunnel.sh",c(exe_host,user,exeDir,">",file.path(exeDir,"log"),"&"))
+con1 <- system2(sshtunnel,c(exe_host,user,exeDir,">",file.path(exeDir,"log"),"&"))
 file.remove(file.path(exeDir,"password"))
 
 write(pass,file.path(dataDir,"password"))
-con2 <- system2("./sshtunnel.sh",c(data_host,user,dataDir,">",file.path(dataDir,"log"),"&"))
+con2 <- system2(sshtunnel,c(data_host,user,dataDir,">",file.path(dataDir,"log"),"&"))
 file.remove(file.path(dataDir,"password"))
 
 ## build host list
