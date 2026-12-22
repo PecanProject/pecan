@@ -496,7 +496,6 @@ MCMC_block_function <- function(block) {
     #hear we change the RW_block sampler to the ess sampler 
     #because it has a better performance of MVN sampling
     samplerLists <- conf$getSamplers()
-    samplerNumberOffset <- length(samplerLists)
     if (block$constant$q.type == 4) {
       #if we have wishart q
       #everything should be sampled with ess sampler.
@@ -510,23 +509,15 @@ MCMC_block_function <- function(block) {
     conf$addSampler(target = samplerLists[[X.mod.ind]]$target, type = "ess",
                     control = list(propCov= block$data$pf, adaptScaleOnly = TRUE,
                                    latents = "X", pfOptimizeNparticles = TRUE))
-    #add toggle Y sampler.
-    for (i in 1:block$constant$YN) {
-      conf$addSampler(paste0("y.censored[", i, "]"), 'toggle', control=list(type='RW'))
+    # Observed values must stay fixed. Only missing entries need toggle samplers.
+    for (i in which(is.na(block$data$y.censored))) {
+      conf$addSampler(paste0("y.censored[", i, "]"), "toggle", control = list(type = "RW"))
     }
     # conf$printSamplers()
     #compile MCMC
     Rmcmc <- nimble::buildMCMC(conf)
     Cmodel <- nimble::compileNimble(model_pred)
     Cmcmc <- nimble::compileNimble(Rmcmc, project = model_pred, showCompilerOutput = FALSE)
-    
-    #if we don't have any NA in the Y.
-    if (!any(is.na(block$data$y.censored))) {
-      #add toggle Y sampler.
-      for(i in 1:block$constant$YN) {
-        valueInCompiledNimbleFunction(Cmcmc$samplerFunctions[[samplerNumberOffset+i]], 'toggle', 0)
-      }
-    }
     
     #run MCMC
     dat <- runMCMC(Cmcmc, niter = block$MCMC$niter, nburnin = block$MCMC$nburnin, thin = block$MCMC$nthin, nchains = block$MCMC$nchain)
