@@ -539,8 +539,6 @@ met2CF.csv <- function(in.path, in.prefix, outfolder, start_date, end_date, form
         },
         `kg m-2 (30 minute)-1` = ,
         `kg m-2 hr-1` = {
-          # Older versions of units can convert (30 minute)-1 but fail
-          # the as_units() check in met.conv().
           rain <- PEcAn.utils::ud_convert(rain, rain.units, "kg m-2 s-1")
           "kg m-2 s-1"
         })
