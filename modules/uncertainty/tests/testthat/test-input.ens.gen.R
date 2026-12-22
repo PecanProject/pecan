@@ -21,16 +21,14 @@ test_that("parent ids accepted as vector or as list for compatibility", {
   )
 })
 
-test_that("complains on length mismatch", {
+test_that("errors on length mismatch", {
   s <- list()
   s$run$inputs$soil$path <- paste0(1:20, ".csv")
 
-  res <- capture.output(
+  expect_error(
     input.ens.gen(s, ensemble_size = 10, input = "soil", parent_ids = 1:3),
-    type = "message"
+    "same length as the ensemble"
   )
-
-  expect_match(res, "same length as the ensemble", all = FALSE)
 })
 
 
@@ -44,14 +42,20 @@ test_that("bad parent action", {
   expect_equal(res_samp$ids[1:5], 6:10)
   expect_true(all(res_samp$ids[6:10] %in% 1:10))
 
-  res_err <- capture.output(
+  expect_error(
     input.ens.gen(s, ensemble_size = 4, input = "a",
                   parent_ids = c(1, NA, 3, 11),
                   bad_parent_action = "error"),
-    type = "message"
+    "must be valid indices.*NA, 11"
   )
-  expect_match(res_err, "must be valid indices", all = FALSE)
-  expect_match(res_err, "NA, 11", all = FALSE)
+})
+
+test_that("errors when input has no paths", {
+  s <- list()
+  expect_error(
+    input.ens.gen(s, ensemble_size = 4, input = "a"),
+    "No paths found for input"
+  )
 })
 
 test_that("parent ids used even when no sampling method given", {

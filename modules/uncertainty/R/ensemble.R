@@ -739,7 +739,7 @@ input.ens.gen <- function(settings,
 
   input_path <- settings$run$inputs[[tolower(input)]]$path
   if (is.null(input_path)) {
-    PEcAn.logger::logger.error(
+    PEcAn.logger::logger.severe(
       "No paths found for input", sQuote(input), "in settings$run$inputs"
     )
   }
@@ -754,14 +754,14 @@ input.ens.gen <- function(settings,
     }
 
     if (length(parent_ids) != ensemble_size || !is.numeric(parent_ids)) {
-      PEcAn.logger::logger.error(
+      PEcAn.logger::logger.severe(
         "parent_ids must be an integer vector the same length as the ensemble")
     }
 
     out.of.sample <- !(parent_ids %in% seq_along(input_path))
     if (any(out.of.sample)) {
       if (bad_parent_action == "error") {
-        PEcAn.logger::logger.error(
+        PEcAn.logger::logger.severe(
           "parent_ids must be valid indices for input paths. Bad values:",
           toString(parent_ids[out.of.sample])
         )
