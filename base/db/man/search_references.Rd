@@ -10,7 +10,7 @@ search_references(queries, ...)
 \item{queries}{Character vector of queries}
 
 \item{...}{
-  Arguments passed on to \code{\link[=search_reference_single]{search_reference_single}}
+  Arguments passed on to \code{\link{search_reference_single}}
   \describe{
     \item{\code{query}}{Citation string (length 1) to search for DOI}
     \item{\code{min_score}}{Minimum match score. Default (85) is fairly strict.}

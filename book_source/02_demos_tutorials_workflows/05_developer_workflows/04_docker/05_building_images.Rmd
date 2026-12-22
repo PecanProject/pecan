@@ -4,7 +4,7 @@ The only other section on this page is:
 [Local development and testing with Docker](#docker-local-devel)
 
 
-For general use, it is sufficient to use the pre-built PEcAn images hosted on [Docker Hub](https://hub.docker.com/r/pecan/) (see [Docker quickstart](04_docker/02_quickstart.html)).
+For general use, it is sufficient to use the pre-built PEcAn images hosted on [Docker Hub](https://hub.docker.com/r/pecan/) (see [Docker quickstart](#docker-quickstart)).
 However, there are cases where it makes sense to re-build the Docker images locally.
 The following is a list of PEcAn-specific images and reasons why you would want to rebuild them locally: 
 
@@ -15,7 +15,7 @@ The following is a list of PEcAn-specific images and reasons why you would want 
 - `pecan/base` -- Rebuild if:
   - You built a new version of `pecan/depends` (on which `pecan/base` depends)
   - You modify the `docker/base/Dockerfile`
-  - You made changes to the PEcAn R package source code, the Makefile, or `web/workflow.R`.
+  - You made changes to the PEcAn R package source code, the Makefile, or `scripts/workflow.R`.
 	- NOTE that changes to the web interface code affect `pecan/web`, _not_ `pecan/base`
 - `pecan/executor` -- Rebuild if:
   - You built a new version of `pecan/base` (on which `pecan/executor` depends) and/or, `pecan/depends` (on which `pecan/base` depends)
@@ -23,7 +23,8 @@ The following is a list of PEcAn-specific images and reasons why you would want 
   - You modified the RabbitMQ Python script (e.g. `docker/receiver.py`)
 - `pecan/web` -- Rebuild if you modified any of the following:
   - `docker/web/Dockerfile`
-  - The PHP/HTML/JavaScript code for the PEcAn web interface in `web/` (_except_ `web/workflow.R` -- that goes in `pecan/base`) 
+  - The PHP/HTML/JavaScript code for the PEcAn web interface in `web/`
+  - `scripts/workflow.R` (also copied into `pecan/base`)
   - `docker/config.docker.php` (the `config.php` file for Docker web instances)
   - `documentation/index_vm.html` (the documentation HTML website)
   - NOTE: Because changes to this code are applied instantly (i.e. do not require compilation or installation), a more effective way to do local development may be to mount the `web/` or other relevant folders as a volume onto the `pecan/web` container.
@@ -35,7 +36,7 @@ However, you can force the script to build `pecan/depends` as well by setting th
 The following instructions provide details on how to build each image individually.
 
 To build an image locally, use the `docker build` command as described below.
-For more details, see `docker build --help` or the [online Docker build documentation](https://docs.docker.com/engine/reference/commandline/build/).
+For more details, see `docker build --help` or the [online Docker build documentation](https://docs.docker.com/reference/cli/docker/image/build/).
 
 First, in a terminal window, navigate (`cd`) into the PEcAn source code root directory.
 From there, the general syntax for building an image looks like the following:
@@ -55,7 +56,7 @@ The breakdown of this command is as follows:
 - `docker build` -- This is the core command.
 The standard syntax is `docker build [OPTIONS] <PATH>`, where `<PATH>` refers to the directory to be used as the "build context".
 The "build context" is the working directory assumed by the Dockerfiles.
-In PEcAn, this is always the PEcAn source code root directory, which allows Dockerfiles to use instructions such as `COPY web/workflow.R /work/`.
+In PEcAn, this is always the PEcAn source code root directory, which allows Dockerfiles to use instructions such as `COPY scripts/workflow.R /work/`.
 In this example, the `<PATH>` is set to the current working directory, i.e. `.` because we are already in the PEcAn root directory.
 If you were located in a different directory, you would have to provide a path to the PEcAn source code root directory.
 Also, by default, `docker build` will look for a Dockerfile located at `<PATH>/Dockerfile`, but this is modified by the `-f` option described below.
@@ -96,7 +97,7 @@ NOTE: All commands assume you are working from the PEcAn source code root direct
    This will mount the current directory `.` to the `/pecan` directory in the `executor` container.
    The special `docker-compose.override.yml` file is read automatically by `docker-compose` and overrides or extends any instructions set in the original `docker-compose.yml` file.
    It provides a convenient way to host server-specific configurations without having to modify the project-wide (and version-controlled) default configuration.
-   For more details, see the [Docker Compose documentation](https://docs.docker.com/compose/extends/).
+   For more details, see the [Docker Compose documentation](https://docs.docker.com/compose/how-tos/multiple-compose-files/extends/).
    
 2. Update your PEcAn Docker stack with `docker-compose up -d`.
    If the stack is already running, this should only restart your `executor` instance while leaving the remaining containers running.

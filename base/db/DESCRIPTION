@@ -77,8 +77,7 @@ Suggests:
 License: BSD_3_clause + file LICENSE
 VignetteBuilder: knitr, rmarkdown
 Copyright: Authors
-LazyLoad: yes
 LazyData: FALSE
 Encoding: UTF-8
 X-schema.org-keywords: PEcAn, database
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

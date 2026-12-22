@@ -21,12 +21,11 @@ This folder contains helper scripts used for building, testing, running, and man
 - `confirm_deps.R` – Confirms package dependencies
 - `updateVersion.sh` – Bumps version numbers
 - `check_with_errors.R` – Verifies documentation or build errors
-- `get_orphaned_functions.py` – Detects unused functions
-
 ---
 
 ##  Workflow and Test Scripts
 
+- `workflow.R` – Standard PEcAn workflow; run with `Rscript [/path/to/]scripts/workflow.R --settings <pecanfile>` from the workflow’s working directory
 - `workflow.bm.R` – Benchmark workflow
 - `workflow.pda.R` – Parameter data assimilation workflow
 - `workflow.pda.recover.r` – Recovery workflow for PDA

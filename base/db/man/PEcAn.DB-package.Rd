@@ -22,6 +22,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item David LeBauer \email{dlebauer@email.arizona.edu}
   \item Mike Dietze \email{dietze@bu.edu}
   \item Rob Kooper \email{kooper@illinois.edu}
   \item Shawn Serbin \email{sserbin@bnl.gov}

@@ -43,22 +43,26 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
     )
   }
   # Read ensemble output
-  ens <- PEcAn.utils::read.output(
-    runid = runid,
-    outdir = file.path(outdir, runid),
-    start.year = lubridate::year(start.time),
-    end.year = lubridate::year(stop.time),
-    variables = unique(c(state.vars, var.names)),
-    dataframe = TRUE
-  )
-  ens <- ens[
-    ens$posix >= start.time & ens$posix <= stop.time,
-    , drop = FALSE
-  ]
-  if (!nrow(ens)) {
-    stop("No SIPNET output in the forecast interval.", call. = FALSE)
+  ens <- PEcAn.utils::read.output(runid = runid,
+                                  outdir = file.path(outdir, runid),
+                                  start.year = lubridate::year(stop.time),
+                                  end.year = lubridate::year(stop.time),
+                                  variables = c(state.vars,"time_bnds"))
+  time_bnds <- ens$time_bnds
+  if (is.null(time_bnds)) {
+    # outputs written before PEcAn.SIPNET switched to CF-style `time_bnds`
+    time_bnds <- PEcAn.utils::read.output(runid = runid,
+                                          outdir = file.path(outdir, runid),
+                                          start.year = lubridate::year(stop.time),
+                                          end.year = lubridate::year(stop.time),
+                                          variables = "time_bounds")$time_bounds
   }
-  last <- nrow(ens)
+  #calculate last
+  start.time <- as.Date(paste0(lubridate::year(stop.time),"-01-01"))
+  time_var <- time_bnds[1,]
+  real_time <- as.POSIXct(time_var*3600*24, origin = start.time)
+  # last <- which(as.Date(real_time)==as.Date(stop.time))[1]
+  last <- which(as.Date(real_time)==as.Date(stop.time))[length(which(as.Date(real_time)==as.Date(stop.time)))]
   
   #### PEcAn Standard Outputs
   if ("AbvGrndWood" %in% var.names) {

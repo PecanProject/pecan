@@ -2,7 +2,7 @@
 % Please edit documentation in R/tdm_save_model.R
 \name{save.model}
 \alias{save.model}
-\title{save.model}
+\title{TDM Save Models}
 \usage{
 save.model(model.out, model, outfile)
 }
@@ -14,23 +14,19 @@ save.model(model.out, model, outfile)
 \item{outfile}{location where output will be stored}
 }
 \description{
-Function to save models as a .nc file. This is utilized in
-             gen.subdaily.models() when linear regression models are created
-}
-\details{
-TDM Save Models
-Saves models that are created during gen.subdaily.models()
+Saves models that are created during gen.subdaily.models() as a .nc file.
+This is utilized in gen.subdaily.models() when linear regression models are created
 }
 \seealso{
-Other tdm - Temporally Downscale Meteorology: 
-\code{\link{gen.subdaily.models}()},
-\code{\link{lm_ensemble_sims}()},
-\code{\link{model.train}()},
-\code{\link{nc.merge}()},
-\code{\link{predict_subdaily_met}()},
-\code{\link{save.betas}()},
-\code{\link{subdaily_pred}()},
-\code{\link{temporal.downscale.functions}()}
+Other tdm - Temporally Downscale Meteorology:
+\code{\link[=gen.subdaily.models]{gen.subdaily.models()}},
+\code{\link[=lm_ensemble_sims]{lm_ensemble_sims()}},
+\code{\link[=model.train]{model.train()}},
+\code{\link[=nc.merge]{nc.merge()}},
+\code{\link[=predict_subdaily_met]{predict_subdaily_met()}},
+\code{\link[=save.betas]{save.betas()}},
+\code{\link[=subdaily_pred]{subdaily_pred()}},
+\code{\link[=temporal.downscale.functions]{temporal.downscale.functions()}}
 }
 \author{
 Christy Rollinson, James Simkins

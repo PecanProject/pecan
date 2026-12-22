@@ -18,7 +18,7 @@ db_merge_into(values, table, con, by = NULL, drop = FALSE, ...)
 \item{drop}{logical. If `TRUE` (default), drop columns not found in SQL table.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=insert_table]{insert_table}}
+  Arguments passed on to \code{\link{insert_table}}
   \describe{
     \item{\code{coerce_col_class}}{logical, whether or not to coerce local data columns 
 to SQL classes. Default = `TRUE.`}

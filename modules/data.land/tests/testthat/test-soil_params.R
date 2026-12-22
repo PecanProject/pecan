@@ -34,3 +34,13 @@ test_that("bulk density varies by class unless specified", {
   expect_equal(soil_params(sand = 0.99, clay = 0.01)$soil_bulk_density, 1200)
 
 })
+
+test_that("soil_type alone uses the default texture of that class", {
+  res <- soil_params(soil_type = "Loam")
+  expect_equal(res$fraction_of_sand_in_soil, 0.41)
+  expect_equal(res$fraction_of_clay_in_soil, 0.17)
+  expect_equal(
+    res$soil_hydraulic_b,
+    soil_params(sand = 0.41, clay = 0.17)$soil_hydraulic_b
+  )
+})

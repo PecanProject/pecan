@@ -64,13 +64,14 @@ ameriflux <- c("TA(C)","" ,"" , "PRESS (KPa)","CO2","","TS1(NOT DONE)",
 in_tab <- cbind(names, units, bety, isimip, cruncep, narr, ameriflux)
 colnames(in_tab)<- c("CF standard-name","units","BETY","Isimip","CRUNCEP","NARR", "Ameriflux")
 if (require("DT")){
-datatable(in_tab, extensions = c('FixedColumns',"Buttons"),
-            options = list(
-            dom = 'Bfrtip',
+datatable(in_tab,
+          escape = FALSE,
+          extensions = c("FixedColumns","Buttons"),
+          options = list(
+            dom = "Bfrtip",
             scrollX = TRUE,
             fixedColumns = TRUE,
-            buttons = c('copy', 'csv', 'excel', 'pdf', 'print'),
-            escape = FALSE
+            buttons = c("copy", "csv", "excel", "pdf", "print")
           )
      )
 }
@@ -204,10 +205,10 @@ Here is an example:
 ## Output Standards
 
 * created by `model2netcdf` functions
-* based on format used by [MsTMIP](https://nacp-prod.ornl.gov/MsTMIP_variables.shtml)
+* based on format used by [MsTMIP](https://web.archive.org/web/20260106081010/https://nacp-prod.ornl.gov/MsTMIP_variables.shtml)
 * Can be seen at HERE
 
-We originally used the [MsTMIP](https://nacp-prod.ornl.gov/MsTMIP_variables.shtml) conventions. Since then, we've added the PaLEON variable conventions to our standard as well. If a variable isn't in one of those two, we stick to the CF conventions.
+We originally used the [MsTMIP](https://web.archive.org/web/20260106081010/https://nacp-prod.ornl.gov/MsTMIP_variables.shtml) conventions. Since then, we've added the PaLEON variable conventions to our standard as well. If a variable isn't in one of those two, we stick to the CF conventions.
 
 ```{r, echo=FALSE,warning=FALSE,message=FALSE}
 data("standard_vars", package = "PEcAn.utils")

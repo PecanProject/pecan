@@ -48,6 +48,7 @@ Suggests:
     magic (>= 1.5.0),
     methods,
     Metrics,
+    pathviewr,
     PEcAn.benchmark,
     PEcAn.data.land,
     PEcAn.data.remote,
@@ -73,5 +74,5 @@ Suggests:
 License: BSD_3_clause + file LICENSE
 Copyright: Authors
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 X-schema.org-keywords: state-data-assimilation, ensemble-kalman-filter, particle-filter, ecological-forecasting, forecast-verification
+Config/roxygen2/version: 8.1.1

@@ -2,7 +2,7 @@
 % Please edit documentation in R/tdm_model_train.R
 \name{model.train}
 \alias{model.train}
-\title{model.train}
+\title{TDM Model Train}
 \usage{
 model.train(dat.subset, v, n.beta, resids = resids, threshold = NULL, ...)
 }
@@ -21,25 +21,24 @@ distinction between day and night (no shortwave without sunlight)}
 \item{...}{further arguments, currently ignored}
 }
 \description{
-Function to create linear regression models for specific met
-             variables. This is used in conjunction with temporal.downscale.functions()
-             to generate linear regression statistics and save their output to be called
-             later in lm_ensemble_sims().
-}
-\details{
-TDM Model Train
 Linear regression calculations for specific met variables
 }
+\details{
+Function to create linear regression models for specific met variables.
+This is used in conjunction with temporal.downscale.functions()
+to generate linear regression statistics and save their output to be called
+later in lm_ensemble_sims().
+}
 \seealso{
-Other tdm - Temporally Downscale Meteorology: 
-\code{\link{gen.subdaily.models}()},
-\code{\link{lm_ensemble_sims}()},
-\code{\link{nc.merge}()},
-\code{\link{predict_subdaily_met}()},
-\code{\link{save.betas}()},
-\code{\link{save.model}()},
-\code{\link{subdaily_pred}()},
-\code{\link{temporal.downscale.functions}()}
+Other tdm - Temporally Downscale Meteorology:
+\code{\link[=gen.subdaily.models]{gen.subdaily.models()}},
+\code{\link[=lm_ensemble_sims]{lm_ensemble_sims()}},
+\code{\link[=nc.merge]{nc.merge()}},
+\code{\link[=predict_subdaily_met]{predict_subdaily_met()}},
+\code{\link[=save.betas]{save.betas()}},
+\code{\link[=save.model]{save.model()}},
+\code{\link[=subdaily_pred]{subdaily_pred()}},
+\code{\link[=temporal.downscale.functions]{temporal.downscale.functions()}}
 }
 \author{
 Christy Rollinson, James Simkins

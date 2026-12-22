@@ -63,8 +63,8 @@ soil_params <- function(soil_type=NULL, sand=NULL, silt=NULL, clay=NULL, bulk=NU
     }
     mysoil$soil_type <- soil_type
     mysoil$soil_n <- which(toupper(soil.name) == toupper(soil_type))
-    sand <- xsand.def[soil_type]
-    clay <- xclay.def[soil_type]
+    sand <- xsand.def[mysoil$soil_n]
+    clay <- xclay.def[mysoil$soil_n]
   } else {
     if (any(c(sand, silt, clay) > 2)) {
       # assume values reported in % not proportion

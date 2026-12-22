@@ -22,8 +22,7 @@ Suggests:
     testthat (>= 1.0.2)
 License: BSD_3_clause + file LICENSE
 Copyright: Authors
-LazyLoad: yes
 LazyData: FALSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 X-schema.org-keywords: CLM45, ecosystem-modeling
+Config/roxygen2/version: 8.1.1
