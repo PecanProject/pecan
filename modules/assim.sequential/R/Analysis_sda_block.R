@@ -469,7 +469,10 @@ MCMC_Init <- function (block.list, X) {
 ##' 
 ##' @return It returns the `block` object with analysis results filled in.
 MCMC_block_function <- function(block) {
-  # if it's in the disturbance DA mode.
+  # Standard SDA blocks omit the disturbance flag.
+  if (is.null(block[["disturbance"]])) {
+    block$disturbance <- FALSE
+  }
   if (as.logical(block$disturbance)) {
     load(block$dist.prior.file) # load disturbance prior file.
     # prescribe mu0 for the disturbance-related reductions in AGB and LAI.
