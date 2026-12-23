@@ -98,12 +98,11 @@ findNearestNoaaGauge <- function(
 
   # Join gauge information to sites
   sites_output <- dplyr::bind_cols(
-    sites,
+    sf::st_drop_geometry(sites),
     gauge_attrs
   ) |>
     dplyr::mutate(
       distance_km = as.numeric(distance_m) / 1000) |>
-    sf::st_drop_geometry() |>
     tidyr::as_tibble() |>
     dplyr::rename(
       gauge_id = "noaa_id",

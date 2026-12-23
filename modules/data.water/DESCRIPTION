@@ -1,6 +1,6 @@
 Package: PEcAn.data.water
 Title: PEcAn Functions Used for Querying Water Datasets
-Version: 0.0.0
+Version: 0.0.0.9000
 Authors@R: 
     person("Holmquist", "James", , "HolmquistJ@si.edu", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0003-2546-6766"))
