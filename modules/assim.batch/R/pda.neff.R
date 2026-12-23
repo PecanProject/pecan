@@ -85,6 +85,9 @@ pda.autocorr.calc <- function(input, model = "heteroskedastic.laplacian"){
       AMFq  <- rep(0, length(obs))
       flags <- TRUE
       AMF.params <- PEcAn.uncertainty::flux.uncertainty(obs, AMFq, flags, bin.num = 20)
+      if (anyNA(c(AMF.params$intercept, AMF.params$slopeP, AMF.params$slopeN))) {
+        PEcAn.logger::logger.severe("flux.uncertainty could not fit an error model for these observations (too few points per bin or all flux on one side of zero); cannot set uncertainty parameters.")
+      }
       alpha_0 <- AMF.params$intercept[[1]]
       alpha_p <- AMF.params$slopeP[[1]]
       alpha_n <- AMF.params$slopeN[[1]]
