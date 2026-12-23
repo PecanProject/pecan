@@ -15,8 +15,8 @@ met2model.SIPNET(
   verbose = FALSE,
   year.fragment = FALSE,
   clim_format_version = c("v2", "v1"),
-  pfr_sites = NULL,
-  ...
+  ...,
+  pfr_sites = NULL
 )
 }
 \arguments{
@@ -45,12 +45,19 @@ stored as a set of complete years (such as for forecasts).}
 \item{clim_format_version}{SIPNET clim file format to generate.
 Default "v2" writes 12 columns, "v1" writes the legacy 14-column format.}
 
-\item{pfr_sites}{One-row site-level table used when \code{soil_temperature} is
-absent from the meteorological NetCDF input. Must contain \code{index},
-\code{is_permafrost}, and \code{sand_pct}. TRUE indicates permafrost; FALSE or NA
-is treated as non-permafrost.}
-
 \item{...}{Additional arguments, currently ignored}
+
+\item{pfr_sites}{Optional one-row data frame for the current site, supplied
+by name. Include \code{index}, logical \code{is_permafrost}, and, if available,
+numeric \code{sand_pct} (percent). Input \code{soil_temperature} takes priority.
+Otherwise SIPNET uses a causal first-order filter, carrying the last
+soil temperature across annual files. The default (\code{NULL}) uses unadjusted
+air temperature and a fixed 15-day time constant. A known permafrost site
+uses separate warm and cold air temperature responses. With a known class
+and sand percentage, the time constant is estimated from the class,
+latitude and sand percentage. Missing class or sand data leave it at
+15 days. Use a new output folder or \code{overwrite = TRUE} to replace cached
+results when changing the inputs.}
 }
 \value{
 a dataframe containing information about the files created

@@ -14,8 +14,7 @@ met.process(
   dbparms,
   dir,
   spin = NULL,
-  overwrite = FALSE,
-  pfr_sites = NULL
+  overwrite = FALSE
 )
 }
 \arguments{

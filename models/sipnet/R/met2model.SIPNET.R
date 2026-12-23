@@ -54,11 +54,18 @@
 #'  stored as a set of complete years (such as for forecasts).
 #' @param clim_format_version SIPNET clim file format to generate.
 #'  Default "v2" writes 12 columns, "v1" writes the legacy 14-column format.
-#' @param pfr_sites One-row site-level table used when `soil_temperature` is
-#'   absent from the meteorological NetCDF input. Must contain `index`,
-#'   `is_permafrost`, and `sand_pct`. TRUE indicates permafrost; FALSE or NA
-#'   is treated as non-permafrost.
 #' @param ... Additional arguments, currently ignored
+#' @param pfr_sites Optional one-row data frame for the current site, supplied
+#'   by name. Include `index`, logical `is_permafrost`, and, if available,
+#'   numeric `sand_pct` (percent). Input `soil_temperature` takes priority.
+#'   Otherwise SIPNET uses a causal first-order filter, carrying the last
+#'   soil temperature across annual files. The default (`NULL`) uses unadjusted
+#'   air temperature and a fixed 15-day time constant. A known permafrost site
+#'   uses separate warm and cold air temperature responses. With a known class
+#'   and sand percentage, the time constant is estimated from the class,
+#'   latitude and sand percentage. Missing class or sand data leave it at
+#'   15 days. Use a new output folder or `overwrite = TRUE` to replace cached
+#'   results when changing the inputs.
 #' @author Luke Dramko, Michael Dietze, Alexey Shiklomanov, Rob Kooper
 met2model.SIPNET <- function(in.path,
                              in.prefix,
@@ -70,8 +77,8 @@ met2model.SIPNET <- function(in.path,
                              verbose = FALSE,
                              year.fragment = FALSE,
                              clim_format_version = c("v2", "v1"),
-                             pfr_sites = NULL,
-                             ...) {
+                             ...,
+                             pfr_sites = NULL) {
 
   use_legacy_format <- isTRUE(match.arg(clim_format_version) == "v1")
 
@@ -151,7 +158,8 @@ met2model.SIPNET <- function(in.path,
   
   ## keep SoilT state continuous across annual files
   soilT_prev <- NULL
-  
+  soil_site <- NULL
+
   ## loop over files
   for (year in start_year:end_year) {
     
@@ -232,46 +240,42 @@ met2model.SIPNET <- function(in.path,
         soilT <- PEcAn.utils::ud_convert(soilT, "K", "degC")
         soilT_prev <- utils::tail(soilT, 1)
       } else {
-        if (is.null(pfr_sites) ||
-            !is.data.frame(pfr_sites) ||
-            nrow(pfr_sites) != 1L) {
-          stop(
-            "`pfr_sites` must contain exactly one row for the current site.",
-            call. = FALSE
+        if (is.null(soil_site)) {
+          soil_site <- tryCatch(
+            sipnet_soil_site(pfr_sites),
+            error = function(e) {
+              ncdf4::nc_close(nc)
+              stop(e)
+            }
           )
         }
-        required_cols <- c("index", "is_permafrost", "sand_pct")
-        if (!all(required_cols %in% names(pfr_sites))) {
-          stop(
-            "`pfr_sites` must contain index, is_permafrost, and sand_pct.",
-            call. = FALSE
-          )
-        }
-        is_permafrost <- isTRUE(
-          as.logical(as.character(pfr_sites$is_permafrost[1]))
-        )
-        sand_pct <- as.numeric(as.character(pfr_sites$sand_pct[1]))
-        if (!is.finite(sand_pct)) {
-          stop("Missing `sand_pct` for SoilT calculation.", call. = FALSE)
-        }
-        if (is_permafrost) {
-          tau_days <- -89.857348 + 1.471765 * lat - 0.040394 * sand_pct
+        Tair_eff <- Tair_C
+        # The permafrost fit uses separate slopes for air above and below 0 deg C.
+        if (isTRUE(soil_site$permafrost)) {
           Tair_eff <- -0.6322846 + 0.8057916 * pmax(Tair_C, 0) + 0.2547151 * pmin(Tair_C, 0)
-        } else {
-          tau_days <- -19.822558 + 0.691479 * lat + 0.035727 * sand_pct
-          Tair_eff <- Tair_C
         }
-        if (!is.finite(tau_days)) {
-          stop("SoilT regression produced non-finite tau.", call. = FALSE)
-        }
-        tau_days_raw <- tau_days
-        tau_days <- max(tau_days, 0.125)
-        if (verbose && tau_days_raw < 0.125) {
-          PEcAn.logger::logger.warn(
-            "SoilT tau below lower bound: ",
-            round(tau_days_raw, 4),
-            " d; set to 0.125 d."
-          )
+
+        # Use the same causal filter when site properties are unavailable.
+        tau_days <- 15
+        if (!is.na(soil_site$permafrost) && !is.na(soil_site$sand_pct)) {
+          # Regressions of site-level fitted response times (days) on
+          # latitude (degrees north) and sand content (%) by permafrost class.
+          tau_days <- if (soil_site$permafrost) {
+            -89.857348 + 1.471765 * lat - 0.040394 * soil_site$sand_pct
+          } else {
+            -19.822558 + 0.691479 * lat + 0.035727 * soil_site$sand_pct
+          }
+          if (length(tau_days) != 1L || !is.finite(tau_days)) {
+            ncdf4::nc_close(nc)
+            stop("Expected a single finite soil temperature response time.", call. = FALSE)
+          }
+          # The three-hour lower bound keeps the fitted response time positive.
+          if (tau_days < 0.125) {
+            if (verbose) {
+              PEcAn.logger::logger.warn("SoilT tau below 0.125 days, using 0.125 days.")
+            }
+            tau_days <- 0.125
+          }
         }
         alpha <- 1 - exp(-(dt / seconds_per_day) / tau_days)
         soilT <- numeric(length(Tair_eff))
@@ -288,9 +292,8 @@ met2model.SIPNET <- function(in.path,
         soilT_prev <- utils::tail(soilT, 1)
         if (verbose) {
           PEcAn.logger::logger.info(
-            "soil_temperature absent; improved SoilT model used | ",
-            if (is_permafrost) "permafrost" else "non-permafrost",
-            " | tau = ", round(tau_days, 3), " days"
+            "Causal soil temperature filter, permafrost = ", soil_site$permafrost,
+            ", tau = ", round(tau_days, 3), " days"
           )
         }
       }
@@ -522,3 +525,27 @@ met2model.SIPNET <- function(in.path,
     return(invisible(NULL))
   }
 } # met2model.SIPNET
+
+# Resolve site information only when soil temperature needs to be estimated.
+sipnet_soil_site <- function(pfr_sites) {
+  if (is.null(pfr_sites)) {
+    return(list(permafrost = NA, sand_pct = NA_real_))
+  }
+  if (!is.data.frame(pfr_sites) || nrow(pfr_sites) != 1L ||
+      !all(c("index", "is_permafrost") %in% names(pfr_sites))) {
+    stop("`pfr_sites` must contain one row with index and is_permafrost.", call. = FALSE)
+  }
+  flag <- pfr_sites[["is_permafrost"]]
+  if (!is.logical(flag) || length(flag) != 1L) {
+    stop("`is_permafrost` must be logical.", call. = FALSE)
+  }
+  sand <- pfr_sites[["sand_pct"]]
+  if (is.null(sand) || identical(sand, NA)) {
+    sand <- NA_real_
+  }
+  if (!is.numeric(sand) || length(sand) != 1L ||
+      (!is.na(sand) && (sand < 0 || sand > 100))) {
+    stop("`sand_pct` must be a numeric percentage from 0 to 100 or NA.", call. = FALSE)
+  }
+  list(permafrost = flag, sand_pct = sand)
+}
