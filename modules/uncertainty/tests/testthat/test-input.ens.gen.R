@@ -74,3 +74,12 @@ test_that("parent ids used even when no sampling method given", {
   }
 })
 
+test_that("errors when parent_ids is non-numeric", {
+  s <- list()
+  s$run$inputs$a$path <- paste0(1:10, ".nc")
+  expect_error(
+    input.ens.gen(s, ensemble_size = 4, input = "a",
+                  parent_ids = c("1", "2", "3", "4")),
+    "must be an integer vector"
+  )
+})
