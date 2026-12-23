@@ -4,6 +4,7 @@
 
 ## Fixed
 
+* `single.MA()`: fixed inconsistent posterior draw counts across traits when the model requires a convergence retry (#4276).
 * `pecan.ma()`: removed stray `)` inside the default `logfile` path string that caused the path to be literally `meta-analysis.log)` (with a closing parenthesis in the filename).
 * `pecan.ma()`: `sink()` now correctly redirects output to the caller-supplied `logfile` argument instead of always hardcoding the path to `meta-analysis.log` inside `outdir`, making the argument actually effective.
 
