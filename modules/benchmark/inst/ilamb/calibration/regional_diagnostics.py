@@ -161,7 +161,8 @@ def stratified_calibration(members, obs, groups, labels):
     for g in sorted(labels):
         sel = groups == g
         n_sites = int(sel.sum())
-        if n_sites < 10:
+        n_valid = int(np.isfinite(obs[sel]).sum())
+        if n_valid < 10:
             rows.append(dict(group=g, label=labels[g], n=n_sites,
                              ratio=np.nan, cov90=np.nan))
             continue

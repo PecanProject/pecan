@@ -49,6 +49,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Fixed
 - Fixed precipitation rate conversion in `PEcAn.data.atmosphere::met2CF.csv()` for inputs declared per hour or per half-hour (#4298).
+- `PEcAn.benchmark`'s regional calibration diagnostics (`inst/ilamb/calibration/regional_diagnostics.py`): `stratified_calibration()` now applies its ten-site gate to the number of valid (non-missing) observations in a group instead of the raw site count, so a group whose count is inflated by missing observations no longer reports coverage and spread-skill computed from fewer sites (#4372).
 - `PEcAn.uncertainty::get.gi.phii()` no longer errors when `maxn` is omitted (#4326).
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
 - `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).

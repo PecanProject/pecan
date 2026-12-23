@@ -10,6 +10,8 @@ PEcAn.benchmark is now distributed under the BSD three-clause license instead of
 
 ## Fixed
 
+* `inst/ilamb/calibration/regional_diagnostics.py`: `stratified_calibration()` now applies its ten-site gate to the number of valid (non-missing) observations in a group instead of the raw site count, so a group with nine usable observations and one missing one no longer reports coverage and spread-skill computed from just the nine sites (#4372).
+
 * `metric_PPMC()`: added `use = "pairwise.complete.obs"` to `stats::cor()` so the Pearson correlation is computed on available pairs rather than returning `NA` whenever any observation is missing. This matches the behaviour of `metric_cor()` in the same package.
 
 * Improved clarity of code examples that are not run at check time.
