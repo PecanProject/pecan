@@ -155,3 +155,34 @@ test_that("`var_names_all()` able get vector of variable names for a particular 
   result <- var_names_all(bety = 1, workflow_id = 1, run_id = 1)
   expect_equal(result, c('A', 'B', 'C'))
 })
+
+test_that("WorkflowPlot reads the selected workflows and runs", {
+  folders <- file.path(withr::local_tempdir(), c("first", "second"))
+  local_mocked_bindings(
+    workflows = function(bety) {
+      data.frame(workflow_id = c(1, 2), folder = folders)
+    }
+  )
+
+  write_run <- function(folder, run_id, values) {
+    outdir <- file.path(folder, "out", run_id)
+    dir.create(outdir, recursive = TRUE)
+    time <- ncdf4::ncdim_def("time", "days since 2001-01-01", 0:1)
+    variable <- ncdf4::ncvar_def("AGB", "kg", list(time), longname = "Biomass")
+    nc <- ncdf4::nc_create(file.path(outdir, "2001.nc"), variable)
+    on.exit(ncdf4::nc_close(nc))
+    ncdf4::ncvar_put(nc, variable, values)
+  }
+  write_run(folders[1], 11, c(3, 4))
+  write_run(folders[2], 22, c(7, 8))
+
+  expect_equal(get_var_names(NULL, 1, 11), c(Biomass = "AGB"))
+  first <- load_data_single_run(NULL, 1, 11)
+  expect_equal(unique(first$ylab[first$var_name == "AGB"]), "kg")
+
+  both <- dplyr::bind_rows(first, load_data_single_run(NULL, 2, 22))
+  biomass <- both[both$var_name == "AGB", ]
+  expect_equal(biomass$workflow_id, c(1, 1, 2, 2))
+  expect_equal(biomass$run_id, c(11, 11, 22, 22))
+  expect_equal(biomass$vals, c(3, 4, 7, 8))
+})

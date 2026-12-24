@@ -71,7 +71,7 @@ Suggests:
     RSQLite,
     rcrossref,
     rmarkdown (>= 2.19),
-    testthat (>= 2.0.0),
+    testthat (>= 3.1.7),
     tidyverse,
     withr
 License: BSD_3_clause + file LICENSE

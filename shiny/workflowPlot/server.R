@@ -52,9 +52,7 @@ server <- shinyServer(function(input, output, session) {
   # If it breaks, ask user to enter user, password and host information
   # then use the `db.open` function to connect to the database
   tryCatch({
-    #dbConnect$bety <- betyConnect()
-    #For betyConnect to break to test shiny modal
-    dbConnect$bety <- betyConnect(".")
+    dbConnect$bety <- betyConnect()
   },
   error = function(e){
 
@@ -76,29 +74,20 @@ server <- shinyServer(function(input, output, session) {
     )
 
     # --- connect to database ---
-    observeEvent(input$submitInfo,{
+    observeEvent(input$submitInfo, {
       tryCatch({
-
-          dbConnect$bety <- PEcAnDB::db.open(
-            params = list(
-            driver = "Postgres",
-              dbname ='bety' ,
-              host =input$host,
-              user = input$user,
-              password = input$password
-            )
-          )
-
-          # For testing reactivity of bety connection
-          #dbConnect$bety <- betyConnect()
-
-          removeModal()
-          toastr_success("Connect to Database")
-        },
-        error = function(e) {
-          toastr_error(title = "Error", conditionMessage(e))
-        }
-      )
+        dbConnect$bety <- PEcAn.DB::db.open(params = list(
+          driver = "Postgres",
+          dbname = "bety",
+          host = input$host,
+          user = input$user,
+          password = input$password
+        ))
+        removeModal()
+        toastr_success("Connect to Database")
+      }, error = function(e) {
+        toastr_error(title = "Error", conditionMessage(e))
+      })
     })
   })
 
@@ -125,18 +114,6 @@ server <- shinyServer(function(input, output, session) {
   source("server_files/pdf_viewer_server.R", local = TRUE)
 
   # Page 4: Benchmarking
-  observeEvent(input$load_model,{
-    req(input$all_run_id)
-    ids_DF <- parse_ids_from_input_runID(input$all_run_id)
-    button <- FALSE
-    print(nrow(ids_DF))
-    if(nrow(ids_DF) == 1){
-      source("server_files/benchmarking_server.R", local = TRUE)
-    }else if(nrow(ids_DF) > 1){
-      brr_message <- "Benchmarking currently only works when one run is selected."
-    }else{
-      brr_message <- "Cannot do benchmarking"
-    }
-  })
+  source("server_files/benchmarking_server.R", local = TRUE)
 
   }) # Shiny server closes here

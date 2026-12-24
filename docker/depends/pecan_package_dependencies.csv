@@ -673,7 +673,6 @@
 "testthat",">= 1.0.2","modules/meta.analysis","Suggests",FALSE
 "testthat",">= 1.0.2","modules/rtm","Suggests",FALSE
 "testthat",">= 1.0.2","modules/uncertainty","Suggests",FALSE
-"testthat",">= 2.0.0","base/db","Suggests",FALSE
 "testthat",">= 2.0.0","base/settings","Suggests",FALSE
 "testthat",">= 2.0.0","base/utils","Suggests",FALSE
 "testthat",">= 2.0.0","models/biocro","Suggests",FALSE
@@ -683,6 +682,7 @@
 "testthat",">= 3.0.0","models/sibcasa","Suggests",FALSE
 "testthat",">= 3.0.4","base/qaqc","Suggests",FALSE
 "testthat",">= 3.1.0","modules/data.land","Suggests",FALSE
+"testthat",">= 3.1.7","base/db","Suggests",FALSE
 "testthat",">= 3.1.7","models/jules","Suggests",FALSE
 "testthat",">= 3.1.7","modules/data.atmosphere","Suggests",FALSE
 "testthat",">= 3.1.9","modules/assim.sequential","Suggests",FALSE

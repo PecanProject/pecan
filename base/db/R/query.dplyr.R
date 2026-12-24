@@ -204,7 +204,7 @@ get_run_ids <- function(bety, workflow_id) {
 get_var_names <- function(bety, workflow_id, run_id, remove_pool = TRUE) {
   var_names <- character(0)
   if (workflow_id != "" && run_id != "") {
-    workflow <- dplyr::collect(workflow(bety, .data$workflow_id))
+    workflow <- dplyr::collect(workflow(bety, workflow_id))
     if (nrow(workflow) > 0) {
       outputfolder <- file.path(workflow$folder, "out", run_id)
       if (utils::file_test("-d", outputfolder)) {
@@ -258,7 +258,7 @@ load_data_single_run <- function(bety, workflow_id, run_id) {
   # @return Dataframe for one run
   # Adapted from earlier code in pecan/shiny/workflowPlot/server.R
   globalDF <- data.frame()
-  workflow <- dplyr::collect(workflow(bety, .data$workflow_id))
+  workflow <- dplyr::collect(workflow(bety, workflow_id))
   # Use the function 'var_names_all' to get all variables
   var_names <- var_names_all(bety, workflow_id, run_id)
   # lat/lon often cause trouble (like with JULES) but aren't needed for this basic plotting
@@ -267,6 +267,7 @@ load_data_single_run <- function(bety, workflow_id, run_id) {
   out <- PEcAn.utils::read.output(runid = run_id, outdir = outputfolder, variables = var_names, dataframe = TRUE)
   ncfile <- list.files(path = outputfolder, pattern = "\\.nc$", full.names = TRUE)[1]
   nc <- ncdf4::nc_open(ncfile)
+  on.exit(ncdf4::nc_close(nc), add = TRUE)
 
   globalDF <- tidyr::gather(out, key = "var_name", value = "vals", names(out)[names(out) != "posix"]) %>%
     dplyr::rename(dates = "posix")
