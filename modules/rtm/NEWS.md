@@ -1,3 +1,9 @@
+# PEcAnRTM 1.9.1.9000
+
+## Fixed
+
+* `summary_simple()` and `summary_mvnorm()` now check `!is.null(colnames(samples))` instead of `colnames(samples) != NULL` so unnamed sample matrices are rejected immediately (#4303).
+
 # PEcAnRTM 1.9.1
 
 * Added keywords and bug reporting URL to DESCRIPTION. No code changes in this version.

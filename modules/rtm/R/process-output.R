@@ -50,7 +50,7 @@ load.from.name <- function(filename, filepath = ".") {
 #' @export
 summary_mvnorm <- function(samples) {
   testForPackage("mclust")
-  stopifnot(colnames(samples) != NULL)
+  stopifnot(!is.null(colnames(samples)))
   parnames <- colnames(samples)
   sigmanames <- sprintf("%s.%s.sigma", rep(parnames, 1, each=6),
                         rep(parnames, 6))
@@ -69,7 +69,7 @@ summary_mvnorm <- function(samples) {
 #' @param samples Matrix of MCMC samples
 #' @export
 summary_simple <- function(samples) {
-  stopifnot(colnames(samples) != NULL)
+  stopifnot(!is.null(colnames(samples)))
   parnames <- colnames(samples)
   mu <- colMeans(samples, na.rm = TRUE)
   names(mu) <- sprintf("%s.mu", parnames)
