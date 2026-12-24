@@ -60,6 +60,13 @@ write_restart.SIPNET <- function(outdir, runid, start.time, stop.time, settings,
     names(analysis.save[[length(analysis.save)]]) <- c("NEE")
   }
   
+  if ("Qle" %in% variables) {
+    analysis.save[[length(analysis.save) + 1]] <- new.state$Qle
+    names(analysis.save[[length(analysis.save)]]) <- c("Qle")
+  }
+  
+  
+  
   if ("AbvGrndWood" %in% variables) {
     AbvGrndWood <- PEcAn.utils::ud_convert(new.state$AbvGrndWood,  "Mg/ha", "g/m^2")
     analysis.save[[length(analysis.save) + 1]] <- AbvGrndWood

@@ -49,7 +49,7 @@ analysis_sda_block <- function (settings, block.list.all, X, obs.mean, obs.cov, 
   H <- block.results[[2]]
   Y <- block.results[[3]]
   R <- block.results[[4]]
-  
+
   #update q.
   if ("try-error" %in% class(try(block.list.all <- update_q(block.list.all, t, nt, aqq.Init = as.numeric(settings$state.data.assimilation$aqq.Init),
                                                             bqq.Init = as.numeric(settings$state.data.assimilation$bqq.Init),
@@ -58,29 +58,29 @@ analysis_sda_block <- function (settings, block.list.all, X, obs.mean, obs.cov, 
     PEcAn.logger::logger.severe("Something wrong within the update_q function.")
     return(0)
   }
-  
+
   #add initial conditions for the MCMC sampling.
   if ("try-error" %in% class(try(block.list.all[[t]] <- MCMC_Init(block.list.all[[t]], X)))) {
     PEcAn.logger::logger.severe("Something wrong within the MCMC_Init function.")
     return(0)
   }
-  
+
   #update MCMC args.
-  block.list.all[[t]] <- block.list.all[[t]] %>% 
+  block.list.all[[t]] <- block.list.all[[t]] %>%
     purrr::map(function(l){
       l$MCMC <- MCMC.args
       l
     })
-  
+
   #parallel for loop over each block.
   PEcAn.logger::logger.info(paste0("Running MCMC ", "for ", length(block.list.all[[t]]), " blocks"))
   cl <- parallel::makeCluster(as.numeric(cores))
   doSNOW::registerDoSNOW(cl)
   l <- NULL
-  if ("try-error" %in% class(try(block.list.all[[t]] <- foreach::foreach(l = block.list.all[[t]], 
-                                                                         .packages = c("Kendall", 
-                                                                                       "purrr", 
-                                                                                       "nimble", 
+  if ("try-error" %in% class(try(block.list.all[[t]] <- foreach::foreach(l = block.list.all[[t]],
+                                                                         .packages = c("Kendall",
+                                                                                       "purrr",
+                                                                                       "nimble",
                                                                                        "PEcAnAssimSequential")) %dopar% {MCMC_block_function(l)}))) {
     parallel::stopCluster(cl)
     foreach::registerDoSEQ()
@@ -90,13 +90,13 @@ analysis_sda_block <- function (settings, block.list.all, X, obs.mean, obs.cov, 
   parallel::stopCluster(cl)
   foreach::registerDoSEQ()
   PEcAn.logger::logger.info("Completed!")
-  
+
   #convert from block lists to vector values.
   if ("try-error" %in% class(try(V <- block.2.vector(block.list.all[[t]], X, H, settings$state.data.assimilation$adjustment)))) {
     PEcAn.logger::logger.severe("Something wrong within the block.2.vector function.")
     return(0)
   }
-  
+
   #return values
   return(list(block.list.all = block.list.all,
               mu.f = V$mu.f,
@@ -107,6 +107,17 @@ analysis_sda_block <- function (settings, block.list.all, X, obs.mean, obs.cov, 
               R = R,
               analysis = V$analysis))
 }
+
+# Resolve internal helper functions from the installed PEcAn package.
+environment(analysis_sda_block) <-
+  asNamespace("PEcAnAssimSequential")
+
+# Replace the package's entry point for this R session.
+utils::assignInNamespace(
+  "analysis_sda_block",
+  analysis_sda_block,
+  ns = "PEcAnAssimSequential"
+)
 
 ##' @title build.block.xy
 ##' @name  build.block.xy
@@ -458,7 +469,10 @@ MCMC_Init <- function (block.list, X) {
 ##' 
 ##' @return It returns the `block` object with analysis results filled in.
 MCMC_block_function <- function(block) {
-  # if it's in the disturbance DA mode.
+  # Standard SDA blocks omit the disturbance flag.
+  if (is.null(block[["disturbance"]])) {
+    block$disturbance <- FALSE
+  }
   if (as.logical(block$disturbance)) {
     load(block$dist.prior.file) # load disturbance prior file.
     # prescribe mu0 for the disturbance-related reductions in AGB and LAI.
@@ -485,7 +499,6 @@ MCMC_block_function <- function(block) {
     #hear we change the RW_block sampler to the ess sampler 
     #because it has a better performance of MVN sampling
     samplerLists <- conf$getSamplers()
-    samplerNumberOffset <- length(samplerLists)
     if (block$constant$q.type == 4) {
       #if we have wishart q
       #everything should be sampled with ess sampler.
@@ -499,23 +512,15 @@ MCMC_block_function <- function(block) {
     conf$addSampler(target = samplerLists[[X.mod.ind]]$target, type = "ess",
                     control = list(propCov= block$data$pf, adaptScaleOnly = TRUE,
                                    latents = "X", pfOptimizeNparticles = TRUE))
-    #add toggle Y sampler.
-    for (i in 1:block$constant$YN) {
-      conf$addSampler(paste0("y.censored[", i, "]"), 'toggle', control=list(type='RW'))
+    # Observed values must stay fixed. Only missing entries need toggle samplers.
+    for (i in which(is.na(block$data$y.censored))) {
+      conf$addSampler(paste0("y.censored[", i, "]"), "toggle", control = list(type = "RW"))
     }
     # conf$printSamplers()
     #compile MCMC
     Rmcmc <- nimble::buildMCMC(conf)
     Cmodel <- nimble::compileNimble(model_pred)
     Cmcmc <- nimble::compileNimble(Rmcmc, project = model_pred, showCompilerOutput = FALSE)
-    
-    #if we don't have any NA in the Y.
-    if (!any(is.na(block$data$y.censored))) {
-      #add toggle Y sampler.
-      for(i in 1:block$constant$YN) {
-        valueInCompiledNimbleFunction(Cmcmc$samplerFunctions[[samplerNumberOffset+i]], 'toggle', 0)
-      }
-    }
     
     #run MCMC
     dat <- runMCMC(Cmcmc, niter = block$MCMC$niter, nburnin = block$MCMC$nburnin, thin = block$MCMC$nthin, nchains = block$MCMC$nchain)
