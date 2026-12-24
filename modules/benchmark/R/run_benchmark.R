@@ -23,6 +23,10 @@ run_benchmark <- function(model_df, obs_df,
   # Stage 2: Align by time
   aligned <- align_by_time(model_df, obs_df, tolerance_secs = tolerance_secs)
 
+  if (nrow(aligned) == 0) {
+    PEcAn.logger::logger.severe("No observations matched within tolerance.")
+  }
+
   # Stage 3: Compute metrics via registry
   results <- compute_metrics(aligned, metrics)
 
@@ -56,7 +60,9 @@ bm_validate <- function(model_df, obs_df) {
 #'
 #' For each observation in `obs_df`, finds the nearest model prediction in `model_df`
 #' within `tolerance_secs`. Guarantees that each observation is paired with at most
-#' one model prediction.
+#' one model prediction. When both inputs identify sites (via site or site_id),
+#' only predictions from the same site are eligible. Otherwise, matching uses
+#' time alone.
 #'
 #' @param model_df data.frame containing model predictions with a `time` column (POSIXct) and `value` or `model` column.
 #' @param obs_df data.frame containing observations with a `time` column (POSIXct) and `value` or `obvs` column.
@@ -73,24 +79,44 @@ align_by_time <- function(model_df, obs_df, tolerance_secs = 3600) {
   model_df <- model_df[order(model_df$time), ]
   obs_df <- obs_df[order(obs_df$time), ]
 
-  # For each observation time, find the nearest model prediction index in model_df$time
-  n_model <- nrow(model_df)
-  find_idx <- findInterval(obs_df$time, model_df$time)
-  idx_left <- pmax(1, pmin(n_model, find_idx))
-  idx_right <- pmin(n_model, idx_left + 1)
+  # Use the same site column for alignment, scoring and plotting.
+  if (!"site" %in% names(model_df) && "site_id" %in% names(model_df)) {
+    model_df$site <- model_df$site_id
+  }
+  if (!"site" %in% names(obs_df) && "site_id" %in% names(obs_df)) {
+    obs_df$site <- obs_df$site_id
+  }
 
-  diff_left <- abs(as.numeric(difftime(obs_df$time, model_df$time[idx_left], units = "secs")))
-  diff_right <- abs(as.numeric(difftime(obs_df$time, model_df$time[idx_right], units = "secs")))
+  if ("site" %in% names(model_df) && "site" %in% names(obs_df)) {
+    sites <- intersect(as.character(model_df$site), as.character(obs_df$site))
+    sites <- sites[!is.na(sites)]
+    model_rows <- split(seq_len(nrow(model_df)),
+                        factor(model_df$site, levels = sites))
+    obs_rows <- split(seq_len(nrow(obs_df)),
+                      factor(obs_df$site, levels = sites))
+    nearest_model_idx <- rep(NA_integer_, nrow(obs_df))
+    for (i in seq_along(sites)) {
+      predictions <- model_rows[[i]]
+      observations <- obs_rows[[i]]
+      nearest <- nearest_time_index(obs_df$time[observations],
+                                    model_df$time[predictions])
+      nearest_model_idx[observations] <- predictions[nearest]
+    }
+  } else {
+    nearest_model_idx <- nearest_time_index(obs_df$time, model_df$time)
+  }
 
-  nearest_model_idx <- ifelse(diff_left <= diff_right, idx_left, idx_right)
-  time_diffs <- pmin(diff_left, diff_right)
-
-  # Filter by time tolerance
-  valid <- time_diffs <= tolerance_secs
+  matched_times <- model_df$time[nearest_model_idx]
+  time_diffs <- abs(as.numeric(difftime(obs_df$time, matched_times,
+                                        units = "secs")))
+  valid <- !is.na(time_diffs) & time_diffs <= tolerance_secs
 
   n_kept <- sum(valid)
   n_dropped <- length(valid) - n_kept
-  PEcAn.logger::logger.info(sprintf("Time alignment kept %d observation points and dropped %d points outside of tolerance (%d secs)", n_kept, n_dropped, tolerance_secs))
+  PEcAn.logger::logger.info(sprintf(
+    "Time alignment kept %d observations and dropped %d (tolerance %g secs)",
+    n_kept, n_dropped, tolerance_secs
+  ))
 
   if (n_kept == 0) {
     return(data.frame())
@@ -115,6 +141,15 @@ align_by_time <- function(model_df, obs_df, tolerance_secs = 3600) {
   rownames(aligned) <- NULL
 
   return(aligned)
+}
+
+# Both time vectors are sorted and model_time is nonempty.
+nearest_time_index <- function(obs_time, model_time) {
+  left <- pmax(1L, findInterval(obs_time, model_time))
+  right <- pmin(length(model_time), left + 1L)
+  diff_left <- abs(difftime(obs_time, model_time[left], units = "secs"))
+  diff_right <- abs(difftime(obs_time, model_time[right], units = "secs"))
+  ifelse(diff_left <= diff_right, left, right)
 }
 
 #' Metric Registry for PEcAn.benchmark
@@ -196,7 +231,7 @@ compute_metrics <- function(aligned, metrics = c("RMSE", "MAE", "R2")) {
   aligned$..row_id.. <- seq_len(nrow(aligned))
 
   # Split by site and compute metrics
-  site_list <- split(aligned, aligned$site)
+  site_list <- split(aligned, aligned$site, drop = TRUE)
   site_results <- lapply(names(site_list), function(s) {
     sub_df <- site_list[[s]]
     row_ids <- sub_df$..row_id..
