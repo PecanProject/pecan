@@ -63,12 +63,11 @@ transformstats <- function(data) {
   }
   ## MSD Minimum Squared Difference
   ## MSD = t_{\alpha/2, 2n-2}*SD*sqrt(2/n)
-  ## SE  = MSD*n/(t*sqrt(2))
+  ## SE  = MSD/(t*sqrt(2))
   if ("MSD" %in% data$statname) {
     msdi <- which(data$statname == "MSD")
     data$stat[msdi] <- (
       data$stat[msdi]
-      * data$n[msdi]
       / (stats::qt(0.975, 2 * data$n[msdi] - 2) * sqrt(2)))
     data$statname[msdi] <- "SE"
   }
