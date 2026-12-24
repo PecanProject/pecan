@@ -228,13 +228,14 @@ get_interval_mean <- function(ens, v) {
 ##'
 ##' @param x Numeric vector of NEE values in kg C m-2 s-1.
 ##'
-##' @details The conversion factor is approximately \code{1000 * 86400}.
-##' The sign of NEE is preserved. Corresponding SDA observations must
+##' @details The sign of NEE is preserved. Corresponding SDA observations must
 ##' use g C m-2 day-1.
 ##'
 ##' @return Numeric vector of NEE values in g C m-2 day-1.
 ##' @keywords internal
 ##' @noRd
 nee_model_to_obs <- function(x) {
-  x * 1e8 / 1.157407
+  PEcAn.utils::ud_convert(
+    x, "kg/m^2/s", "g/m^2/day"
+  )
 }
