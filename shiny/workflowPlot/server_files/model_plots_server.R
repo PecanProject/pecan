@@ -11,8 +11,7 @@ output$modelPlot <- renderHighchart({
     hc_add_series(data = c(), showInLegend = F) %>% 
     hc_xAxis(title = list(text = "Time")) %>% 
     hc_yAxis(title = list(text = "y")) %>% 
-    hc_title(text = "You are ready to plot!") %>% 
-    hc_add_theme(hc_theme_flat())
+    hc_title(text = "You are ready to plot!")
 })
 
 # Update units every time a variable is selected

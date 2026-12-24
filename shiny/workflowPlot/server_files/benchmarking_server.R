@@ -10,8 +10,9 @@ bm <- reactiveValues()
 observeEvent(input$load_model,{
   tryCatch({
     req(input$all_run_id)
-    ids_DF <- parse_ids_from_input_runID(input$all_run_id)
+    ids_DF <- parse_run_ids(input$all_run_id)
     button <- FALSE
+    ens_wf <- NULL
     if(nrow(ids_DF) == 1){
       
       # Check to see if the run has been saved as a reference run 
@@ -25,16 +26,24 @@ observeEvent(input$load_model,{
       settings_xml <- toString(PEcAn.settings::listToXml(clean, "pecan"))
       ref_run <- PEcAn.benchmark::check_BRR(settings_xml, dbConnect$bety)
       
-      if(length(ref_run) == 0){
-        # If not registered, button appears with option to run create.BRR
-        brr_message <- sprintf("Would you like to save this run (run id = %.0f, ensemble id = %0.f) as a reference run?", ids_DF$runID, ens_id) 
+      if (nrow(ref_run) == 0) {
+        brr_message <- sprintf(
+          paste("Would you like to save this run (run id = %s,",
+                "ensemble id = %s) as a reference run?"),
+          ids_DF$runID, as.character(ens_id)
+        )
         button <- TRUE
-      }else if(dim(ref_run)[1] == 1){
-        bm$BRR <- ref_run %>% dplyr::rename(.,reference_run_id = id)
-        bm$BRR
-        brr_message <- sprintf("This run has been registered as a reference run (id = %.0f)", bm$BRR$reference_run_id)
-      }else if(dim(ref_run)[1] > 1){ # There shouldn't be more than one reference run per run
-        brr_message <- ("There is more than one reference run in the database for this run. Review for duplicates.")
+      } else if (nrow(ref_run) == 1) {
+        bm$BRR <- dplyr::rename(ref_run, reference_run_id = id)
+        brr_message <- sprintf(
+          "This run has been registered as a reference run (id = %s)",
+          as.character(bm$BRR$reference_run_id)
+        )
+      } else {
+        brr_message <- paste(
+          "There is more than one reference run in the database for this run.",
+          "Review for duplicates."
+        )
       }
     }else if(nrow(ids_DF) > 1){
       brr_message <- "Benchmarking currently only works when one run is selected."
@@ -48,7 +57,7 @@ observeEvent(input$load_model,{
     bm$ens_wf <- ens_wf
     bm$ready <- 0
     #Signaling the success of the operation
-    toastr_success("Check for reference run")
+    if (!is.null(ens_wf)) toastr_success("Check for reference run")
   },
   error = function(e) {
     toastr_error(title = "Error", conditionMessage(e))
@@ -91,6 +100,7 @@ observeEvent({
 ## have already been run. In addition, setup and run new benchmarks.
 
 observeEvent(input$load_data,{
+  req(bm$ens_wf)
   tryCatch({
     req(input$all_input_id)
     req(input$all_site_id)

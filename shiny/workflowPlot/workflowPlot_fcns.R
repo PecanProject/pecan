@@ -1,27 +1,24 @@
-##----------------------------------------------------------------------------##
-return_DF_from_run_ID <- function(diff_ids){
-  # Called by function parse_ids_from_input_runID
-  # which is a wrapper of this function
-  # Returns a DF for a particular run_id
-  split_string <- strsplit(diff_ids,',')[[1]]
-  # Workflow id is the first element. Trim leading and ending white spaces. Split by space now
-  wID <- as.numeric(strsplit(trimws(split_string[1],which = c("both")),' ')[[1]][2])
-  # Run id is the second element
-  runID <- as.numeric(strsplit(trimws(split_string[2],which = c("both")),' ')[[1]][2])
-  return(data.frame(wID,runID))
+# Keep decimal IDs as text so they match the run directories on disk.
+parse_run_ids <- function(run_id_list) {
+  utils::strcapture(
+    "^workflow ([0-9]+), run ([0-9]+)$", run_id_list,
+    data.frame(wID = character(), runID = character())
+  )
 }
 
-##----------------------------------------------------------------------------##
-# Wrapper over return_DF_from_run_ID
-# @param list of multiple run ids
-# run_id_string: ('workflow' workflow_ID, 'run' run_id)
-# @return Data Frame of workflow and run ids
-parse_ids_from_input_runID <- function(run_id_list){
-  globalDF <- data.frame()
-  for (w_run_id in run_id_list) {
-    globalDF <- rbind(globalDF,return_DF_from_run_ID(w_run_id))
+# Split README.txt at the first colon only. Timestamps also contain colons.
+read_run_summary <- function(lines) {
+  info <- utils::strcapture(
+    "^([^:]+):(.*)$", lines,
+    data.frame(field = character(), value = character())
+  )
+  info$field <- trimws(info$field)
+  info$value <- trimws(info$value)
+  info$field[info$field == "pft names"] <- "pft name"
+  for (field in setdiff(c("trait", "quantile"), info$field)) {
+    info <- rbind(info, data.frame(field = field, value = "-"))
   }
-  return(globalDF)
+  info
 }
 
 ##----------------------------------------------------------------------------##
@@ -66,7 +63,7 @@ getInputs <- function(bety,site_Id){
   # inputs_df would contain all the information about the site and input id required for
   # the tutorial mentioned above to compare model run with actual observations
   inputs_df <- dplyr::tbl(bety, 'dbfiles') %>% 
-    dplyr::filter(container_type == 'Input', machine_id == my_machine_id) %>%
+    dplyr::filter(container_type == 'Input', machine_id %in% my_machine_id) %>%
     dplyr::inner_join(tbl(bety, 'inputs') %>% dplyr::filter(site_id %in% site_Id), 
                       by = c('container_id' = 'id')) %>% dplyr::collect()
   # Order by container id (==input id)
