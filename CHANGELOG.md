@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- `PEcAn.utils::transformstats()` no longer multiplies MSD by sample size `n` when converting to SE (#4375).
 - Fixed precipitation rate conversion in `PEcAn.data.atmosphere::met2CF.csv()` for inputs declared per hour or per half-hour (#4298).
 - `PEcAn.uncertainty::get.gi.phii()` no longer errors when `maxn` is omitted (#4326).
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).

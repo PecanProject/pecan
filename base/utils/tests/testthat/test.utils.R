@@ -7,12 +7,17 @@ test.stats <- data.frame(Y=rep(1,5),
 
 test_that("transformstats works",{
   expect_equal(signif(transformstats(test.stats)$stat, 5),
-               c(0.5, 0.5, 0.25468, 0.071333, 1.1559))
+               c(0.5, 0.5, 0.25468, 0.071333, 0.28898))
   expect_true(all(transformstats(test.stats)$statname == "SE"))
   expect_equal(test.stats$Y, transformstats(test.stats)$Y)
   expect_equal(test.stats$n, transformstats(test.stats)$n)          
   expect_false(any(as.character(test.stats$statname) ==
                      as.character(transformstats(test.stats)$statname)))
+  msd_df <- data.frame(Y = 1, stat = 1, n = 4, statname = "MSD")
+  expect_equal(
+    transformstats(msd_df)$stat,
+    1 / (stats::qt(0.975, df = 2 * msd_df$n - 2) * sqrt(2))
+  )
 })
 
 
