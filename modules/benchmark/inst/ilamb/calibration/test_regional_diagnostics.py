@@ -79,6 +79,37 @@ def test_small_group_is_skipped():
     print("small/empty groups skipped with NaN, no error  OK")
 
 
+def test_site_gate_counts_valid_sites():
+    """
+    The ten-site gate must count valid observations, not raw group size. A
+    tenth site whose observation is missing keeps the raw count at ten while
+    the group still only has nine valid sites, so the metrics stay NaN.
+    """
+    members9 = np.tile([[0.0], [2.0]], (1, 9))
+    obs9 = np.full(9, 0.5)
+    groups9 = np.zeros(9, dtype=int)
+    labels = {0: "example"}
+
+    row9 = stratified_calibration(members9, obs9, groups9, labels)[0]
+    assert np.isnan(row9["cov90"]) and np.isnan(row9["ratio"]), \
+        "9 valid sites: below the gate, metrics must be NaN"
+
+    # a tenth site with a missing observation must not unlock the metrics
+    members10 = np.tile([[0.0], [2.0]], (1, 10))
+    obs10_missing = np.append(obs9, np.nan)
+    row10_missing = stratified_calibration(members10, obs10_missing, np.zeros(10, dtype=int), labels)[0]
+    assert np.isnan(row10_missing["cov90"]) and np.isnan(row10_missing["ratio"]), \
+        "10 sites but only 9 valid: metrics must stay NaN"
+    assert row10_missing["n"] == 10, "reported site count stays the raw group size"
+
+    # a tenth site with a real observation unlocks the metrics
+    obs10_ok = np.append(obs9, 1.0)
+    row10_ok = stratified_calibration(members10, obs10_ok, np.zeros(10, dtype=int), labels)[0]
+    assert np.isfinite(row10_ok["cov90"]) and np.isfinite(row10_ok["ratio"]), \
+        "10 valid sites: metrics must be computed"
+    print("gate counts valid sites, not raw group size  OK")
+
+
 def test_all_groups_present_in_output():
     """Every label id appears in the output, in sorted order."""
     members, obs = make_group("calibrated", 20, 3000, seed=6)
@@ -94,5 +125,6 @@ if __name__ == "__main__":
     test_separates_groups_by_calibration()
     test_coverage_per_group()
     test_small_group_is_skipped()
+    test_site_gate_counts_valid_sites()
     test_all_groups_present_in_output()
     print("\nAll regional diagnostics tests passed.")
