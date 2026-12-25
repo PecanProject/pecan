@@ -2,7 +2,12 @@
 #' Transform misc. statistics to SE
 #'
 #' Automates transformations of SD, MSE, LSD, 95%CI, HSD, and MSD
-#'   to conservative estimates of SE.
+#'   to estimates of SE.
+#'
+#' The MSD-to-SE transformation assumes two independent groups with equal
+#' sample sizes (n observations per group) and pooled variance. It uses a
+#' two-sided t-test with alpha = 0.05 and degrees of freedom df = 2n - 2.
+#'
 #' Method details and assumptions described in
 #' LeBauer 2020 Transforming ANOVA and Regression statistics for Meta-analysis.
 #' Authorea. DOI: https://doi.org/10.22541/au.158359749.96662550
@@ -61,14 +66,13 @@ transformstats <- function(data) {
     data$statname[hsdi] <- "SE"
     data$n[hsdi] <- n
   }
-  ## MSD Minimum Squared Difference
+  ## MSD Minimum Significant Difference
   ## MSD = t_{\alpha/2, 2n-2}*SD*sqrt(2/n)
-  ## SE  = MSD*n/(t*sqrt(2))
+  ## SE  = MSD/(t*sqrt(2))
   if ("MSD" %in% data$statname) {
     msdi <- which(data$statname == "MSD")
     data$stat[msdi] <- (
       data$stat[msdi]
-      * data$n[msdi]
       / (stats::qt(0.975, 2 * data$n[msdi] - 2) * sqrt(2)))
     data$statname[msdi] <- "SE"
   }
