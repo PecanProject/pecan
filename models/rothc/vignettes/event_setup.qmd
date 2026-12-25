@@ -1,0 +1,90 @@
+
+To introduce an event concept, we start with a PFT definition, use that to build the input table, then iteratively adjust certain dates according to the scheduled event parameters.
+
+(TODO all the fractions should be betas and jointly sampled)
+
+```{r pft-marginal}
+post.distns <- read.csv(
+  text = r"(
+param,distn,parama,paramb,n
+mature_AGB_kg_m2,norm,0.2,0.1,NA
+mature_BGB_kg_m2,norm,0.15,0.1,NA
+tillage_effect_duration_days,norm,90,25,NA
+PL_DPM_f,norm,0.59,0.1,NA
+PL_RPM_f,norm,0.41,0.1,NA
+OA_DPM_f,norm,0.49,0.1,NA
+OA_RPM_f,norm,0.49,0.1,NA
+OA_BIO_f,norm,0.00,0.1,NA
+OA_HUM_f,norm,0.02,0.1,NA)",
+  row.names = "param"
+)
+# Save
+demo_pft_dir_marginal <- file.path("data", "pfts", "default_marginal")
+dir.create(demo_pft_dir_marginal, recursive = TRUE)
+save(
+  post.distns,
+  file = file.path(demo_pft_dir_marginal, "post.distns.RData"))
+```
+
+See the PEPRMT inputs demo for how to replace these with MCMC posteriors.
+
+The events of interest for this demo:
+
+* Leafon/leafoff: sets the soil cover parameter to 1 or 0 respectively. TODO: Make leafoff generate a litter flush.
+* Planting: Increase soil cover. Since RothC doesn't track live carbon, this doesn't change any C pools.
+* Harvest: Reduce soil cover, add a flush of residue inputs proportional to the amount harvested. Biomass is assumed typical of this plant type at maturity and taken from the "mature shoot biomass" and "mature root biomass" parameters given in the PFT definition.
+* Tillage: Impose a temporary change in decomposition rate (by altering DPM/RPM for those dates). The amount of change and duration that it lasts are both empirical parameters.
+* Irrigation: Added to precipitation for that month. TODO: Change evaporation too.
+
+
+
+## And run it!
+
+TODO copied from PEPRMT, not yet updated
+
+```{r}
+#| label: read
+runid <- read.csv(file.path(settings_noevt$outdir, "runs_manifest.csv"))$run_id
+outdirs <- file.path(settings_noevt$outdir, "out", runid)
+
+model_output_noevt <- purrr::map2_dfr(
+  .x = runid |> setNames(nm = _),
+  .y = outdirs,
+  .f = \(id, dir) read.csv(file.path(dir, "out.csv")),
+  .id = "run_id"
+) |>
+  mutate(
+    date = parse_date_time(paste(Year, DOY_disc), "yj"),
+    site_id = sub("ENS-\\d+-", "", run_id),
+    ens_num = sub("ENS-(\\d+).*", "\\1", run_id)
+  )
+
+runid <- read.csv(file.path(settings_evt$outdir, "runs_manifest.csv"))$run_id
+outdirs <- file.path(settings_evt$outdir, "out", runid)
+
+model_output_evt <- purrr::map2_dfr(
+  .x = runid |> setNames(nm = _),
+  .y = outdirs,
+  .f = \(id, dir) read.csv(file.path(dir, "out.csv")),
+  .id = "run_id"
+) |>
+  mutate(
+    date = parse_date_time(paste(Year, DOY_disc), "yj"),
+    site_id = sub("ENS-\\d+-", "", run_id),
+    ens_num = sub("ENS-(\\d+).*", "\\1", run_id)
+  )
+
+model_output <- dplyr::bind_rows(
+  no_event = model_output_noevt,
+  event = model_output_evt,
+  .id = "has_event"
+) |>
+  mutate(
+    cum_CH4 = cumsum(CH4_mod),
+    cum_Reco = cumsum(Reco_mod),
+    cum_GPP = cumsum(GPP_mod),
+    .by = c(ens_num, site_id, has_event)
+  )
+
+```
+
