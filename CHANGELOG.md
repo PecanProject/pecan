@@ -65,6 +65,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - `PEcAn.uncertainty::generate_joint_ensemble_design(sobol = TRUE)` now errors on looped inputs and quasi-random parameter methods, which split into dependent `X1` and `X2` halves and gave wrong Sobol indices (#4134).
 - `PEcAn.DB::query.format.vars()` with an invalid format or input id now stops with "No format found" instead of with a PostgreSQL syntax error (#2078).
 - `PEcAn.utils::nc_merge_all_sites_by_year()` preserves values at their original ensemble members and timesteps (#4251). Existing affected annual files must be regenerated from model outputs.
+- `PEcAn.settings::addSecrets()` no longer overwrites database sections the settings already have with the ones in `~/.pecan.xml`, and now marks secrets as added so later calls skip them (#4235, @aarmens702-hub).
 - `PEcAn.LPJGUESS::write.config.LPJGUESS()` no longer errors with `subscript out of bounds` when the last PFT has no sampled traits and `trait.values` has no `env` entry. (#4225, @aarmens702-hub)
 - `PEcAn.JULES::write.config.JULES()` no longer assumes the last element of `trait.values` is `env`. Previously it ignored the traits of the last PFT in any list without `env`. (#4225, @aarmens702-hub)
 - Docker workflow executor no longer stalls on a malformed RabbitMQ job message (#4186).
