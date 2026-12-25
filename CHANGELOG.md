@@ -48,6 +48,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 - Added statewide synthetic fertilization and compost amendment event workflows for CA ag parcels. Outputs share an ensemble naming so a downstream cleaner unions them into one fertilization event type for SIPNET.
 
 ### Fixed
+- `PEcAn.uncertainty::input.ens.gen()` now stops with an error when `parent_ids` has the wrong length or invalid indices (with `bad_parent_action = "error"`), or when the input has no paths; it previously only logged the error and returned `NA` input paths (#4366).
 - Fixed precipitation rate conversion in `PEcAn.data.atmosphere::met2CF.csv()` for inputs declared per hour or per half-hour (#4298).
 - `PEcAn.uncertainty::get.gi.phii()` no longer errors when `maxn` is omitted (#4326).
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
