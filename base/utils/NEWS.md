@@ -3,16 +3,17 @@
 ## Fixed
 
 * `robustly()` no longer ignores its `timeout` argument (#4280).
-
 * `nc_merge_all_sites_by_year()` now preserves ensemble member and timestep assignments when merging multiple members (#4251). Previously merged annual files must be regenerated from the original model outputs.
-
 * `match_file()` now matches prefixes only at the beginning of filenames (#496, @Shubham-Padkonde).
+* `to_ncdim()` now set `unlim` to a logical value instead of -999 (#4384).
 
 ## Changed
 
 * Breaking: `get.sa.sample.list()` no longer has argument `env`, and its result no longer has an empty `env` entry (#4225, @aarmens702-hub).
 * `standard_vars`: `time_bnds` (the CF convention) is now the preferred name for time bounds, and `time_bounds` is marked deprecated (#3303).
 * `read.output()` documentation now states that all `ncfiles` must be named `YYYY.nc` when `start.year` and `end.year` are given, and its description no longer claims to convert model-specific formats (#4341).
+* `to_ncvar` and `to_ncdim` gain optional argument `var_map`, giving a data frame to be used for unit and dimension lookup in place of the default `standard_vars` (#4384).
+* `to_ncdim()` now sets `unlim` from column `dim_is_unlimited` of the provided `var_map`, or to FALSE if not specified (#4384).
 
 ## Added
 

@@ -1,16 +1,26 @@
 #' Make some values into an NCDF dimension variable
 #'
-#' Units and longnames are looked up from the \code{\link{standard_vars}} table
+#' Units and longnames are looked up from `var_map`.
+#'
+#' `var_map` must be a data frame with at least character columns
+#' `Variable.Name`, `Long.name`, `Units`, `Category`, and optionally logical column
+#' `dim_is_unlimited`.
+#' Missing values are not allowed.
+#' The value of `Category` for the variable of interest must be "Dimension".
+#' \code{\link{standard_vars}} is used by default.
+#'
 #' @export
 #'
-#' @param dimname character vector, standard dimension name (must be in PEcAn.utils::standard_vars)
+#' @param dimname character vector, standard dimension name
 #' @param vals values of dimension; can be single value or vector
+#' @param var_map data frame specifying dimensions, units, and long names for variables. See details.
+#'
 #' @return ncdim defined according to standard_vars
 #' @author Anne Thomas
-to_ncdim <- function(dimname,vals){
-  dim <- PEcAn.utils::standard_vars[which(PEcAn.utils::standard_vars$Variable.Name == dimname),]
+to_ncdim <- function(dimname, vals, var_map = PEcAn.utils::standard_vars) {
+  dim <- var_map[var_map$Variable.Name == dimname,]
   #check dim exists
-  if(nrow(dim) == 0){
+  if (nrow(dim) == 0) {
     PEcAn.logger::logger.severe(paste("Dimension",dimname,"not in standard_vars"))
   }
   if(dim$Category != "Dimension"){
@@ -23,25 +33,44 @@ to_ncdim <- function(dimname,vals){
   
   units <- as.character(dim$Units) #if the units are a factor the function fails
   longname <- as.character(dim$Long.name)
+
+  unlim <- FALSE
+  if ("dim_is_unlimited" %in% colnames(dim)) {
+    unlim <- as.logical(dim$dim_is_unlimited)
+  }
   
-  ncdim <- ncdf4::ncdim_def(name = dimname, vals = vals, units = units, longname = longname,-999) 
-  
-  return(ncdim)
+  ncdf4::ncdim_def(
+    name = dimname,
+    vals = vals,
+    units = units,
+    longname = longname,
+    unlim = unlim
+  )
 } #to_ncdim
 
 
 #' Define an NCDF variable
 #'
+#' Creates a `ncdf4::ncvar4` object with short and long names, units,
+#'' and dimensions taken from the mapping given in `var_map`.
+#'
+#' `var_map` should be a data frame with at least character columns
+#' `Variable.Name`, `Long.name`, `Units`, `dim1`, `dim2`, `dim3`, `dim4`.
+#' \code{\link{standard_vars}} is used by default.
+#' Names and units must not be NA, dims may be.
+#'
 #' @export
 #'
 #' @param varname character vector, standard variable name (must be in PEcAn.utils::standard_vars)
 #' @param dims list of previously defined ncdims (function will match subset of dims for this variable in standard_vars; can include other dims--enables lapply.)
+#' @param var_map data frame specifying dimensions, units, and long names for variables. See details.
+#'
 #' @return ncvar defined according to standard_vars
 #' @author Anne Thomas
-to_ncvar <- function(varname,dims){
-  nc_var <- PEcAn.utils::standard_vars[which(PEcAn.utils::standard_vars$Variable.Name == varname),]
+to_ncvar <- function(varname, dims, var_map = PEcAn.utils::standard_vars) {
+  nc_var <- var_map[var_map$Variable.Name == varname,]
   #check nc_var exists
-  if(nrow(nc_var)==0){
+  if (nrow(nc_var) == 0) {
     PEcAn.logger::logger.severe(paste("Variable",varname,"not in standard_vars"))
   }
   
@@ -55,7 +84,12 @@ to_ncvar <- function(varname,dims){
   units = as.character(nc_var$Units) #if the units are a factor the function fails
   longname <- as.character(nc_var$Long.name)
   
-  ncvar <- ncdf4::ncvar_def(name = varname, units = units, longname = longname, dim = dim, -999, prec = "double") 
-  
-  return(ncvar)
+  ncdf4::ncvar_def(
+    name = varname,
+    units = units,
+    longname = longname,
+    dim = dim,
+    missval = -999,
+    prec = "double"
+  )
 } #to_ncvar
