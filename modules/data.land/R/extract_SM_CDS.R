@@ -25,27 +25,25 @@ extract_SM_CDS <- function(site_info,
       "Please install it with: install.packages('sp')")
   }
   #find downloaded files and the corresponding dates.
-  ncfiles <- base::list.files(
+  ncfiles <- list.files(
     in.path,
     pattern = "^surface_soil_moisture\\.[0-9]{4}-[0-9]{2}-[0-9]{2}\\.nc$",
     full.names = TRUE
   )
-  # An explicit format turns an impossible date (e.g. 2000-13-45) into NA
-  # instead of an error. NA never matches a requested date, so such a file is
-  # simply never selected.
-  available.dates <- base::as.Date(base::sub(
+  # An explicit format turns bad dates like 2000-13-45 into NA instead of erroring.
+  # %in% skips these NA dates.
+  available.dates <- as.Date(sub(
     pattern = "^surface_soil_moisture\\.([0-9]{4}-[0-9]{2}-[0-9]{2})\\.nc$",
     replacement = "\\1",
-    x = base::basename(ncfiles)
+    x = basename(ncfiles)
   ), format = "%Y-%m-%d")
   #loop over time points.
   results <- data.frame()
   for (i in seq_along(time.points)) {
     #generate dates within search window.
     dates <- c(seq(lubridate::date(time.points[i]), by = "1 day", length.out = search_window))
-    files.ind.exist <- base::match(dates, available.dates)
-    dates.ind.download <- which(base::is.na(files.ind.exist))
-    files.ind.exist <- files.ind.exist[!base::is.na(files.ind.exist)]
+    dates.ind.download <- which(!(dates %in% available.dates))
+    files.ind.exist <- which(available.dates %in% dates)
     #if there is no nc file downloaded or within the search window.
     if (length(dates.ind.download) > 0) {
       PEcAn.logger::logger.info(paste("The nc files for the following dates were not found.", 
