@@ -1,5 +1,8 @@
 # PEcAn.workflow 1.10.0.9000
 
+## Fixed
+* `do_conversions()` now passes `overwrite.met`, `overwrite.fia` and `overwrite.ic` on to each site when given a MultiSettings. Previously they were silently reset to `FALSE` for every site (#4175).
+
 ## Changed
 * Breaking: `runModule.run.write.configs()` no longer saves `env.samples` to `samples.Rdata`. `run.write.configs()` still reads files that contain it (#4225, @aarmens702-hub).
 * `run.write.configs()` now requires `samples` to contain an `ensemble.samples` (as
