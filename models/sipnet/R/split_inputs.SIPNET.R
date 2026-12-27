@@ -129,7 +129,7 @@ split_sipnet_events <- function(start.time, stop.time, eventfile, overwrite = FA
   # which could cause subtle timezone-related bugs
   dates_in <- as.Date(sprintf("%d-01-01", years_in)) + (doys_in - 1)
   idx_keep <- (dates_in >= start.time) & (dates_in < stop.time)
-  if (length(idx_keep) == 0) {
+  if (!any(idx_keep)) {
     PEcAn.logger::logger.warn("No events to keep, so `events.in` will be empty")
   }
   events_out_str <- events_in_raw[idx_keep]

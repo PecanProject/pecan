@@ -93,3 +93,33 @@ test_that("splitting event files", {
     unname()
   expect_equal(original, combined)
 })
+
+test_that("warns when no events fall in the requested interval", {
+  outdir <- withr::local_tempdir()
+  eventfile <- file.path("data", "events-39011.in")
+
+  old_console <- PEcAn.logger::logger.setUseConsole(
+    console = TRUE,
+    stderr = FALSE
+  )
+  withr::defer(
+    PEcAn.logger::logger.setUseConsole(
+      console = old_console$console,
+      stderr = old_console$stderr
+    )
+  )
+
+  expect_output(
+    split_sipnet_events(
+      start.time = as.Date("2025-01-01"),
+      stop.time = as.Date("2026-01-01"),
+      eventfile = eventfile,
+      outpath = outdir
+    ),
+    "No events to keep"
+  )
+
+  event_output <- list.files(outdir, full.names = TRUE)
+  expect_length(event_output, 1)
+  expect_length(readLines(event_output), 0)
+})
