@@ -4,18 +4,27 @@
 \alias{to_ncvar}
 \title{Define an NCDF variable}
 \usage{
-to_ncvar(varname, dims)
+to_ncvar(varname, dims, var_map = PEcAn.utils::standard_vars)
 }
 \arguments{
 \item{varname}{character vector, standard variable name (must be in PEcAn.utils::standard_vars)}
 
 \item{dims}{list of previously defined ncdims (function will match subset of dims for this variable in standard_vars; can include other dims--enables lapply.)}
+
+\item{var_map}{data frame specifying dimensions, units, and long names for variables. See details.}
 }
 \value{
 ncvar defined according to standard_vars
 }
 \description{
-Define an NCDF variable
+Creates a \code{ncdf4::ncvar4} object with short and long names, units,
+' and dimensions taken from the mapping given in \code{var_map}.
+}
+\details{
+\code{var_map} should be a data frame with at least character columns
+\code{Variable.Name}, \code{Long.name}, \code{Units}, \code{dim1}, \code{dim2}, \code{dim3}, \code{dim4}.
+\code{\link{standard_vars}} is used by default.
+Names and units must not be NA, dims may be.
 }
 \author{
 Anne Thomas

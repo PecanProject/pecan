@@ -4,18 +4,28 @@
 \alias{to_ncdim}
 \title{Make some values into an NCDF dimension variable}
 \usage{
-to_ncdim(dimname, vals)
+to_ncdim(dimname, vals, var_map = PEcAn.utils::standard_vars)
 }
 \arguments{
-\item{dimname}{character vector, standard dimension name (must be in PEcAn.utils::standard_vars)}
+\item{dimname}{character vector, standard dimension name}
 
 \item{vals}{values of dimension; can be single value or vector}
+
+\item{var_map}{data frame specifying dimensions, units, and long names for variables. See details.}
 }
 \value{
 ncdim defined according to standard_vars
 }
 \description{
-Units and longnames are looked up from the \code{\link{standard_vars}} table
+Units and longnames are looked up from \code{var_map}.
+}
+\details{
+\code{var_map} must be a data frame with at least character columns
+\code{Variable.Name}, \code{Long.name}, \code{Units}, \code{Category}, and optionally logical column
+\code{dim_is_unlimited}.
+Missing values are not allowed.
+The value of \code{Category} for the variable of interest must be "Dimension".
+\code{\link{standard_vars}} is used by default.
 }
 \author{
 Anne Thomas
