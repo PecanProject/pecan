@@ -128,6 +128,12 @@ split_sipnet_events <- function(start.time, stop.time, eventfile, overwrite = FA
   # Not using sipnet2datetime here because it returns times with time zones,
   # which could cause subtle timezone-related bugs
   dates_in <- as.Date(sprintf("%d-01-01", years_in)) + (doys_in - 1)
+
+  # SIPNET events are day-based, so discard any time component in the
+  # supplied boundaries before comparing dates.
+  start.time <- as.Date(start.time)
+  stop.time <- as.Date(stop.time)
+
   idx_keep <- (dates_in >= start.time) & (dates_in < stop.time)
   if (length(idx_keep) == 0) {
     PEcAn.logger::logger.warn("No events to keep, so `events.in` will be empty")
