@@ -25,17 +25,25 @@ extract_SM_CDS <- function(site_info,
       "Please install it with: install.packages('sp')")
   }
   #find downloaded files and the corresponding dates.
-  ncfiles <- base::list.files(in.path, full.names = T)
-  available.dates <- ncfiles %>% purrr::map(function(file){
-    base::strsplit(x = file, split = ".", fixed = T)[[1]][2]
-  }) %>% unlist %>% as.Date
+  ncfiles <- list.files(
+    in.path,
+    pattern = "^surface_soil_moisture\\.[0-9]{4}-[0-9]{2}-[0-9]{2}\\.nc$",
+    full.names = TRUE
+  )
+  # An explicit format turns bad dates like 2000-13-45 into NA instead of erroring.
+  # %in% skips these NA dates.
+  available.dates <- as.Date(sub(
+    pattern = "^surface_soil_moisture\\.([0-9]{4}-[0-9]{2}-[0-9]{2})\\.nc$",
+    replacement = "\\1",
+    x = basename(ncfiles)
+  ), format = "%Y-%m-%d")
   #loop over time points.
   results <- data.frame()
   for (i in seq_along(time.points)) {
     #generate dates within search window.
     dates <- c(seq(lubridate::date(time.points[i]), by = "1 day", length.out = search_window))
-    dates.ind.download <- which(!dates%in%available.dates)
-    dates.ind.exist <- which(dates%in%available.dates)
+    dates.ind.download <- which(!(dates %in% available.dates))
+    files.ind.exist <- which(available.dates %in% dates)
     #if there is no nc file downloaded or within the search window.
     if (length(dates.ind.download) > 0) {
       PEcAn.logger::logger.info(paste("The nc files for the following dates were not found.", 
@@ -43,13 +51,13 @@ extract_SM_CDS <- function(site_info,
       #try download if allowed.
       if (allow.download) {
         PEcAn.logger::logger.info("Try download from cds server.")
-        ncfile <- c(ncfiles[dates.ind.exist], PEcAn.data.land::download.SM_CDS(in.path, dates[dates.ind.download])) %>% sort()
+        ncfile <- c(ncfiles[files.ind.exist], PEcAn.data.land::download.SM_CDS(in.path, dates[dates.ind.download])) %>% sort()
       } else {
         PEcAn.logger::logger.info("The download is not enabled, skip to the next time point.")
         next
       }
     } else {
-      ncfile <- ncfiles[dates.ind.exist] %>% sort()
+      ncfile <- ncfiles[files.ind.exist] %>% sort()
     }
     #read nc files.
     PEcAn.logger::logger.info(paste("Extracting nc files for date", time.points[i]))
