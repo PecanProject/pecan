@@ -25,6 +25,7 @@ The following is a list of PEcAn-specific images and reasons why you would want 
   - `docker/web/Dockerfile`
   - The PHP/HTML/JavaScript code for the PEcAn web interface in `web/`
   - `scripts/workflow.R` (also copied into `pecan/base`)
+  - `base/remote/inst/sshtunnel.sh` (also installed in `PEcAn.remote`)
   - `docker/config.docker.php` (the `config.php` file for Docker web instances)
   - `documentation/index_vm.html` (the documentation HTML website)
   - NOTE: Because changes to this code are applied instantly (i.e. do not require compilation or installation), a more effective way to do local development may be to mount the `web/` or other relevant folders as a volume onto the `pecan/web` container.

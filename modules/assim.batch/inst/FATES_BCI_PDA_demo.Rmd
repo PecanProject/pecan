@@ -44,8 +44,7 @@ Code snippet to reopen tunnels if loose the connection and/or have to restart fr
 ```{r}
 ## connection settings
 ## define 'pass' as Google Authenticator current password (string)
-pecan     <- "/home/dietze/pecan"
-sshtunnel <- file.path(pecan,"web","sshtunnel.sh")
+sshtunnel <- system.file("sshtunnel.sh", package = "PEcAn.remote")
 exe_host  <- settings$host$name
 data_host <- settings$host$data_hostname
 user      <- settings$host$user

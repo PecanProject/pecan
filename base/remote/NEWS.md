@@ -1,3 +1,9 @@
+# PEcAn.remote 1.9.1.9000
+
+## Changed
+
+* Relocated `sshtunnel.sh` from `web/` into `PEcAn.remote` (`inst/sshtunnel.sh`); `open_tunnel()` now resolves the default script via `system.file()` and fails fast when the script or `expect` binary is unavailable (#4202).
+
 # PEcAn.remote 1.9.1
 
 * Added keywords and bug reporting URL to DESCRIPTION. No code changes in this release.

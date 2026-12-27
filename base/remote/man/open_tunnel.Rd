@@ -10,7 +10,7 @@ open_tunnel(
   password = NULL,
   tunnel_dir = "~/.pecan/tunnel/",
   wait.time = 15,
-  tunnel_script = "~/pecan/web/sshtunnel.sh"
+  tunnel_script = system.file("sshtunnel.sh", package = "PEcAn.remote")
 )
 }
 \arguments{
