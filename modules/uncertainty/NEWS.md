@@ -1,5 +1,6 @@
 # PEcAn.uncertainty 1.9.0.9000
 
+* New function `read.ensemble.ts.efi()` reads the time series of every ensemble member at every site into the EFI long format that `PEcAn.benchmark::efi_long_to_array()` reads, optionally rolled up to a daily, monthly or yearly mean. It takes the runs from `runs_manifest.csv` rather than `samples.Rdata` (#4348, @aarmens702-hub).
 * `get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
 * `get.ensemble.samples()` now samples parameters jointly by default: each ensemble member takes all parameters of a PFT from one randomly drawn row of that PFT's samples. Set the new argument `independent = TRUE` to sample every parameter independently with `method`, the old default (#4238).
 * `get.ensemble.samples()` matches `param.names` to PFTs by name, not position, and errors when parameters sampled jointly differ in length instead of returning truncated or `NA` draws (#4238).

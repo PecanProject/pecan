@@ -1,9 +1,8 @@
 # extract the salinas socs ensemble to an EFI long-format CSV, the exact same
 # shape 030_extract_sipnet_output.R writes for the statewide run
 # (scenario,datetime,site_id,lat,lon,pft,parameter,variable,variable_type,prediction).
-# the downscaling 030 is hardwired to the statewide output_<scenario> layout, so
-# this lifts its read.output -> monthly roll-up -> long pivot logic and points it
-# at the calibration run's itr/out/ENS-<ens>-<site> layout instead.
+# PEcAn.uncertainty::read.ensemble.ts.efi() reads the members and rolls them up
+# to monthly; this script adds the scenario and the per-site columns.
 #
 # usage:
 #   Rscript extract_salinas_ensemble_output.R [salinas_dir]           # full: all members, 2005-2011
@@ -25,10 +24,7 @@ variables <- c("TotSoilCarb", "AGB")             # SOC pairs with white_salinas 
 out_csv <- file.path(salinas_dir,
                      if (DRY) "ensemble_output_DRY.csv" else "ensemble_output.csv")
 
-no_cores <- max(future::availableCores() - 1, 1)
-future::plan(future::multisession, workers = no_cores)
-
-PEcAn.logger::logger.info("salinas ensemble extraction, dry =", DRY, ", cores =", no_cores)
+PEcAn.logger::logger.info("salinas ensemble extraction, dry =", DRY)
 
 # per-site lat/lon + pft
 site_info <- readr::read_csv(file.path(salinas_dir, "site_info.csv"), show_col_types = FALSE)
@@ -43,22 +39,14 @@ sipnet_to_routing_pft <- function(site_pft) {
   )
 }
 
-# pool (state) vs flux (rate) tag, same source table as 030
-std_vars <- PEcAn.utils::standard_vars
-pool_vars <- std_vars |>
-  dplyr::filter(stringr::str_detect(tolower(Category), "pool")) |>
-  dplyr::pull(Variable.Name)
-flux_vars <- std_vars |>
-  dplyr::filter(stringr::str_detect(tolower(Category), "flux")) |>
-  dplyr::pull(Variable.Name)
-
 # the run registry: runs_manifest.csv holds run_id (ENS-<ens>-<site_id>) + site_id
 manifest <- readr::read_csv(file.path(salinas_dir, "output", itr, "runs_manifest.csv"),
                             show_col_types = FALSE) |>
   dplyr::filter(.data$type == "Ensemble") |>
   dplyr::mutate(
-    # ENS-00001-socs_sys1 -> ens = 00001 (site_id has no dash so this is safe)
-    ens = sub("^ENS-([0-9]+)-.*$", "\\1", .data$run_id),
+    # this run's manifest predates ens_num, so take it from the run id:
+    # ENS-00001-socs_sys1 -> 1 (site_id has no dash so this is safe)
+    ens_num = as.numeric(sub("^ENS-([0-9]+)-.*$", "\\1", .data$run_id)),
     dir = file.path(salinas_dir, "output", itr, "out", .data$run_id)
   )
 
@@ -84,49 +72,29 @@ if (length(missing_dirs) > 0) {
 PEcAn.logger::logger.info(nrow(manifest), " runs, years ", start_year, "-", end_year,
                           ", variables ", paste(variables, collapse = ", "))
 
-# mute read.output's per-file logging for the duration of the parallel read
+# mute read.output's per-file logging for the duration of the read
 logger_level <- PEcAn.logger::logger.setLevel("OFF")
-ens_raw <- furrr::future_pmap_dfr(
-  list(dir = manifest$dir, ens = manifest$ens, site_id = manifest$site_id),
-  function(dir, ens, site_id) {
-    PEcAn.utils::read.output(
-      runid = paste(ens, site_id, sep = "-"),
-      outdir = dir,
-      start.year = start_year,
-      end.year = end_year,
-      variables = variables,
-      dataframe = TRUE,
-      verbose = FALSE
-    ) |>
-      # roll each run to monthly in the worker so memory stays flat (same as 030)
-      dplyr::mutate(datetime = lubridate::floor_date(.data$posix, "month")) |>
-      dplyr::group_by(.data$datetime) |>
-      dplyr::summarise(
-        dplyr::across(tidyr::all_of(variables), ~ mean(.x, na.rm = TRUE)),
-        .groups = "drop"
-      ) |>
-      dplyr::mutate(site_id = .env$site_id, parameter = as.numeric(.env$ens))
-  },
-  .options = furrr::furrr_options(seed = TRUE)
+ens_long <- PEcAn.uncertainty::read.ensemble.ts.efi(
+  pecandir = file.path(salinas_dir, "output", itr),
+  outdir = file.path(salinas_dir, "output", itr, "out"),
+  variables = variables,
+  start.date = paste0(start_year, "-01-01"),
+  end.date = paste0(end_year, "-12-31"),
+  timestep = "month",
+  ens.run.ids = manifest
 )
 PEcAn.logger::logger.setLevel(logger_level)
 
-ens_results <- ens_raw |>
-  dplyr::arrange(.data$parameter, .data$site_id, .data$datetime) |>
-  tidyr::pivot_longer(tidyr::all_of(variables), names_to = "variable", values_to = "prediction") |>
+ens_results <- ens_long |>
   dplyr::left_join(
     site_info |> dplyr::transmute(site_id = as.character(id), lat, lon, sipnet_pft = site.pft),
     by = "site_id"
   ) |>
   dplyr::mutate(
     scenario = scenario,
-    pft = sipnet_to_routing_pft(.data$sipnet_pft),
-    variable_type = dplyr::case_when(
-      variable %in% pool_vars ~ "pool",
-      variable %in% flux_vars ~ "flux",
-      TRUE ~ "unknown"
-    )
+    pft = sipnet_to_routing_pft(.data$sipnet_pft)
   ) |>
+  dplyr::arrange(.data$parameter, .data$site_id, .data$datetime) |>
   dplyr::select(scenario, datetime, site_id, lat, lon, pft,
                 parameter, variable, variable_type, prediction)
 
