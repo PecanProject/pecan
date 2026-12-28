@@ -989,7 +989,7 @@ for(t in seq_len(nt)) { #
       analysis <- as.data.frame(X_a)
     }else{
       
-      if(length(is.na(Pa)) == length(Pa)){
+      if (all(is.na(Pa))) {
         analysis <- mu.a
       }else{
         analysis <- as.data.frame(mvtnorm::rmvnorm(as.numeric(nrow(X)), mu.a, Pa, method = "svd"))
