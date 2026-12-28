@@ -1,6 +1,9 @@
 <!--- Provide a general summary of your changes in the Title above -->
-<!--- Please select appropriate Priority, Status,and Type labels-->
-<!--- If you do not have permission to select labels please state which labels you would like -->
+
+## Issue number
+<!--- External contributors MUST reference the issue number where this change -->
+<!---   was discussed and assigned to you, e.g. "Fixes #1234". -->
+<!--- Pull requests for tasks not assigned to you will be closed automatically. -->
 
 ## Description
 <!--- Describe your changes in detail -->

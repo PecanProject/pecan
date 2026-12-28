@@ -1,0 +1,74 @@
+name: Require Assigned Issue for External PRs
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review]
+
+permissions:
+  issues: read
+  pull-requests: write
+
+jobs:
+  check-issue-assignment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check contributor permission and issue assignment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            const { owner, repo } = context.repo;
+
+            // Allow core team / collaborators with write+ access
+            const perm = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner,
+              repo,
+              username: author
+            });
+            if (['admin', 'write'].includes(perm.data.permission)) {
+              core.info(`Allowing PR from ${author} (permission: ${perm.data.permission})`);
+              return;
+            }
+
+            // Look for an issue reference in the PR body or title
+            const text = `${pr.title || ''}\n${pr.body || ''}`;
+            //const match = text.match(/(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)/i);
+            const match = text.match(/#(\d+)/);
+
+            if (!match) {
+              await github.rest.pulls.update({ owner, repo, pull_number: pr.number, state: 'closed' });
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: `@${author} Thanks for the contribution! We only accept pull requests after issue assignment. Please reference the issue number this is part of (e.g., \`#123\`) and check that it is assigned to you before opening a pull request.`
+              });
+              return;
+            }
+
+            const issueNumber = parseInt(match[1], 10);
+            let issue;
+            try {
+              const res = await github.rest.issues.get({ owner, repo, issue_number: issueNumber });
+              issue = res.data;
+            } catch (err) {
+              issue = null;
+            }
+
+            const isAssigned = Boolean(
+              issue &&
+              !issue.pull_request &&
+              Array.isArray(issue.assignees) &&
+              issue.assignees.some(u => u.login.toLowerCase() === author.toLowerCase())
+            );
+
+            if (!isAssigned) {
+              await github.rest.pulls.update({ owner, repo, pull_number: pr.number, state: 'closed' });
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: `@${author} Pull requests from contributors without write access require being **assigned** to issue #${issueNumber} first. Please comment on #${issueNumber} to request assignment before submitting code.`
+              });
+            }
