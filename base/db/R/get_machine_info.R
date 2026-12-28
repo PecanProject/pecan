@@ -18,7 +18,7 @@ get_machine_info <- function(host, input.args, input.id = NULL, con = NULL) {
     return(NULL)
   }
 
-  if (is.na(input.id) || is.null(input.id)) {
+  if (is.null(input.id) || is.na(input.id)) {
     input <- dbfile <- NULL
   } else {
     input <- db.query(paste("SELECT * from inputs where id =", input.id), con)
