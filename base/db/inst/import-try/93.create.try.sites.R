@@ -87,7 +87,7 @@ for(r in 1:nrow(try.sites)){
     ## Create new site from centroid
     sitename <- try.sites[r, try.site.id]
     notes <- try.sites[r, notes]
-    bety.side.id <- db.query(sprintf(insert.query.string, sitename, notes, site.lon, site.lat, user_id), con)$id
+    bety.site.id <- as.character(db.query(sprintf(insert.query.string, sitename, notes, site.lon, site.lat, user_id), con)$id)
   }
   # Append "site_id" to try.sites
   set(try.sites, i=r, j=bety.site.index, value=bety.site.id)
