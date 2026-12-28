@@ -1,5 +1,6 @@
 # PEcAn.settings 1.9.1.9000
 
+* `addSecrets()` no longer overwrites database sections the settings already have with the ones in `~/.pecan.xml`, and now marks secrets as added so later calls skip unless `force = TRUE` (#4235, @aarmens702-hub).
 * `createSitegroupMultiSettings(..., nSites = <n>)` now subsets correctly when given one site whose ID is numeric (#4318).
 * `check.bety.version()` now emits its intended warning when the database has migrations unknown to this release. Previously it called `any()` on a character vector, which produced a coercion warning and then an error.
 * New function `future_papply()` is an experimental rewrite of `papply()` that runs in parallel when your session configures it
