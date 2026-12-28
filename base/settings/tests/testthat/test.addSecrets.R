@@ -78,11 +78,15 @@ test_that("`addSecrets` keeps database sections the settings already have", {
 })
 
 test_that("`addSecrets` marks secrets as added, so a second call skips", {
-  mocked_xmlToList_result <- list(
-    database = list(bety = list(user = "from_pecan_xml"))
-  )
+  reads <- 0
   mockery::stub(addSecrets, 'file.exists', TRUE)
-  mockery::stub(addSecrets, 'xmlToList', mocked_xmlToList_result)
-  updated_settings <- addSecrets(list())
-  expect_true(updated_settings$settings.info$secrets.added)
+  mockery::stub(addSecrets, 'xmlToList', function(...) {
+    reads <<- reads + 1
+    list(database = list(bety = list(user = "from_pecan_xml")))
+  })
+  once <- addSecrets(list())
+  expect_true(once$settings.info$secrets.added)
+  twice <- addSecrets(once)
+  expect_equal(twice, once)
+  expect_equal(reads, 1)
 })
