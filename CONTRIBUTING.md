@@ -120,7 +120,8 @@ git push -u origin GH-issuenumber-title-of-issue
 
 Because every PR requires time from project maintainers as well as from you, we limit new contributors to a maximum of 3 pull requests under review at a time.
 Please prioritize work that gets existing PRs merged (e.g. responding to review comments, fixing text failures) over opening new ones.
-
+ Furthermore, we ask that new contributors only work on Issues that have been assigned to them and that PRs reference the assigned issue. Due to the increased volume of new PRs, PRs that do not reference an assigned Issue will be closed automatically.
+ 
 ### Reviewing and merging PRs
 
 In general, reviewers should favor approving a PR once it improves the overall code health of the system being worked on, even if the PR isn’t perfect.
