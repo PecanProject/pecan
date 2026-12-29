@@ -93,7 +93,7 @@ Another example is `ED2_git`, referring to the latest `git` version of the ED2 m
 ### RabbitMQ configuration in Dockerfiles {#rabbitmq-dockerfile}
 
 As described in the ["consumer"](#rabbitmq-basics-receiver) section, our standard RabbitMQ receiver script is configured using three environment variables: `RABBITMQ_URI`, `RABBITMQ_QUEUE`, and `APPLICATION`.
-Therefore, configuring a container to work with PEcAn's RabbitMQ instance requires setting these three variables in the Dockerfile using an [`ENV`](https://docs.docker.com/engine/reference/builder/#env) statement.
+Therefore, configuring a container to work with PEcAn's RabbitMQ instance requires setting these three variables in the Dockerfile using an [`ENV`](https://docs.docker.com/reference/dockerfile/#env) statement.
 
 For example, this excerpt from `docker/base/Dockerfile.executor` (for the `pecan/executor` image responsible for the PEcAn workflow) sets these variables as follows:
 
@@ -104,7 +104,7 @@ ENV RABBITMQ_URI="amqp://guest:guest@rabbitmq/%2F" \
 ```
 
 Similarly, this excerpt from `docker/models/Dockerfile.sipnet` (which builds the SIPNET model image) is a typical example for a model image.
-Note the use of [`ARG`](https://docs.docker.com/engine/reference/builder/#arg) here to specify a default version model version of 136 while allowing this to be configurable (via `--build-arg MODEL_VERSION=X`) at build time:
+Note the use of [`ARG`](https://docs.docker.com/reference/dockerfile/#arg) here to specify a default version model version of 136 while allowing this to be configurable (via `--build-arg MODEL_VERSION=X`) at build time:
 
 ```dockerfile
 ARG MODEL_VERSION=136

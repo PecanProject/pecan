@@ -36,7 +36,7 @@ However, you can force the script to build `pecan/depends` as well by setting th
 The following instructions provide details on how to build each image individually.
 
 To build an image locally, use the `docker build` command as described below.
-For more details, see `docker build --help` or the [online Docker build documentation](https://docs.docker.com/engine/reference/commandline/build/).
+For more details, see `docker build --help` or the [online Docker build documentation](https://docs.docker.com/reference/cli/docker/image/build/).
 
 First, in a terminal window, navigate (`cd`) into the PEcAn source code root directory.
 From there, the general syntax for building an image looks like the following:
@@ -97,7 +97,7 @@ NOTE: All commands assume you are working from the PEcAn source code root direct
    This will mount the current directory `.` to the `/pecan` directory in the `executor` container.
    The special `docker-compose.override.yml` file is read automatically by `docker-compose` and overrides or extends any instructions set in the original `docker-compose.yml` file.
    It provides a convenient way to host server-specific configurations without having to modify the project-wide (and version-controlled) default configuration.
-   For more details, see the [Docker Compose documentation](https://docs.docker.com/compose/extends/).
+   For more details, see the [Docker Compose documentation](https://docs.docker.com/compose/how-tos/multiple-compose-files/extends/).
    
 2. Update your PEcAn Docker stack with `docker-compose up -d`.
    If the stack is already running, this should only restart your `executor` instance while leaving the remaining containers running.
