@@ -57,10 +57,9 @@ def rank_histogram(members, obs, n_bins=None):
     Rank of the observation within the ensemble, per valid cell.
 
     Returns (counts, edges): `counts` has length n_members + 1 (the number of
-    possible ranks), giving how many observations fell at each rank. Ties are
-    broken by adding a small uniform jitter, the standard treatment so ties do
-    not artificially pile up at one rank. The jitter uses a fixed seed so the
-    result is reproducible.
+    possible ranks), giving how many observations fell at each rank. If the
+    observation ties with ensemble members, its rank among those tied values
+    is chosen uniformly at random. A fixed seed makes the result reproducible.
     """
     members = np.asarray(members, dtype=float)
     obs = np.asarray(obs, dtype=float)
@@ -71,10 +70,13 @@ def rank_histogram(members, obs, n_bins=None):
     o = obs[mask]
 
     rng = np.random.default_rng(0)
-    jitter = rng.uniform(-1e-9, 1e-9, size=m.shape)
-    mj = m + jitter
-    oj = o + rng.uniform(-1e-9, 1e-9, size=o.shape)
-    ranks = (mj < oj).sum(axis=0)
+    below = (m < o).sum(axis=0)
+    tied = (m == o).sum(axis=0)
+
+    # The observation is exchangeable with the members it ties, so each of
+    # tied + 1 positions is equally likely. Avoid numerical jitter, which can
+    # round away at large magnitudes and collapse every tie onto one rank.
+    ranks = below + rng.integers(0, tied + 1)
 
     counts = np.bincount(ranks, minlength=n + 1)
     edges = np.arange(n + 2)

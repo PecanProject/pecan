@@ -53,6 +53,26 @@ def test_rank_histogram_shapes():
     assert middle > 3 * ends, f"underconfident not dome: mid={middle} ends={ends:.0f}"
     print("rank_histogram: calibrated flat, overconfident U, underconfident dome  OK")
 
+def test_rank_histogram_large_ties():
+    # Fixed-size jitter rounds away at this magnitude, collapsing all tied
+    # ranks onto zero. Exact tie handling must still produce a flat histogram.
+    members = np.full((10, 10000), 1e8)
+    obs = np.full(10000, 1e8)
+    counts, _ = ec.rank_histogram(members, obs)
+
+    assert counts.sum() == obs.size
+    assert np.all(counts > 0), (
+        f"large tied values produced empty ranks: {counts}"
+    )
+    assert np.allclose(
+        counts,
+        obs.size / len(counts),
+        rtol=0.15,
+    ), counts
+
+    print(
+        "rank_histogram: large tied values produce a flat histogram  OK"
+    )
 
 def test_spread_skill_ratio():
     m, o = make_case("calibrated")
@@ -164,6 +184,7 @@ def test_partial_member_coverage():
 
 if __name__ == "__main__":
     test_rank_histogram_shapes()
+    test_rank_histogram_large_ties()
     test_spread_skill_ratio()
     test_coverage()
     test_reliability_diagonal()
