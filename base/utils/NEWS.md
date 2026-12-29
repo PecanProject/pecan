@@ -2,6 +2,8 @@
 
 ## Fixed
 
+* `nc_write_varfiles()` now warns and returns `NULL` instead of failing when `nc_dir` contains no NetCDF files (#4349, @parth-951).
+
 * `robustly()` no longer ignores its `timeout` argument (#4280).
 
 * `nc_merge_all_sites_by_year()` now preserves ensemble member and timestep assignments when merging multiple members (#4251). Previously merged annual files must be regenerated from the original model outputs.

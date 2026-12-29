@@ -32,3 +32,21 @@ test_that("nc_write_varfiles", {
   expect_true(file.exists(vars_file))
   expect_equal(readLines(vars_file), c("a a", "b b", "c c"))
 })
+
+test_that("nc_write_varfiles warns and returns NULL on empty directory", {
+  empty_dir <- withr::local_tempdir()
+
+  expect_warning(
+    res_collected <- nc_write_varfiles(empty_dir, write_mode = "collected"),
+    "No NetCDF files found"
+  )
+  expect_null(res_collected)
+  expect_false(file.exists(file.path(empty_dir, "nc_vars.txt")))
+
+  expect_warning(
+    res_paired <- nc_write_varfiles(empty_dir, write_mode = "paired"),
+    "No NetCDF files found"
+  )
+  expect_null(res_paired)
+  expect_length(list.files(empty_dir), 0)
+})
