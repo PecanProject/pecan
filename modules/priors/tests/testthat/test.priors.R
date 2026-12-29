@@ -29,6 +29,22 @@ test_that("create.density.df works on both stated distribution and samples", {
   expect_equal(nrow(prior.df), 1000)
 })
 
+test_that("create.density.df respects a custom n", {
+  samp.df <- create.density.df(samps = stats::qnorm(1:100 / 101), n = 50)
+  expect_equal(nrow(samp.df), 50)
+
+  prior.df <- create.density.df(distribution = list("norm", 0, 1), n = 50)
+  expect_equal(nrow(prior.df), 50)
+
+  skip_if_not_installed("PEcAn.utils")
+  zero.df <- create.density.df(
+    samps = stats::qnorm(1:100 / 101),
+    zero.bounded = TRUE,
+    n = 50
+  )
+  expect_equal(nrow(zero.df), 51)
+})
+
 test_that("get.quantiles.from.density works", {
   samp.df <- create.density.df(samps = stats::qnorm(1:100 / 101), n = 1000)
   test.q <- get.quantiles.from.density(samp.df, quantiles = c(0.25, 0.5, 0.75))
