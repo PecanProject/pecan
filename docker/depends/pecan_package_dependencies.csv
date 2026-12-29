@@ -5,6 +5,7 @@
 "abind",">= 1.4.5","models/ed","Imports",FALSE
 "abind",">= 1.4.5","modules/data.atmosphere","Imports",FALSE
 "amerifluxr","*","modules/data.atmosphere","Imports",FALSE
+"arrow","*","modules/assim.sequential","Suggests",FALSE
 "arrow","*","modules/data.atmosphere","Imports",FALSE
 "arrow","*","modules/data.land","Imports",FALSE
 "assertthat","*","models/ed","Imports",FALSE
@@ -13,6 +14,7 @@
 "BayesianTools","*","modules/rtm","Imports",FALSE
 "BioCro","*","models/biocro","Suggests",FALSE
 "bit64","*","base/db","Suggests",FALSE
+"caret","*","modules/assim.sequential","Suggests",FALSE
 "coda","*","models/maespa","Suggests",FALSE
 "coda","*","models/sipnet","Suggests",FALSE
 "coda","*","modules/assim.sequential","Imports",FALSE
@@ -34,6 +36,7 @@
 "data.table","*","base/utils","Suggests",FALSE
 "data.table","*","base/visualization","Imports",FALSE
 "data.table","*","models/biocro","Imports",FALSE
+"data.table","*","modules/assim.sequential","Suggests",FALSE
 "data.table","*","modules/data.remote","Suggests",FALSE
 "dataone","*","modules/data.land","Suggests",FALSE
 "datapack","*","modules/data.land","Suggests",FALSE
@@ -146,6 +149,7 @@
 "jsonlite","*","models/peprmt","Imports",FALSE
 "jsonlite","*","models/sipnet","Imports",FALSE
 "jsonlite","*","models/stics","Imports",FALSE
+"jsonlite","*","modules/assim.sequential","Suggests",FALSE
 "jsonlite","*","modules/data.atmosphere","Imports",FALSE
 "jsonlite","*","modules/data.land","Suggests",FALSE
 "jsonlite","*","modules/data.remote","Suggests",FALSE
