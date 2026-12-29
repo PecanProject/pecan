@@ -58,9 +58,10 @@ def rank_histogram(members, obs, n_bins=None):
 
     Returns (counts, edges): `counts` has length n_members + 1 (the number of
     possible ranks), giving how many observations fell at each rank. Ties are
-    broken by adding a small uniform jitter, the standard treatment so ties do
-    not artificially pile up at one rank. The jitter uses a fixed seed so the
-    result is reproducible.
+    broken by randomly selecting the observation's position among its tied
+    members, so ties do not artificially pile up at one rank and the result
+    does not depend on floating-point jitter. A fixed seed makes the result
+    reproducible.
     """
     members = np.asarray(members, dtype=float)
     obs = np.asarray(obs, dtype=float)
@@ -70,11 +71,10 @@ def rank_histogram(members, obs, n_bins=None):
     m = members[:, mask]
     o = obs[mask]
 
+    below = np.sum(m < o, axis=0)
+    equal = np.sum(m == o, axis=0)
     rng = np.random.default_rng(0)
-    jitter = rng.uniform(-1e-9, 1e-9, size=m.shape)
-    mj = m + jitter
-    oj = o + rng.uniform(-1e-9, 1e-9, size=o.shape)
-    ranks = (mj < oj).sum(axis=0)
+    ranks = below + rng.integers(0, equal + 1)
 
     counts = np.bincount(ranks, minlength=n + 1)
     edges = np.arange(n + 2)

@@ -10,6 +10,8 @@ PEcAn.benchmark is now distributed under the BSD three-clause license instead of
 
 ## Fixed
 
+* Fixed `rank_histogram()` in `inst/ilamb/calibration/ensemble_calibration.py` so ties at large magnitudes are distributed across possible ranks instead of all being assigned to rank 0 (#4395).
+
 * `metric_PPMC()`: added `use = "pairwise.complete.obs"` to `stats::cor()` so the Pearson correlation is computed on available pairs rather than returning `NA` whenever any observation is missing. This matches the behaviour of `metric_cor()` in the same package.
 
 * Improved clarity of code examples that are not run at check time.

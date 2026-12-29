@@ -100,6 +100,30 @@ def test_nan_handling():
     print("nan_handling: masks missing obs and member cells correctly  OK")
 
 
+def test_rank_histogram_ties_at_large_magnitude():
+    """
+    Tied values must be distributed across all possible ranks even when their
+    magnitude makes a fixed floating-point jitter vanish.
+    """
+    n_members = 10
+    n_cells = 10000
+    m = np.full((n_members, n_cells), 1e8)
+    o = np.full(n_cells, 1e8)
+    counts, _ = ec.rank_histogram(m, o)
+    assert counts.sum() == n_cells
+    assert counts.min() > 0, f"some ranks empty for large tied values: {counts}"
+    expected = n_cells / (n_members + 1)
+    assert np.all(np.abs(counts - expected) < 150), f"tie ranks not balanced: {counts}"
+
+    # A tie with only some members should only allow the tied range of ranks.
+    m = np.vstack([np.zeros(n_cells), np.full(n_cells, 2.0), np.full(n_cells, 4.0)])
+    o = np.full(n_cells, 2.0)
+    counts, _ = ec.rank_histogram(m, o)
+    assert counts[0] == 0 and counts[3:].sum() == 0, f"rank outside tied range: {counts}"
+    assert counts[1] + counts[2] == n_cells
+    assert counts[1] > 0 and counts[2] > 0, f"tied ranks not both used: {counts}"
+
+
 def test_member_count_robustness():
     """
     A calibrated ensemble should score as calibrated regardless of how many
@@ -168,6 +192,7 @@ if __name__ == "__main__":
     test_coverage()
     test_reliability_diagonal()
     test_nan_handling()
+    test_rank_histogram_ties_at_large_magnitude()
     test_member_count_robustness()
     test_partial_member_coverage()
     print("\nAll calibration tests passed.")
