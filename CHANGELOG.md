@@ -49,6 +49,7 @@ For more information about this file see also [Keep a Changelog](http://keepacha
 
 ### Fixed
 - Fixed precipitation rate conversion in `PEcAn.data.atmosphere::met2CF.csv()` for inputs declared per hour or per half-hour (#4298).
+- `PEcAn.data.atmosphere::met2CF.csv()` no longer fails when precipitation is given in `kg m-2 s-1`, `mm s-1`, or another unit that converts directly to `kg m-2 s-1` (#4400).
 - `PEcAn.uncertainty::get.gi.phii()` no longer errors when `maxn` is omitted (#4326).
 - `PEcAn.uncertainty::get.ensemble.samples()` now accepts the documented `"torus"` sampling method (#4236).
 - `PEcAn.settings::createSitegroupMultiSettings()` with non-NULL `nSite` no longer treats a single numeric site_id as the number of sites to choose from (#4318).
