@@ -146,6 +146,15 @@ test_that("mstmipvar works with args specified", {
                   "ncvar4")
 })
 
+test_that("mstmipvar logs only the dimensions it does not know", {
+  # NPP is (lon, lat, time): every dimension is known
+  expect_length(capture.output(invisible(mstmipvar("NPP")), type = "message"), 0)
+
+  # time_bnds is (time, hist_interval): only hist_interval is unknown
+  log <- paste(capture.output(invisible(mstmipvar("time_bnds")), type = "message"), collapse = " ")
+  expect_match(log, "Don't know dimension\\(s\\) hist_interval for variable time_bnds")
+})
+
 # doesn't work because PEcAn.logger doesn't use message()
 # test_that("mstmipvar prints message with unknown var", {
 #   expect_message(
