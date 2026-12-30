@@ -541,7 +541,9 @@ met2CF.csv <- function(in.path, in.prefix, outfolder, start_date, end_date, form
         `kg m-2 hr-1` = {
           rain <- PEcAn.utils::ud_convert(rain, rain.units, "kg m-2 s-1")
           "kg m-2 s-1"
-        })
+        },
+        `mm s-1` = "kg m-2 s-1", # 1 mm of water is 1 kg m-2
+        rain.units)
         ncdf4::ncvar_put(
           nc,
           varid = precip.var,

@@ -7,6 +7,7 @@ PEcAn.data.atmosphere is now distributed under the BSD 3-clause license instead 
 ## Fixed
 
 * `met2CF.csv()` was treating hourly and half-hourly precipitation rates as if they were total accumulations; it now uses the time units given in the CSV metadata (#4298).
+* `met2CF.csv()` no longer fails when precipitation is given in `kg m-2 s-1`, `mm s-1`, or another unit that converts directly to `kg m-2 s-1` (#4400).
 * `download.AmerifluxLBL` now reads the first and last timestamps correctly when the output folder path contains spaces (#4266, @Sumeetd04).
 * `split_wind()` now reads wind direction units from the NetCDF file so it can write eastward and northward wind components for directions in degrees or radians (#4265).
 * `align.met()` now correctly calculates output timesteps in cases where the source data is at a coarser time step than the training data and `align == "repeat"` (#4012, @anshul23102).

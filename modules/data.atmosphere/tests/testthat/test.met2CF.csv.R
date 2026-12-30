@@ -72,7 +72,8 @@ test_that("met2CF.csv gives the same flux for equivalent depths and rates", {
     depth_mm <- 3.6 * minutes / 60
     wet_values <- c(
       mm = depth_mm, m = depth_mm / 1000, `in` = depth_mm / 25.4,
-      `mm h-1` = 3.6, `kg m-2 (30 minute)-1` = 1.8, `kg m-2 hr-1` = 3.6
+      `mm h-1` = 3.6, `kg m-2 (30 minute)-1` = 1.8, `kg m-2 hr-1` = 3.6,
+      `mm s-1` = 0.001, `kg m-2 s-1` = 0.001, `g m-2 s-1` = 1
     )
     for (unit in names(wet_values)) {
       work <- withr::local_tempdir()
