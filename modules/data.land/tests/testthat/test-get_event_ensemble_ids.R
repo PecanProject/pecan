@@ -27,12 +27,12 @@ test_that("ensemble ids come back sorted on their number", {
   # SELECT DISTINCT alone returned a different order from call to call
   for (i in 1:5) {
     ids <- get_event_ensemble_ids(parquet_dir = dir)
-    expect_equal(
+    expect_identical(
       ids$irrigation,
       c("irr_ens_001", "irr_ens_2", "irr_ens_10", "irr_ens_999", "irr_ens_1000")
     )
-    expect_equal(ids$planting, c(1L, 2L, 10L, 20L, 100L))
-    expect_equal(ids$harvest, "_NO_EVENT_ENSEMBLE")
+    expect_identical(ids$planting, c(1L, 2L, 10L, 20L, 100L))
+    expect_identical(ids$harvest, "_NO_EVENT_ENSEMBLE")
   }
 })
 
@@ -52,7 +52,7 @@ test_that("ties and ids without a number sort byte by byte, whatever the locale"
     ),
     file.path(dir, "tillage.parquet")
   )
-  expect_equal(
+  expect_identical(
     get_event_ensemble_ids(parquet_dir = dir)$tillage,
     c("a_2", "b_2", "ens_10", "Base", "alt")
   )
