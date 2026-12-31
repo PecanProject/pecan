@@ -54,13 +54,13 @@ get_event_ensemble_ids <- function(
       results[[event_type]] <- NO_EVENT_ENSEMBLE
       next
     }
-    results[[event_type]] <- glue::glue(
-      "SELECT DISTINCT event_member_id FROM read_parquet('{fname}')"
-    ) |>
-      dplyr::sql() |>
-      dplyr::tbl(src = conn) |>
-      dplyr::pull("event_member_id") |>
-      sort_event_member_ids()
+    # Query through DBI, not dplyr::tbl(): some dbplyr versions render the
+    # query as an unparenthesised subquery that DuckDB cannot parse
+    ids <- DBI::dbGetQuery(
+      conn,
+      glue::glue("SELECT DISTINCT event_member_id FROM read_parquet('{fname}')")
+    )[["event_member_id"]]
+    results[[event_type]] <- sort_event_member_ids(ids)
   }
   results
 }
