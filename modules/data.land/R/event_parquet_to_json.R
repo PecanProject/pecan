@@ -20,12 +20,24 @@ get_event_paths <- function(event_paths, parquet_dir = NULL) {
   event_paths
 }
 
+# SELECT DISTINCT returns the ids in whatever order DuckDB's threads finish,
+# which changes from call to call. Sort them on their trailing number, so
+# "ens_1000" comes after "ens_999", then on the whole id compared byte by byte,
+# so the order does not depend on the locale.
+sort_event_member_ids <- function(ids) {
+  num <- if (is.numeric(ids)) ids else as.numeric(sub("^.*[^0-9]", "", ids))
+  ids[order(num, ids, method = "radix")]
+}
+
 #' Efficiently extract unique event IDs from parquet files
 #'
 #' @inheritParams event_parquet_to_json
 #'
 #' @return Named list of unique ensemble IDs for each event type. Names
-#' correspond to event types.
+#' correspond to event types. The IDs of each event type are sorted on their
+#' trailing number (`ens_2` before `ens_10`), then byte by byte, so every call
+#' returns them in the same order whatever the locale. IDs without a trailing
+#' number come last.
 #' @export
 get_event_ensemble_ids <- function(
   event_paths,
@@ -42,12 +54,13 @@ get_event_ensemble_ids <- function(
       results[[event_type]] <- NO_EVENT_ENSEMBLE
       next
     }
-    results[[event_type]] <- glue::glue(
-      "SELECT DISTINCT event_member_id FROM read_parquet('{fname}')"
-    ) |>
-      dplyr::sql() |>
-      dplyr::tbl(src = conn) |>
-      dplyr::pull("event_member_id")
+    # Query through DBI, not dplyr::tbl(): some dbplyr versions render the
+    # query as an unparenthesised subquery that DuckDB cannot parse
+    ids <- DBI::dbGetQuery(
+      conn,
+      glue::glue("SELECT DISTINCT event_member_id FROM read_parquet('{fname}')")
+    )[["event_member_id"]]
+    results[[event_type]] <- sort_event_member_ids(ids)
   }
   results
 }
