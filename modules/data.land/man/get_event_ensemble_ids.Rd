@@ -19,7 +19,10 @@ a directory of PEcAn standard event files. Each file or folder must be named
 }
 \value{
 Named list of unique ensemble IDs for each event type. Names
-correspond to event types.
+correspond to event types. The IDs of each event type are sorted on their
+trailing number (`ens_2` before `ens_10`), then byte by byte, so every call
+returns them in the same order whatever the locale. IDs without a trailing
+number come last.
 }
 \description{
 Efficiently extract unique event IDs from parquet files

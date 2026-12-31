@@ -6,6 +6,7 @@
 
 ## Fixed
 
+* `get_event_ensemble_ids()` now returns each event type's ensemble IDs sorted on their trailing number, then byte by byte, instead of in the arbitrary order of DuckDB's `SELECT DISTINCT`, so ensemble manifests built from it pair the same event members on every run.
 * `soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions. It previously looked them up by name in an unnamed vector and returned `NA` for texture and the Cosby hydraulic parameters.
 * `eto_to_etc_bism()` correctly anchors planting and harvest dates across the new year for overwinter crops in date mode. (#4125)
 * `soil2netcdf()` no longer drops depth information for soils with only one layer. (#3785)
