@@ -241,12 +241,9 @@ met2model.SIPNET <- function(in.path,
         soilT_prev <- utils::tail(soilT, 1)
       } else {
         if (is.null(soil_site)) {
-          soil_site <- tryCatch(
+          soil_site <- withCallingHandlers(
             sipnet_soil_site(pfr_sites),
-            error = function(e) {
-              ncdf4::nc_close(nc)
-              stop(e)
-            }
+            error = function(e) ncdf4::nc_close(nc)
           )
         }
         Tair_eff <- Tair_C
@@ -259,15 +256,15 @@ met2model.SIPNET <- function(in.path,
         tau_days <- 15
         if (!is.na(soil_site$permafrost) && !is.na(soil_site$sand_pct)) {
           # Regressions of site-level fitted response times (days) on
-          # latitude (degrees north) and sand content (%) by permafrost class.
+          # absolute latitude (degrees) and sand content (%) by permafrost class.
           tau_days <- if (soil_site$permafrost) {
-            -89.857348 + 1.471765 * lat - 0.040394 * soil_site$sand_pct
+            -89.857348 + 1.471765 * abs(lat) - 0.040394 * soil_site$sand_pct
           } else {
-            -19.822558 + 0.691479 * lat + 0.035727 * soil_site$sand_pct
+            -19.822558 + 0.691479 * abs(lat) + 0.035727 * soil_site$sand_pct
           }
           if (length(tau_days) != 1L || !is.finite(tau_days)) {
             ncdf4::nc_close(nc)
-            stop("Expected a single finite soil temperature response time.", call. = FALSE)
+            PEcAn.logger::logger.severe("Expected a single finite soil temperature response time.")
           }
           # The three-hour lower bound keeps the fitted response time positive.
           if (tau_days < 0.125) {
@@ -321,32 +318,16 @@ met2model.SIPNET <- function(in.path,
     }
     
     ## build time variables (year, month, day of year)
-    steps_per_day <- as.integer(
-      round(seconds_per_day / dt)
-    )
-    hour_sequence <- seq(
-      from = 0,
-      by = 24 / steps_per_day,
-      length.out = steps_per_day
-    )
-    nyr <- floor(
-      length(sec) /
-        seconds_per_day /
-        365 *
-        dt
-    )
+    steps_per_day <- as.integer(tstep)
+    # Anchor both ends of the day and omit the next day's midnight.
+    hour_sequence <- seq(from = 0, to = 24, length.out = steps_per_day + 1L)[seq_len(steps_per_day)]
+    nyr <- length(sec) %/% (365L * steps_per_day)
     yr <- NULL
     doy <- NULL
     hr <- NULL
     for (y in year + 1:nyr - 1) {
-      ytmp <- rep(
-        y,
-        diy * steps_per_day
-      )
-      dtmp <- rep(
-        seq_len(diy),
-        each = steps_per_day
-      )
+      ytmp <- rep(y, diy * steps_per_day)
+      dtmp <- rep(seq_len(diy), each = steps_per_day)
       if (is.null(yr)) {
         yr <- ytmp
         doy <- dtmp
@@ -359,43 +340,10 @@ met2model.SIPNET <- function(in.path,
       rng <- length(doy) - length(ytmp):1 + 1
       if (!all(rng >= 0)) {
         skip <- TRUE
-        PEcAn.logger::logger.warn(
-          paste(
-            year,
-            "is not a complete year and will not be included"
-          )
-        )
+        PEcAn.logger::logger.warn(paste(year, "is not a complete year and will not be included"))
         break
       }
-      hr[rng] <- rep(
-        hour_sequence,
-        length.out = length(rng)
-      )
-    }
-    if (length(yr) < length(sec)) {
-      rng <- (length(yr) + 1):length(sec)
-      if (!all(rng >= 0)) {
-        skip <- TRUE
-        PEcAn.logger::logger.warn(
-          paste(
-            year,
-            "is not a complete year and will not be included"
-          )
-        )
-        break
-      }
-      yr[rng] <- rep(
-        y + 1,
-        length(rng)
-      )
-      doy[rng] <- rep(
-        1:366,
-        each = steps_per_day
-      )[1:length(rng)]
-      hr[rng] <- rep(
-        hour_sequence,
-        length.out = length(rng)
-      )
+      hr[rng] <- rep(hour_sequence, length.out = length(rng))
     }
     if (length(yr) < length(sec)) {
       rng <- (length(yr) + 1):length(sec)
@@ -405,8 +353,8 @@ met2model.SIPNET <- function(in.path,
         break
       }
       yr[rng] <- rep(y + 1, length(rng))
-      doy[rng] <- rep(1:366, each = seconds_per_day / dt)[1:length(rng)]
-      hr[rng] <- rep(seq(0, length = seconds_per_day / dt, by = dt/seconds_per_day * 24), 366)[1:length(rng)]
+      doy[rng] <- rep(1:366, each = steps_per_day)[seq_along(rng)]
+      hr[rng] <- rep(hour_sequence, length.out = length(rng))
     }
     if (skip) {
       PEcAn.logger::logger.info("Skipping to next year")
@@ -533,11 +481,11 @@ sipnet_soil_site <- function(pfr_sites) {
   }
   if (!is.data.frame(pfr_sites) || nrow(pfr_sites) != 1L ||
       !all(c("index", "is_permafrost") %in% names(pfr_sites))) {
-    stop("`pfr_sites` must contain one row with index and is_permafrost.", call. = FALSE)
+    PEcAn.logger::logger.severe("`pfr_sites` must contain one row with index and is_permafrost.")
   }
   flag <- pfr_sites[["is_permafrost"]]
   if (!is.logical(flag) || length(flag) != 1L) {
-    stop("`is_permafrost` must be logical.", call. = FALSE)
+    PEcAn.logger::logger.severe("`is_permafrost` must be logical.")
   }
   sand <- pfr_sites[["sand_pct"]]
   if (is.null(sand) || identical(sand, NA)) {
@@ -545,7 +493,7 @@ sipnet_soil_site <- function(pfr_sites) {
   }
   if (!is.numeric(sand) || length(sand) != 1L ||
       (!is.na(sand) && (sand < 0 || sand > 100))) {
-    stop("`sand_pct` must be a numeric percentage from 0 to 100 or NA.", call. = FALSE)
+    PEcAn.logger::logger.severe("`sand_pct` must be a numeric percentage from 0 to 100 or NA.")
   }
   list(permafrost = flag, sand_pct = sand)
 }

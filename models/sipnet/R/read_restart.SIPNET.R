@@ -17,20 +17,9 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
   forecast <- list()
   params$restart <-c() #state.vars not in var.names will be added here
   #SIPNET inital states refer to models/sipnet/inst/template.param
-  state.vars <- c(
-    "SWE",
-    "SoilMoist",
-    "SoilMoistFrac",
-    "AbvGrndWood",
-    "NEE",
-    "Qle",
-    "TotSoilCarb",
-    "LAI",
-    "litter_carbon_content",
-    "fine_root_carbon_content",
-    "coarse_root_carbon_content",
-    "litter_mass_content_of_water"
-  )
+  state.vars <- c("SWE", "SoilMoist", "SoilMoistFrac", "AbvGrndWood", "NEE", "Qle", "TotSoilCarb", "LAI",
+                  "litter_carbon_content", "fine_root_carbon_content",
+                  "coarse_root_carbon_content", "litter_mass_content_of_water")
   #when adding new state variables make sure the naming is consistent across read_restart, write_restart and write.configs
   #pre-populate parsm$restart with NAs so state names can be added
   params$restart <- rep(NA, length(setdiff(state.vars, var.names)))
@@ -51,7 +40,7 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
     )
     rows <- which(ens$posix >= start.time & ens$posix <= stop.time)
     if (!length(rows)) {
-      stop("No SIPNET output in the forecast interval.", call. = FALSE)
+      PEcAn.logger::logger.severe("No SIPNET output in the forecast interval.")
     }
     ens <- ens[rows, , drop = FALSE]
     last <- nrow(ens)
@@ -109,9 +98,7 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
   
   # Reading in NET Ecosystem Exchange for SDA - kg C m-2 s-1 -> g C m-2 day-1 and the average is estimated
   if ("NEE" %in% var.names) {
-    forecast[[length(forecast) + 1]] <- nee_model_to_obs(
-      get_interval_mean(ens, "NEE")
-    )
+    forecast[[length(forecast) + 1]] <- nee_model_to_obs(get_interval_mean(ens, "NEE"))
     names(forecast[[length(forecast)]]) <- "NEE"
   }
   
@@ -209,12 +196,12 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
 get_interval_mean <- function(ens, v) {
   x <- ens[[v]]
   if (is.null(x)) {
-    stop("Variable `", v, "` is missing from NetCDF.", call. = FALSE)
+    PEcAn.logger::logger.severe(paste0("Variable `", v, "` is missing from NetCDF."))
   }
   
   x <- as.numeric(x)
   if (!length(x) || all(is.na(x))) {
-    stop("Variable `", v, "` has no valid values.", call. = FALSE)
+    PEcAn.logger::logger.severe(paste0("Variable `", v, "` has no valid values."))
   }
   
   mean(x, na.rm = TRUE)
@@ -235,7 +222,5 @@ get_interval_mean <- function(ens, v) {
 ##' @keywords internal
 ##' @noRd
 nee_model_to_obs <- function(x) {
-  PEcAn.utils::ud_convert(
-    x, "kg/m^2/s", "g/m^2/day"
-  )
+  PEcAn.utils::ud_convert(x, "kg/m^2/s", "g/m^2/day")
 }
