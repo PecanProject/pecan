@@ -6,6 +6,7 @@
 
 ## Fixed
 
+* `soil_process()` with `PalEON_soil` no longer fails with "could not find function db.query" when the settings have no model type. It looked up the model name but never used it, so the lookup is removed.
 * `soil_params()` called with only `soil_type` now uses that class's default sand and clay fractions. It previously looked them up by name in an unnamed vector and returned `NA` for texture and the Cosby hydraulic parameters.
 * `eto_to_etc_bism()` correctly anchors planting and harvest dates across the new year for overwinter crops in date mode. (#4125)
 * `soil2netcdf()` no longer drops depth information for soils with only one layer. (#3785)

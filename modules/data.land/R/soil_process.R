@@ -24,7 +24,6 @@ soil_process <- function(settings, input, dbfiles, overwrite = FALSE, run.local 
 
   # Extract info from settings and setup
   site    <- settings$run$site
-  model   <- settings$model$type
   host    <- settings$host
   dbparms <- settings$database
 
@@ -152,16 +151,6 @@ soil_process <- function(settings, input, dbfiles, overwrite = FALSE, run.local 
   machine <- PEcAn.DB::db.query(
     paste0("SELECT * from machines where hostname = '", machine.host, "'"), con
   )
-
-  # retrieve model type info
-  if (is.null(model)) {
-    modeltype_id <- PEcAn.DB::db.query(
-      paste0("SELECT modeltype_id FROM models where id = '", settings$model$id, "'"), con
-    )[[1]]
-    model <- db.query(
-      paste0("SELECT name FROM modeltypes where id = '", modeltype_id, "'"), con
-    )[[1]]
-  }
 
   newfile <- PEcAn.data.land::extract_soil_nc(
     source.file, outfolder, lat = latlon$lat, lon = latlon$lon
