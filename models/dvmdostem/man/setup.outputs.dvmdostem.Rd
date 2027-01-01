@@ -16,7 +16,7 @@ setup.outputs.dvmdostem(
 \arguments{
 \item{dvmdostem_calibration}{a string with 'yes' or 'YES'}
 
-\item{pecan_requested_outputs}{a space separated string of variables to process or NULL.}
+\item{pecan_requested_outputs}{a comma separated string of variables to process or NULL.}
 
 \item{dvmdostem_output_spec}{a path to a custom output spec file or NULL.}
 
