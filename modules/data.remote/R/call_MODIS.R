@@ -193,7 +193,8 @@ call_MODIS <- function(var, product,
                                 start = dates[1],
                                 end = dates[length(dates)],
                                 km_ab = size, km_lr = size,
-                                progress = progress)
+                                progress = progress,
+                                site_name = as.character(site_info$site_id[i]))
       dat <- rbind(dat, d)
     }
   }
@@ -226,15 +227,20 @@ call_MODIS <- function(var, product,
                               km_ab = size, km_lr = size,
                               progress = progress)
     } else {
-      qc <- MODISTools::mt_subset(lat = site_coords$lat[i],
-                                  lon = site_coords$lon[i],
-                                  product = product,
-                                  band = qc_band,
-                                  start = dates[1],
-                                  end = dates[length(dates)],
-                                  km_ab = size, km_lr = size,
-                                  progress = progress)
+      qc <- data.frame()
 
+      for (i in seq_along(site_info$site_id))
+      {
+        d <- MODISTools::mt_subset(lat = site_coords$lat[i],
+                                   lon = site_coords$lon[i],
+                                   product = product,
+                                   band = qc_band,
+                                   start = dates[1],
+                                   end = dates[length(dates)],
+                                   km_ab = size, km_lr = size,
+                                   progress = progress)
+        qc <- rbind(qc, d)
+      }
     }
 
     output$qc <- as.character(qc$value)
