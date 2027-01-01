@@ -98,13 +98,13 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
   
   # Reading in NET Ecosystem Exchange for SDA - kg C m-2 s-1 -> g C m-2 day-1 and the average is estimated
   if ("NEE" %in% var.names) {
-    forecast[[length(forecast) + 1]] <- nee_model_to_obs(get_interval_mean(ens, "NEE"))
+    forecast[[length(forecast) + 1]] <- nee_model_to_obs(PEcAn.utils::get_interval_mean(ens, "NEE"))
     names(forecast[[length(forecast)]]) <- "NEE"
   }
   
   # Reading in Latent heat flux for SDA  - unit is W m-2 and the average is estimated
   if ("Qle" %in% var.names) {
-    forecast[[length(forecast) + 1]] <- get_interval_mean(ens, "Qle")
+    forecast[[length(forecast) + 1]] <- PEcAn.utils::get_interval_mean(ens, "Qle")
     names(forecast[[length(forecast)]]) <- c("Qle")
   }
   
@@ -177,35 +177,6 @@ read_restart.SIPNET <- function(outdir, runid, stop.time, settings, var.names, p
   
   return(X_tmp)
 } # read_restart.SIPNET
-
-
-##' @title Calculate the mean of a model output variable
-##'
-##' @description Calculates the mean of a variable over the model output
-##' supplied in \code{ens}, excluding missing values.
-##'
-##' @param ens List of model output variables.
-##' @param v Character. Name of the variable to average.
-##'
-##' @details The averaging interval is determined by the data supplied in
-##' \code{ens}. This function does not filter timestamps.
-##'
-##' @return Numeric scalar containing the mean of the non-missing values.
-##' @keywords internal
-##' @noRd
-get_interval_mean <- function(ens, v) {
-  x <- ens[[v]]
-  if (is.null(x)) {
-    PEcAn.logger::logger.severe(paste0("Variable `", v, "` is missing from NetCDF."))
-  }
-  
-  x <- as.numeric(x)
-  if (!length(x) || all(is.na(x))) {
-    PEcAn.logger::logger.severe(paste0("Variable `", v, "` has no valid values."))
-  }
-  
-  mean(x, na.rm = TRUE)
-}
 
 
 ##' @title Convert model NEE to SDA observation units
