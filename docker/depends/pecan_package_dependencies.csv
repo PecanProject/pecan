@@ -682,9 +682,9 @@
 "testthat",">= 3.0.0","models/rothc","Suggests",FALSE
 "testthat",">= 3.0.0","models/sibcasa","Suggests",FALSE
 "testthat",">= 3.0.4","base/qaqc","Suggests",FALSE
-"testthat",">= 3.1.0","modules/data.land","Suggests",FALSE
 "testthat",">= 3.1.7","models/jules","Suggests",FALSE
 "testthat",">= 3.1.7","modules/data.atmosphere","Suggests",FALSE
+"testthat",">= 3.1.7","modules/data.land","Suggests",FALSE
 "testthat",">= 3.1.9","modules/assim.sequential","Suggests",FALSE
 "tibble","*","base/db","Imports",FALSE
 "tibble","*","models/ed","Imports",FALSE

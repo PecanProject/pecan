@@ -77,7 +77,7 @@ Suggests:
     rjags,
     sirt,
     sp,
-    testthat (>= 3.1.0),
+    testthat (>= 3.1.7),
     traits,
     usethis,
     withr
