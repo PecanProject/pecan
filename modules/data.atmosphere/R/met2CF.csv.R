@@ -153,7 +153,7 @@ met2CF.csv <- function(in.path, in.prefix, outfolder, start_date, end_date, form
     } else if (format$header > 1) {
       header <- TRUE
       skiplog <- TRUE
-      skiprows <- c(1:header - 1)
+      skiprows <- seq_len(format$header - 1)
     }
     alldat <- utils::read.csv(files, 
                        header = header,

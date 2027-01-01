@@ -99,3 +99,41 @@ test_that("met2CF.csv gives the same flux for equivalent depths and rates", {
     }
   }
 })
+
+test_that("met2CF.csv preserves data rows when header > 1", {
+  work <- withr::local_tempdir()
+  csv_path <- file.path(work, "multi_header.csv")
+  writeLines(
+    c(
+      "time,temp,rain",
+      "UTC,celsius,mm h-1",
+      "2020-06-01 00:00,15,0",
+      "2020-06-01 01:00,16,3.6"
+    ),
+    csv_path
+  )
+  metadata <- list(
+    header = 2L,
+    time.row = 1L,
+    time_zone = "UTC",
+    skip = 0L,
+    na.strings = "NA",
+    vars = data.frame(
+      input_name = c("time", "temp", "rain"),
+      input_units = c(NA, "celsius", "mm h-1"),
+      bety_name = c("datetime", "airT", "precipitation_flux"),
+      storage_type = c("%Y-%m-%d %H:%M", NA, NA)
+    )
+  )
+
+  output <- PEcAn.data.atmosphere::met2CF.csv(
+    work, "multi_header.csv", work,
+    as.Date("2020-06-01"), as.Date("2020-06-01"),
+    metadata, lat = 45, lon = -90
+  )
+  nc <- ncdf4::nc_open(output$file)
+  on.exit(ncdf4::nc_close(nc), add = TRUE)
+  temp <- as.numeric(ncdf4::ncvar_get(nc, "air_temperature"))
+  expect_length(temp, 2)
+  expect_equal(temp, c(288.15, 289.15), tolerance = 1e-4)
+})
