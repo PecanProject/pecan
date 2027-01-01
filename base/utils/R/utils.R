@@ -42,7 +42,7 @@ mstmipvar <- function(name, lat = NULL, lon = NULL, time = NULL, nsoil = NULL, s
   pos_dims <- c("lon", "lat", "time", "nsoil")
   
   #check for missing dimensions
-  no_dims <- pos_dims[!var_dims %in% pos_dims]
+  no_dims <- setdiff(stats::na.omit(unlist(var_dims)), pos_dims)
   if (!silent) {
     if (length(no_dims) > 0) {
       PEcAn.logger::logger.info("Don't know dimension(s)", no_dims, "for variable", name)
