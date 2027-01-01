@@ -34,7 +34,8 @@ build_X(
 
 \item{var.names}{list of state variables taken from settings object}
 
-\item{my.read_restart}{object that points to the model restart function i.e. read_restart.SIPNET}
+\item{my.read_restart}{Model restart reader or its name. Readers that
+declare \code{start.time} receive the start of the forecast interval.}
 
 \item{restart_flag}{flag if it's a restart stage. Default is FALSE.}
 }

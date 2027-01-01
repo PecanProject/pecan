@@ -27,19 +27,19 @@
 #'
 #' @param start.time Start date or datetime for splitting
 #' @param stop.time End date or datetime for splitting
-#' @param inputs Named `inputs` list as provided by PEcAn `settings`. Must have
-#' structure like:
-#' `list(met = list(path = "path/to/sipnet.clim"), events = list(path = "path/to/events.in"), ...)`
+#' @param inputs A single meteorological file path or a named list of inputs
+#'   such as `list(met = list(path = "sipnet.clim"), events = list(path = "events.in"))`.
 #' @param time_resolution One of "row", "day". Should the split happen
 #'  at the closest row to the end time or align with a time unit? See details
 #' @param allow_varying_timesteps logical: Accept files where not all rows have
 #'  the same duration? Disallowing can be substantially faster.
+#' @param settings Optional site settings supplied by SDA. Ignored by SIPNET.
 #'
 #' @inheritParams split_sipnet_met
 #' @author Alexey Shiklomanov
 #'
-#' @return Modified `inputs` list with all `path` entries replaced with new
-#' paths (suitable for inserting back into `settings$run$inputs`).
+#' @return A path to the split met file for a path input, or the updated
+#'   `inputs` list for a list input.
 #' @export
 split_inputs.SIPNET <- function(
   start.time,
@@ -48,7 +48,8 @@ split_inputs.SIPNET <- function(
   overwrite = FALSE,
   outpath = NULL,
   time_resolution = c("row", "day"),
-  allow_varying_timesteps = TRUE
+  allow_varying_timesteps = TRUE,
+  settings = NULL
 ) {
 
   time_resolution <- match.arg(time_resolution)
@@ -56,6 +57,14 @@ split_inputs.SIPNET <- function(
   if (time_resolution == "day") {
     start.time <- as.Date(start.time)
     stop.time <- as.Date(stop.time)
+  }
+
+  path_input <- is.character(inputs)
+  if (path_input) {
+    if (length(inputs) != 1L || is.na(inputs) || !nzchar(inputs)) {
+      PEcAn.logger::logger.severe("Expected a single non-empty SIPNET met path.")
+    }
+    inputs <- list(met = list(path = inputs))
   }
 
   result <- inputs
@@ -88,6 +97,7 @@ split_inputs.SIPNET <- function(
       outpath = outpath
     )
   }
+  if (path_input) return(result$met$path)
   result
 } # split_inputs.SIPNET
 

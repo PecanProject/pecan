@@ -31,6 +31,9 @@
 #' `residual.lag` is either TRUE or FALSE.
 #' 
 #' @return NONE
+#' @details The model registry's \code{exact.dates} flag controls whether SDA
+#' calls the model's input splitter. Set \code{restart.rename} to \code{TRUE}
+#' to rename previous output on restart. It defaults to \code{FALSE} when absent.
 #' @export
 #' 
 sda.enkf_local <- function(settings, 
@@ -142,6 +145,7 @@ sda.enkf_local <- function(settings,
     }
   }
   obs.times <- obs.times.POSIX
+  first_stop <- lubridate::ymd_hms(obs.times[1], truncated = 3)
   read_restart_times <- c(lubridate::ymd_hms(start.cut, truncated = 3), obs.times)
   nt  <- length(obs.times) #sets length of for loop for Forecast/Analysis
   if (nt==0) PEcAn.logger::logger.severe('There has to be at least one Obs.')
@@ -158,6 +162,7 @@ sda.enkf_local <- function(settings,
   register.xml <- system.file(paste0("register.", model, ".xml"), package = paste0("PEcAn.", model))
   register <- XML::xmlToList(XML::xmlParse(register.xml))
   no_split <- !as.logical(register$exact.dates)
+  restart_rename <- isTRUE(as.logical(register[["restart.rename"]]))
   if (!exists(my.split_inputs)  &  !no_split) {
     PEcAn.logger::logger.warn(my.split_inputs, "does not exist")
     PEcAn.logger::logger.severe("please make sure that the PEcAn interface is loaded for", model)
@@ -169,37 +174,31 @@ sda.enkf_local <- function(settings,
   if(!file.exists(paste0(settings$outdir, "/Extracted_met/"))){
     dir.create(paste0(settings$outdir, "/Extracted_met/"))
   }
+  raw.met.paths.by.site <- as.list(conf.settings) %>%
+    purrr::map(function(s) s$run$inputs$met$path)
+  
   PEcAn.logger::logger.info("Splitting mets!")
-  conf.settings <-conf.settings %>%
-    `class<-`(c("list")) %>% #until here, it separates all the settings for all sites that listed in the xml file
+  conf.settings <- conf.settings %>%
+    `class<-`(c("list")) %>%
     furrr::future_map(function(settings) {
-      library(paste0("PEcAn.",settings$model$type), character.only = TRUE)#solved by including the model in the settings
-      inputs.split <- list()
+      library(paste0("PEcAn.", settings$model$type), character.only = TRUE)
       if (!no_split) {
-        for (i in 1:length(settings$run$inputs$met$path)) {
-          #---------------- model specific split inputs
-          ### model specific split inputs
-          settings$run$inputs$met$path[[i]] <- do.call(
-            my.split_inputs,
-            args = list(
-              settings = settings,
-              start.time = lubridate::ymd_hms(settings$run$site$met.start, truncated = 3), # This depends if we are restart or not
-              stop.time = lubridate::ymd_hms(settings$run$site$met.end, truncated = 3),
-              inputs =  settings$run$inputs$met$path[[i]],
-              outpath = paste0(paste0(settings$outdir, "/Extracted_met/"), settings$run$site$id),
-              overwrite =F
-            )
+        for (i in seq_along(settings$run$inputs$met$path)) {
+          split_args <- list(
+            settings = settings,
+            start.time = start.cut, stop.time = first_stop,
+            inputs = settings$run$inputs$met$path[[i]],
+            outpath = file.path(settings$outdir, "Extracted_met", settings$run$site$id),
+            overwrite = TRUE
           )
-          # changing the start and end date which will be used for model2netcdf.model
-          settings$run$start.date <- lubridate::ymd_hms(settings$state.data.assimilation$start.date, truncated = 3)
-          settings$run$end.date <- lubridate::ymd_hms(settings$state.data.assimilation$end.date, truncated = 3)
+          settings$run$inputs$met$path[[i]] <- do.call(my.split_inputs, args = split_args)
+          settings$run$start.date <- start.cut
+          settings$run$end.date <- first_stop
         }
-      } else{
-        inputs.split <- inputs
       }
       settings
-    }, .progress = F)
-  conf.settings<- PEcAn.settings::as.MultiSettings(conf.settings)
+    }, .progress = FALSE)
+  conf.settings <- PEcAn.settings::as.MultiSettings(conf.settings)
   ###-------------------------------------------------------------------###
   ### set up for data assimilation                                      ###
   ###-------------------------------------------------------------------###----
@@ -244,29 +243,58 @@ sda.enkf_local <- function(settings,
       #for next time step split the met if model requires
       #-Splitting the input for the models that they don't care about the start and end time of simulations and they run as long as their met file.
       PEcAn.logger::logger.info("Splitting mets!")
-      inputs.split <- 
-        furrr::future_pmap(list(conf.settings %>% `class<-`(c("list")), inputs, model), function(settings, inputs, model) {
-          # Loading the model package - this is required bc of the furrr
-          library(paste0("PEcAn.",model), character.only = TRUE)
-          inputs.split <- inputs
+      inputs.split <- furrr::future_pmap(
+        list(
+          conf.settings %>% `class<-`(c("list")),
+          inputs, raw.met.paths.by.site, model
+        ),
+        function(settings, inputs.template, raw.met.paths, model) {
+          library(paste0("PEcAn.", model), character.only = TRUE)
+          inputs.split <- inputs.template
           if (!no_split) {
-            for (i in seq_len(nens)) {
-              #---------------- model specific split inputs
-              split_args <- list(
-                start.time = (lubridate::ymd_hms(obs.times[t - 1], truncated = 3) + lubridate::second(lubridate::hms("00:00:01"))),
-                stop.time = lubridate::ymd_hms(obs.times[t], truncated = 3),
-                inputs = inputs$met$samples[[i]]
-              )
-              if (model != "SIPNET") {
-                split_args <- c(list(settings = settings), split_args)
-              }
-              inputs.split$met$samples[i] <- do.call(my.split_inputs, args = split_args)
+            raw.met.paths <- unlist(raw.met.paths, use.names = FALSE)
+            n.raw.met <- length(raw.met.paths)
+            if (!n.raw.met) {
+              PEcAn.logger::logger.severe("No raw met paths for site", settings$run$site$id)
             }
-          } else{
-            inputs.split <- inputs
+            if (n.raw.met == 1) raw.met.paths <- rep(raw.met.paths, nens)
+            interval_start <- lubridate::ymd_hms(obs.times[t - 1], truncated = 3) +
+              lubridate::seconds(1)
+            interval_stop <- lubridate::ymd_hms(obs.times[t], truncated = 3)
+            site_met_outpath <- file.path(settings$outdir, "Extracted_met", settings$run$site$id)
+            dir.create(site_met_outpath, recursive = TRUE, showWarnings = FALSE)
+            for (i in seq_len(nens)) {
+              met_index <- if ("met" %in% colnames(input_design)) {
+                input_design[["met"]][i]
+              } else {
+                1L
+              }
+              if (is.na(met_index) || met_index < 1 || met_index > n.raw.met) {
+                PEcAn.logger::logger.severe(
+                  paste0("Invalid met_index for site ", settings$run$site$id, ", ensemble ", i)
+                )
+              }
+              raw.met.i <- raw.met.paths[[met_index]]
+              if (!file.exists(raw.met.i)) {
+                PEcAn.logger::logger.severe("Raw met file does not exist:", raw.met.i)
+              }
+              split_args <- list(
+                settings = settings,
+                start.time = interval_start, stop.time = interval_stop,
+                inputs = raw.met.i, outpath = site_met_outpath, overwrite = TRUE
+              )
+              split_file <- do.call(my.split_inputs, args = split_args)
+              if (is.null(split_file) || !file.exists(split_file)) {
+                PEcAn.logger::logger.severe(
+                  paste0("No valid split met file for site ", settings$run$site$id, ", ensemble ", i)
+                )
+              }
+              inputs.split$met$samples[[i]] <- split_file
+            }
           }
           inputs.split
-        })
+        }
+      )
       #---------------- setting up the restart argument for each site separately and keeping them in a list
       PEcAn.logger::logger.info("Collecting restart info!")
       restart.list <-
@@ -280,13 +308,12 @@ sda.enkf_local <- function(settings,
                              }
                              list(
                                runid = configs$runs$id,
-                               start.time = strptime(obs.times[t -1], format = "%Y-%m-%d %H:%M:%S") + lubridate::second(lubridate::hms("00:00:01")),
-                               stop.time = strptime(obs.times[t], format ="%Y-%m-%d %H:%M:%S"),
+                               start.time = lubridate::ymd_hms(obs.times[t - 1], truncated = 3) + lubridate::seconds(1),
+                               stop.time = lubridate::ymd_hms(obs.times[t], truncated = 3),
                                settings = settings,
                                new.state = new_state_site,
                                new.params = new.params,
                                inputs = inputs,
-                               RENAME = FALSE,
                                ensemble.id = settings$ensemble$ensemble.id
                              )
                            })
@@ -321,7 +348,7 @@ sda.enkf_local <- function(settings,
                                                       write.to.db = temp.settings$database$bety$write,
                                                       restart = restart.arg,
                                                       # samples=inputs,
-                                                      rename = FALSE
+                                                      rename = restart_rename
                                                     )
                                                     return(temp)
                                                   } %>% stats::setNames(site.ids)
@@ -344,7 +371,7 @@ sda.enkf_local <- function(settings,
     PEcAn.logger::logger.info("Running models!")
     job.files <- file.path(runs.tmp, "job.sh")
     temp <- job.files %>% furrr::future_map(function(f){
-      cmd <- paste0("cd ", dirname(f), ";./job.sh")
+      cmd <- paste0("cd ", shQuote(dirname(f)), " && ./job.sh")
       system(cmd, intern = F, ignore.stdout = T, ignore.stderr = T)
     }, .progress = F)
     # submit jobs for reading sda outputs.
