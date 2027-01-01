@@ -7,12 +7,12 @@
 requested_vars_string2list(req_v_str, outspec_path)
 }
 \arguments{
-\item{req_v_str}{A string, (comma or space separated?) of variables}
+\item{req_v_str}{A comma separated string of PEcAn variable names}
 
 \item{outspec_path}{The path to an outspec file}
 }
 \value{
-a list of the requested variables
+a character vector of the dvmdostem variables needed
 }
 \description{
 Look up the "depends_on" in the output variable mapping, 

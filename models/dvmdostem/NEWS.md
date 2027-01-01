@@ -1,5 +1,6 @@
 # PEcAn.dvmdostem 1.7.5.9000
 
+* `setup.outputs.dvmdostem()` and `requested_vars_string2list()` no longer stop with "object 'pecan_outvars' not found", which made `write.config.dvmdostem()` fail on every run.
 * Removed `tests/Rcheck_reference.log`, which was used to ignore historic check messages that have now been fixed.
 
 
