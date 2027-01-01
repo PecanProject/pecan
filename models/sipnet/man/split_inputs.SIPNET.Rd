@@ -11,7 +11,8 @@ split_inputs.SIPNET(
   overwrite = FALSE,
   outpath = NULL,
   time_resolution = c("row", "day"),
-  allow_varying_timesteps = TRUE
+  allow_varying_timesteps = TRUE,
+  settings = NULL
 )
 }
 \arguments{
@@ -19,9 +20,8 @@ split_inputs.SIPNET(
 
 \item{stop.time}{End date or datetime for splitting}
 
-\item{inputs}{Named \code{inputs} list as provided by PEcAn \code{settings}. Must have
-structure like:
-\code{list(met = list(path = "path/to/sipnet.clim"), events = list(path = "path/to/events.in"), ...)}}
+\item{inputs}{A single meteorological file path or a named list of inputs
+such as \code{list(met = list(path = "sipnet.clim"), events = list(path = "events.in"))}.}
 
 \item{overwrite}{if \code{TRUE}, overwrite existing target file (Default \code{FALSE})}
 
@@ -32,10 +32,12 @@ at the closest row to the end time or align with a time unit? See details}
 
 \item{allow_varying_timesteps}{logical: Accept files where not all rows have
 the same duration? Disallowing can be substantially faster.}
+
+\item{settings}{Optional site settings supplied by SDA. Ignored by SIPNET.}
 }
 \value{
-Modified \code{inputs} list with all \code{path} entries replaced with new
-paths (suitable for inserting back into \code{settings$run$inputs}).
+A path to the split met file for a path input, or the updated
+\code{inputs} list for a list input.
 }
 \description{
 Subset each SIPNET input file and write a new file containing values \verb{>= start.time} and \verb{< end.time} (note: end time is \emph{not} inclusive)

@@ -60,6 +60,11 @@ NONE
 This function provides complete support for the multi-core and multi-node computation on the general HPC system.
 Thus, this script will be more computationally efficient, making it possible to run SDA over thousands of locations.
 }
+\details{
+The model registry's \code{exact.dates} flag controls whether SDA
+calls the model's input splitter. Set \code{restart.rename} to \code{TRUE}
+to rename previous output on restart. It defaults to \code{FALSE} when absent.
+}
 \author{
 Dongchen Zhang \email{zhangdc@bu.edu}
 }

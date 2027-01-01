@@ -3,4 +3,5 @@
   <name>SIPNET</name> 
   <exact.dates>TRUE</exact.dates>
   <initcond>POOL</initcond>
+  <restart.rename>TRUE</restart.rename>
 </model>

@@ -31,6 +31,9 @@
 #' `residual.lag` is either TRUE or FALSE.
 #' 
 #' @return NONE
+#' @details The model registry's \code{exact.dates} flag controls whether SDA
+#' calls the model's input splitter. Set \code{restart.rename} to \code{TRUE}
+#' to rename previous output on restart. It defaults to \code{FALSE} when absent.
 #' @export
 #' 
 sda.enkf_local <- function(settings, 
@@ -159,6 +162,7 @@ sda.enkf_local <- function(settings,
   register.xml <- system.file(paste0("register.", model, ".xml"), package = paste0("PEcAn.", model))
   register <- XML::xmlToList(XML::xmlParse(register.xml))
   no_split <- !as.logical(register$exact.dates)
+  restart_rename <- isTRUE(as.logical(register[["restart.rename"]]))
   if (!exists(my.split_inputs)  &  !no_split) {
     PEcAn.logger::logger.warn(my.split_inputs, "does not exist")
     PEcAn.logger::logger.severe("please make sure that the PEcAn interface is loaded for", model)
@@ -181,19 +185,13 @@ sda.enkf_local <- function(settings,
       if (!no_split) {
         for (i in seq_along(settings$run$inputs$met$path)) {
           split_args <- list(
+            settings = settings,
             start.time = start.cut, stop.time = first_stop,
             inputs = settings$run$inputs$met$path[[i]],
             outpath = file.path(settings$outdir, "Extracted_met", settings$run$site$id),
             overwrite = TRUE
           )
-          if (settings$model$type == "SIPNET") {
-            split_args$inputs <- list(met = list(path = split_args$inputs))
-          } else {
-            split_args <- c(list(settings = settings), split_args)
-          }
-          split_file <- do.call(my.split_inputs, args = split_args)
-          if (settings$model$type == "SIPNET") split_file <- split_file$met$path
-          settings$run$inputs$met$path[[i]] <- split_file
+          settings$run$inputs$met$path[[i]] <- do.call(my.split_inputs, args = split_args)
           settings$run$start.date <- start.cut
           settings$run$end.date <- first_stop
         }
@@ -281,16 +279,11 @@ sda.enkf_local <- function(settings,
                 PEcAn.logger::logger.severe("Raw met file does not exist:", raw.met.i)
               }
               split_args <- list(
+                settings = settings,
                 start.time = interval_start, stop.time = interval_stop,
                 inputs = raw.met.i, outpath = site_met_outpath, overwrite = TRUE
               )
-              if (model == "SIPNET") {
-                split_args$inputs <- list(met = list(path = raw.met.i))
-              } else {
-                split_args <- c(list(settings = settings), split_args)
-              }
               split_file <- do.call(my.split_inputs, args = split_args)
-              if (model == "SIPNET") split_file <- split_file$met$path
               if (is.null(split_file) || !file.exists(split_file)) {
                 PEcAn.logger::logger.severe(
                   paste0("No valid split met file for site ", settings$run$site$id, ", ensemble ", i)
@@ -321,7 +314,6 @@ sda.enkf_local <- function(settings,
                                new.state = new_state_site,
                                new.params = new.params,
                                inputs = inputs,
-                               RENAME = FALSE,
                                ensemble.id = settings$ensemble$ensemble.id
                              )
                            })
@@ -356,7 +348,7 @@ sda.enkf_local <- function(settings,
                                                       write.to.db = temp.settings$database$bety$write,
                                                       restart = restart.arg,
                                                       # samples=inputs,
-                                                      rename = identical(temp.settings$model$type, "SIPNET")
+                                                      rename = restart_rename
                                                     )
                                                     return(temp)
                                                   } %>% stats::setNames(site.ids)

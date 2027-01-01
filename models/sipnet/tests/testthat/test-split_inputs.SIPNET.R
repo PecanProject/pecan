@@ -64,6 +64,30 @@ test_that("v2 clim format", {
   expect_equal(ncol(read.table(clim_split, nrows = 1)), 12)
 })
 
+test_that("SDA path inputs and named inputs select the same monthly met records", {
+  climfile <- file.path("data", "niwot_1999_v2.clim")
+  start <- as.POSIXct("1999-01-16 00:00:00", tz = "UTC")
+  end <- as.POSIXct("1999-02-15 23:59:59", tz = "UTC")
+  path <- split_inputs.SIPNET(
+    start, end, climfile, outpath = withr::local_tempdir(), settings = list()
+  )
+  inputs <- split_inputs.SIPNET(
+    start, end, list(met = list(path = climfile)), outpath = withr::local_tempdir()
+  )
+
+  expect_type(path, "character")
+  expect_length(path, 1L)
+  expect_length(readLines(path), 31 * 2)
+  expect_identical(readLines(path), readLines(inputs$met$path))
+})
+
+test_that("SDA requires one non-empty met path per split", {
+  start <- as.Date("1999-01-01")
+  for (path in list(character(), NA_character_, "", c("a.clim", "b.clim"))) {
+    expect_error(split_inputs.SIPNET(start, start + 1, path), "single non-empty")
+  }
+})
+
 test_that("splitting event files", {
   outdir <- withr::local_tempdir()
   eventfile <- file.path("data", "events-39011.in")
