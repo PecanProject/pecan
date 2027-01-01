@@ -108,17 +108,6 @@ analysis_sda_block <- function (settings, block.list.all, X, obs.mean, obs.cov, 
               analysis = V$analysis))
 }
 
-# Resolve internal helper functions from the installed PEcAn package.
-environment(analysis_sda_block) <-
-  asNamespace("PEcAnAssimSequential")
-
-# Replace the package's entry point for this R session.
-utils::assignInNamespace(
-  "analysis_sda_block",
-  analysis_sda_block,
-  ns = "PEcAnAssimSequential"
-)
-
 ##' @title build.block.xy
 ##' @name  build.block.xy
 ##' @author Dongchen Zhang

@@ -256,7 +256,9 @@ sda.enkf_local <- function(settings,
           if (!no_split) {
             raw.met.paths <- unlist(raw.met.paths, use.names = FALSE)
             n.raw.met <- length(raw.met.paths)
-            if (!n.raw.met) stop("No raw met paths for site ", settings$run$site$id)
+            if (!n.raw.met) {
+              PEcAn.logger::logger.severe("No raw met paths for site", settings$run$site$id)
+            }
             if (n.raw.met == 1) raw.met.paths <- rep(raw.met.paths, nens)
             interval_start <- lubridate::ymd_hms(obs.times[t - 1], truncated = 3) +
               lubridate::seconds(1)
@@ -270,10 +272,14 @@ sda.enkf_local <- function(settings,
                 1L
               }
               if (is.na(met_index) || met_index < 1 || met_index > n.raw.met) {
-                stop("Invalid met_index for site ", settings$run$site$id, ", ensemble ", i)
+                PEcAn.logger::logger.severe(
+                  paste0("Invalid met_index for site ", settings$run$site$id, ", ensemble ", i)
+                )
               }
               raw.met.i <- raw.met.paths[[met_index]]
-              if (!file.exists(raw.met.i)) stop("Raw met file does not exist: ", raw.met.i)
+              if (!file.exists(raw.met.i)) {
+                PEcAn.logger::logger.severe("Raw met file does not exist:", raw.met.i)
+              }
               split_args <- list(
                 start.time = interval_start, stop.time = interval_stop,
                 inputs = raw.met.i, outpath = site_met_outpath, overwrite = TRUE
@@ -286,7 +292,9 @@ sda.enkf_local <- function(settings,
               split_file <- do.call(my.split_inputs, args = split_args)
               if (model == "SIPNET") split_file <- split_file$met$path
               if (is.null(split_file) || !file.exists(split_file)) {
-                stop("No valid split met file for site ", settings$run$site$id, ", ensemble ", i)
+                PEcAn.logger::logger.severe(
+                  paste0("No valid split met file for site ", settings$run$site$id, ", ensemble ", i)
+                )
               }
               inputs.split$met$samples[[i]] <- split_file
             }
