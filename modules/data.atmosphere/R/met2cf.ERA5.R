@@ -78,6 +78,13 @@ met2CF.ERA5<- function(lat,
           ens[, "tp"] <- (as.numeric(ens[, "tp"]) * 1000) / timestep_seconds
         }
 
+        # ERA5 accumulated vars (ssrd, strd, tp) are labeled at the END of the
+        # accumulation period (value at T = period [T-dt, T]). Shift each back
+        # by one timestep so the value is assigned to the period it represents.
+        for (v in intersect(c("ssrd", "strd", "tp"), colnames(ens))) {
+          ens[, v] <- as.numeric(xts::lag.xts(ens[, v], k = -1))
+        }
+
         # relative and specific humidity (only if all required vars present)
         specific_humidity <- NULL
         if (all(c("t2m", "d2m", "sp") %in% available_vars)) {
