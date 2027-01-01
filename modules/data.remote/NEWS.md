@@ -19,6 +19,10 @@
 * All `*DAAC` functions now take argument `credential_path`, which should be set to the path to a valid `.netrc` file (#3572).
 * Removed unused internal function `grid2netcdf` (#2758, @AMBRA7592).
 
+## Fixed
+
+* `call_MODIS` with several sites and `run_parallel = FALSE` now filters each site by its own QC flags (it used the flags of the last site for all of them) and keeps the site ids in the result and the saved files.
+
 
 
 # PEcAn.data.remote 1.9.0
